@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "profile": "analyst-viz-3.31-expat-2.11",
+  "sourceDateEpoch": 0,
+  "toolchain": {
+    "emsdk": "6.0.10",
+    "image": "emscripten/emsdk:6.0.10@sha256:d4d9b9a07e28f8795ebca83b4b3bf98febb65f956e1364ac32483eea3d99bd8f",
+    "platform": "linux/amd64",
+    "node": "26.10.0",
+    "esbuild": "0.28.1"
+  },
+  "versions": {"viz": "3.31.0", "graphviz": "16.1.0", "expat": "2.11.0"},
+  "sources": {
+    "viz": {
+      "url": "https://codeload.github.com/mdaines/viz-js/tar.gz/refs/tags/release-viz-3.31.0",
+      "sha256": "b95032aefa0a63ac654023e02bbdebf82776f69a87081d07379f14d88cc9dfe8",
+      "bytes": 110578,
+      "prefix": "viz-js-release-viz-3.31.0/"
+    },
+    "expat": {
+      "url": "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.gz",
+      "sha256": "b3e3fcbb629e4d357a9cc0af5b146b85959bcf1cefe87e529d2c0a9234be737f",
+      "bytes": 892738
+    },
+    "graphviz": {
+      "url": "https://gitlab.com/api/v4/projects/4207231/packages/generic/graphviz-releases/16.1.0/graphviz-16.1.0.tar.gz",
+      "sha256": "beea483ab130f456c1c3905f4f2e40778a9c493c3d73ae8012367d552d71ca84",
+      "bytes": 26846071
+    }
+  },
+  "upstreamReview": {
+    "reviewedOn": "2026-12-09",
+    "unfixedIssues": "https://github.com/libexpat/libexpat/issues/1160",
+    "status": "Residual upstream non-public/TBA issues remain; updating known embedded versions is not a blanket absence-of-vulnerabilities claim.",
+    "graphvizUsage": "htmllex.c wraps labels in HTML, uses XML_ParserCreate, element and character-data callbacks; no external-entity or unknown-encoding callback. Other non-public applicability remains unknown."
+  }
+}
