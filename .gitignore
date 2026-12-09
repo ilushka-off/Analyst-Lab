@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 *.tar.gz
 .DS_Store
 
@@ -20,14 +20,14 @@ backend/data/*
 !backend/data/customer-scenarios.json
 
 # Python environment and local secrets
-.venv/
+.venv
 __pycache__/
 *.py[cod]
 .pytest_cache/
 !.env.example
 
 # uv and release outputs
-backend/.venv/
+backend/.venv
 releases/
 
 # Local editor and accidental PKI/build metadata

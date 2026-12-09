@@ -6,6 +6,9 @@
 !backend/data/
 !backend/tools/
 !configs/docker/
+!configs/dependencies/
+!configs/dependencies/libxml2/
+!configs/dependencies/libxml2/**
 !configs/redis/
 !configs/stage/
 !.dockerignore
@@ -25,6 +28,9 @@
 !backend/tools/docker_model_bridge.py
 !backend/tools/runtime_logs.py
 !configs/docker/backend.Dockerfile
+!configs/docker/libxml2-backport.Dockerfile
+!configs/docker/postgres.Dockerfile
+!configs/docker/clamav.Dockerfile
 !configs/docker/frontend.Dockerfile
 !configs/docker/nginx-entrypoint.sh
 !configs/docker/nginx_runner.py

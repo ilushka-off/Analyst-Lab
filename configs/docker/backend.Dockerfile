@@ -1,5 +1,10 @@
+FROM debian:trixie-slim AS libxml2-trixie
+ARG SOURCE_REVISION=working-tree
+COPY configs/dependencies/libxml2 /build/recipe
+RUN sh /build/recipe/bootstrap.sh trixie "$SOURCE_REVISION"
+
 FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
-FROM python:3.14-slim
+FROM python:3.14-slim-trixie
 COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/backend API_HOST=0.0.0.0 API_PORT=3001 UV_NO_CACHE=1
@@ -10,6 +15,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
  && uv sync --project backend --frozen --no-dev --no-install-project \
  && groupadd --gid 10001 analyst \
  && useradd --uid 10001 --gid analyst --no-create-home --shell /usr/sbin/nologin analyst
+COPY --from=libxml2-trixie /out /opt/analyst-parser
+COPY configs/dependencies/libxml2/install.sh /opt/analyst-parser-install.sh
+RUN sh /opt/analyst-parser-install.sh /opt/analyst-parser trixie \
+ && rm -rf /opt/analyst-parser /opt/analyst-parser-install.sh
 # No Node, previous SQLite backend, frontend source or legacy code in runtime.
 COPY backend/app backend/app
 COPY backend/data/catalog.json backend/data/catalog.json

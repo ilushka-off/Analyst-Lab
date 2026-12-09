@@ -1,0 +1,53 @@
+name: XML Wasm layout build
+on:
+  push:
+    branches: [codex/dependency-hardening]
+    paths:
+      - '.github/workflows/wasm-layout.yml'
+      - 'scripts/plantuml-layout/**'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wasm-layout-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.10.0'
+      - name: Restore pinned JavaScript tooling
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify and prepare pinned public source archives
+        run: python3 scripts/plantuml-layout/prepare.py --destination "$RUNNER_TEMP/analyst-layout"
+      - name: Compile Graphviz with patched embedded Expat
+        run: docker build --platform linux/amd64 --progress plain --target export --output "type=local,dest=$RUNNER_TEMP/analyst-layout/backend" "$RUNNER_TEMP/analyst-layout/context"
+      - name: Bundle global-compatible browser asset
+        run: node scripts/plantuml-layout/bundle.mjs "$RUNNER_TEMP/analyst-layout" "$RUNNER_TEMP/analyst-layout/backend/backend.js" "$RUNNER_TEMP/layout-artifact"
+      - name: Gather source notices and recipe identity
+        run: |
+          cp "$RUNNER_TEMP/analyst-layout/licenses/"* "$RUNNER_TEMP/layout-artifact/"
+          cp scripts/plantuml-layout/sources.lock.json "$RUNNER_TEMP/layout-artifact/"
+          sha256sum scripts/plantuml-layout/{Dockerfile,prepare.py,bundle.mjs,verify.mjs} > "$RUNNER_TEMP/layout-artifact/recipe-sha256.txt"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/layout-artifact/source-commit.txt"
+      - name: Verify actual compiled dependency versions and ordinary HTML label rendering
+        run: node scripts/plantuml-layout/verify.mjs "$RUNNER_TEMP/layout-artifact/viz-global.js" "$RUNNER_TEMP/layout-artifact/compiled-version-proof.json"
+      - name: Exercise actual PlantUML, C4 and State runtime with the new asset
+        run: |
+          cp "$RUNNER_TEMP/layout-artifact/viz-global.js" frontend/src/vendor/plantuml/viz-global.js
+          node --test --test-concurrency=1 tests/plantuml-runtime.test.mjs tests/diagram-formats.test.mjs
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: plantuml-layout-expat-2.11
+          path: ${{ runner.temp }}/layout-artifact/
+          if-no-files-found: warn
+          retention-days: 7

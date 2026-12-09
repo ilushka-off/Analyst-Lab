@@ -28,6 +28,7 @@ def forged(path,name,data,mode=stat.S_IFREG|0o644):
 @pytest.mark.parametrize('name,data,mode,reason',[
  ('frontend/src/operator.pem',b'not even a secret',stat.S_IFREG|0o644,'Private/data'),
  ('configs/production/production.env',b'operator-only-config',stat.S_IFREG|0o644,'Non-allowlisted'),
+ ('configs/dependencies/libxml2/libxml2.deb',b'!<arch>\nnot-a-source-input',stat.S_IFREG|0o644,'Non-allowlisted'),
  ('frontend/src/worker.bin',b'\x7fELF'+b'\0'*20,stat.S_IFREG|0o644,'Native binary'),
  ('frontend/src/entry.js',b'public',stat.S_IFIFO|0o644,'Non-allowlisted'),
  ('frontend/src/entry.js',b'public',stat.S_IFREG|0o4755,'Non-allowlisted'),

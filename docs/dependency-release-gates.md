@@ -1,6 +1,6 @@
 # Условия выпуска зависимостей в production
 
-Проверено 9 декабря 2026 года. Этот документ готовит внешний выпуск; он не разрешает внешнее развёртывание и не объявляет локальный stage production-сертификацией. Зависимости и работающие контейнеры в этой доработке не обновлялись. Машинный контракт: [`configs/production/dependency-gates.json`](../configs/production/dependency-gates.json).
+Проверено 9 декабря 2026 года. Этот документ готовит внешний выпуск; он не разрешает внешнее развёртывание и не объявляет локальный stage production-сертификацией. Рецепты системного парсера и vendored XML/Wasm обновлены в отдельной ветке; работающие контейнеры не обновлялись. Результаты текущей приёмки описаны в [отчёте доработки](dependency-remediation-2026-12-09.md). Машинный контракт: [`configs/production/dependency-gates.json`](../configs/production/dependency-gates.json).
 
 ## Текущее решение
 
@@ -11,8 +11,8 @@
 | Условие | Фактическое состояние | Что требуется для закрытия |
 |---|---|---|
 | `storage-support` | MinIO и mc собраны из закреплённых архивированных community sources. OIDC/LDAP выключены: это ограничивает конкретные feature paths, но не обеспечивает сопровождение storage. | Поддерживаемый сервис/дистрибутив и принятые условия лицензии; карта версий объектов и PostgreSQL references; приёмка миграции, media/ACL, restart и восстановления на изолированной копии. |
-| `inherited-os-parser` | Сохраняются OS/parser findings. По проверенному Debian tracker libxml2 в bookworm и trixie затронут CVE-2026-6653; одна смена имени дистрибутива не закрывает finding. | Поддерживаемый fixed base/backport или проверенная сборка; точные installed versions и image digests; новый inventory/triage и parser/media regression с прежними ограничениями. |
-| `embedded-layout` | Vendored Viz.js 3.24.0 содержит Graphviz 14.1.1 и Expat 2.7.3. Worker, лимиты и запрет сети сохраняются, но библиотеку не обновляют. | Совместимая проверенная сборка с применимыми исправлениями Expat, provenance/toolchain/hash/licenses, защита от перезаписи при sync и реальные renderer/teacher-review проверки. |
+| `inherited-os-parser` | В Docker-рецепты backend/PG/AV включён native Debian source backport CVE-2026-6653; сохраняется честный суффикс +analyst1. Нужна приёмка точных candidate images и остаточных OS findings; сборка пакета не закрывает весь gate. | Поддерживаемый fixed base/backport или проверенная сборка; точные installed versions и image digests; новый inventory/triage и parser/media regression с прежними ограничениями. |
+| `embedded-layout` | Vendored custom profile содержит фактически проверенные Graphviz 16.1.0 и Expat 2.11.0. Upstream #1076/CVE-2025-66382 и #1160 остаются открытыми; применимость к ограниченному runtime не признана отсутствующей. | Принять результаты actual engine/browser и sync preservation, затем отдельно оценить оставшиеся upstream XML DoS issues. Новая версия и bounded worker не являются blanket security closure. |
 
 ## Поддерживаемое хранилище
 
@@ -44,7 +44,7 @@ node scripts/sync-plantuml.mjs --check-layout
 
 ## Доказательства закрытия
 
-Для открытого gate `evidence` пуст. Изменение `status` на `closed` само по себе ничего не подтверждает. Production preflight должен потребовать непустой массив `{path, sha256}`: project-relative публичный JSON proof без symlink/private credentials, совпадающий SHA-256 и поля `accepted: true`, `gateId`, равный ID условия. Затем ответственный проверяет каждый `exitCriteria` и указывает результаты в proof. Hash и tag доказывают происхождение принятого результата, а не независимую оценку его содержания. `productionReady` в manifest не является источником истины: допуск вычисляется по обязательным условиям и проверенным доказательствам.
+Для открытого gate `evidence` пуст. Поле `remediation` описывает частичное исправление и не является доказательством закрытия. Изменение `status` на `closed` само по себе ничего не подтверждает. Production preflight должен потребовать непустой массив `{path, sha256}`: project-relative публичный JSON proof без symlink/private credentials, совпадающий SHA-256 и поля `accepted: true`, `gateId`, равный ID условия. Затем ответственный проверяет каждый `exitCriteria` и указывает результаты в proof. Hash и tag доказывают происхождение принятого результата, а не независимую оценку его содержания. `productionReady` в manifest не является источником истины: допуск вычисляется по обязательным условиям и проверенным доказательствам.
 
 Статусы не следует автоматически закрывать по отсутствию CVE в одном scanner feed или по одному healthcheck. Внешние advisory не запрашиваются при каждом локальном preflight; обновление inventory выполняется отдельной контролируемой процедурой с датой и exact image identity.
 
