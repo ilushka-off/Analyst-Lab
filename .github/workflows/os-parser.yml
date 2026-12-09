@@ -38,6 +38,8 @@ jobs:
     steps:
       - name: Checkout reviewed source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - name: Build native package and ordinary XML proof
         env:
           SUITE: ${{ matrix.suite }}

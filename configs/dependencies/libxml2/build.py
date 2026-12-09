@@ -126,6 +126,14 @@ def main(argv=None):
         raise RuntimeError("Expected native binary packages were not produced")
     run(["dpkg", "-i", str(package), str(development)])
     after_probe = json.loads(run([str(legacy)], capture=True))
+    patched_headers = work / "patched-header-probe"
+    run(["cc", "-O2", "-Wall", "-Wextra", str(HERE / "ordinary-xml-probe.c"), "-o", str(patched_headers), *flags])
+    patched_probe = json.loads(run([str(patched_headers)], capture=True))
+    layouts_before = before_probe["publicStructLayouts"]
+    layouts_after = patched_probe["publicStructLayouts"]
+    if any(layouts_before[name]["offsets"] != layouts_after[name]["offsets"] or
+           layouts_before[name]["bytes"] > layouts_after[name]["bytes"] for name in layouts_before):
+        raise RuntimeError("Existing public structure field offsets changed")
     symbols = exported_symbols(library)
     missing = sorted(set(original_symbols) - set(symbols))
     if missing:
@@ -148,6 +156,10 @@ def main(argv=None):
              "buildScriptSHA256": sha256(Path(__file__)), "sources": entry["sources"],
              "sourceDateEpoch": lock["sourceDateEpoch"], "sonameUnchanged": True,
              "legacyConsumer": after_probe, "legacyConsumerBuiltBeforePatch": True,
+             "publicStructLayouts": {"before": layouts_before, "after": layouts_after},
+             "existingPublicFieldOffsetsUnchanged": True,
+             "publicStructSizesUnchanged": layouts_before == layouts_after,
+             "fullABICertificationClaimed": False,
              "originalExportedSymbols": len(original_symbols), "patchedExportedSymbols": len(symbols),
              "missingExportedSymbols": missing, "packageSHA256": sha256(output / "libxml2.deb"),
              "librarySHA256": sha256(library), "buildPackages": packages,

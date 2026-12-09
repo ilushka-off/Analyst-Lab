@@ -391,7 +391,7 @@
       }
     },
     "clamav": {
-      "image": "clamav/clamav-debian:1.5.5",
+      "image": "analyst-stage-clamav:${STAGE_RELEASE}",
       "logging": {
         "driver": "json-file",
         "options": {
@@ -439,7 +439,19 @@
         "SETUID",
         "SETGID",
         "KILL"
-      ]
+      ],
+      "build": {
+        "context": "../..",
+        "dockerfile": "configs/stage/Dockerfile",
+        "target": "clamav",
+        "args": {
+          "BACKEND_BASE": "${BACKEND_BASE}",
+          "FRONTEND_BASE": "${FRONTEND_BASE}",
+          "MINIO_BASE": "${MINIO_BASE}",
+          "STORAGE_CLIENT_BASE": "${STORAGE_CLIENT_BASE}",
+          "GRAFANA_BASE": "${GRAFANA_BASE}"
+        }
+      }
     },
     "media-worker": {
       "user": "0:0",
@@ -653,7 +665,7 @@
           "max-file": "3"
         }
       },
-      "image": "${BACKEND_BASE}",
+      "image": "analyst-stage-backend:${STAGE_RELEASE}",
       "user": "0:0",
       "entrypoint": [
         "/app/backend/.venv/bin/python",

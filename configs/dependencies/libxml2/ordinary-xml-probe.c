@@ -1,7 +1,28 @@
 #include <stdio.h>
+#include <stddef.h>
 #include <string.h>
 #include <libxml/parser.h>
 #include <libxml/tree.h>
+#include <libxml/entities.h>
+
+#define FIELD(type, name) printf("\"" #name "\":%lu,", (unsigned long)offsetof(type, name))
+static void public_layouts(void) {
+    printf("{\"xmlEntity\":{\"bytes\":%lu,\"offsets\":{", (unsigned long)sizeof(xmlEntity));
+    FIELD(xmlEntity, _private); FIELD(xmlEntity, type); FIELD(xmlEntity, name);
+    FIELD(xmlEntity, children); FIELD(xmlEntity, last); FIELD(xmlEntity, parent);
+    FIELD(xmlEntity, next); FIELD(xmlEntity, prev); FIELD(xmlEntity, doc);
+    FIELD(xmlEntity, orig); FIELD(xmlEntity, content); FIELD(xmlEntity, length);
+    FIELD(xmlEntity, etype); FIELD(xmlEntity, ExternalID); FIELD(xmlEntity, SystemID);
+    FIELD(xmlEntity, nexte); FIELD(xmlEntity, URI); FIELD(xmlEntity, owner);
+    printf("\"checked\":%lu}},", (unsigned long)offsetof(xmlEntity, checked));
+    printf("\"xmlParserInput\":{\"bytes\":%lu,\"offsets\":{", (unsigned long)sizeof(xmlParserInput));
+    FIELD(xmlParserInput, buf); FIELD(xmlParserInput, filename); FIELD(xmlParserInput, directory);
+    FIELD(xmlParserInput, base); FIELD(xmlParserInput, cur); FIELD(xmlParserInput, end);
+    FIELD(xmlParserInput, length); FIELD(xmlParserInput, line); FIELD(xmlParserInput, col);
+    FIELD(xmlParserInput, consumed); FIELD(xmlParserInput, free); FIELD(xmlParserInput, encoding);
+    FIELD(xmlParserInput, version); FIELD(xmlParserInput, standalone);
+    printf("\"id\":%lu}}}", (unsigned long)offsetof(xmlParserInput, id));
+}
 
 /* Fixed ordinary documents only: no external resources, fuzzing or CVE input. */
 int main(void) {
@@ -24,8 +45,10 @@ int main(void) {
         xmlFree(text);
         xmlFreeDoc(document);
     }
-    printf("{\"accepted\":true,\"compiledHeaderVersion\":\"%s\",\"runtimeVersion\":\"%s\",\"ordinaryXmlCases\":%lu,\"externalResources\":false}\n",
+    printf("{\"accepted\":true,\"compiledHeaderVersion\":\"%s\",\"runtimeVersion\":\"%s\",\"ordinaryXmlCases\":%lu,\"externalResources\":false,\"publicStructLayouts\":",
            LIBXML_DOTTED_VERSION, xmlParserVersion, count);
+    public_layouts();
+    puts("}");
     xmlCleanupParser();
     return 0;
 }

@@ -6,11 +6,13 @@ PREFIX='analyst-lab-stage'
 TREES=('frontend/src','backend/app','backend/migrations','configs/nginx','configs/storage','configs/stage')
 FILES=('.dockerignore','.python-version','frontend/build.mjs','backend/pyproject.toml','backend/uv.lock',
  'backend/data/catalog.json','backend/data/customer-scenarios.json','backend/tools/stage.py','backend/tools/stage_backup_qa.py',
- 'configs/docker/backend.Dockerfile','configs/docker/frontend.Dockerfile','configs/docker/nginx-entrypoint.sh','configs/docker/nginx_runner.py','configs/docker/ffmpeg-budget.sh',
+ 'configs/docker/backend.Dockerfile','configs/docker/libxml2-backport.Dockerfile','configs/docker/postgres.Dockerfile','configs/docker/clamav.Dockerfile','configs/docker/frontend.Dockerfile','configs/docker/nginx-entrypoint.sh','configs/docker/nginx_runner.py','configs/docker/ffmpeg-budget.sh',
  'configs/postgres/01-init.sh','configs/redis/entrypoint.sh','configs/clamav/clamd.conf','configs/observability/images.lock.json','configs/observability/loki.yaml','configs/observability/tempo.yaml',
  'docs/architecture/c4/06-stage-containers.puml','docs/architecture/c4/06-stage-containers.svg','docs/architecture/c4/06-stage-containers.png','scripts/package-stage-release.py',
  'configs/production/production.env.example','configs/production/av-observation.example.json','configs/production/dependency-gates.json',
- 'docs/production-setup.md','docs/dependency-release-gates.md')
+ 'docs/production-setup.md','docs/dependency-release-gates.md','docs/libxml2-backport.md',
+ 'configs/dependencies/libxml2/sources.lock.json','configs/dependencies/libxml2/CVE-2026-6653.patch',
+ 'configs/dependencies/libxml2/bootstrap.sh','configs/dependencies/libxml2/build.py','configs/dependencies/libxml2/install.sh','configs/dependencies/libxml2/ordinary-xml-probe.c')
 TOOLS=('serve.py','media_services.py','local_services.py','installation.py','seed_demo.py','bootstrap_admin.py','upgrade_db.py','docker_model_bridge.py','runtime_logs.py','production_preflight.py')
 REQUIRED_TREE_FILES=('frontend/src/index.html','frontend/src/sql.html','frontend/src/api.html','frontend/src/lab.html','frontend/src/interview.html','frontend/src/learning.html','frontend/src/live.html','frontend/src/vendor/sql-wasm.js','frontend/src/vendor/sql-wasm.wasm','frontend/src/vendor/sql.js.LICENSE','frontend/src/vendor/pglite/index.js','frontend/src/vendor/pglite/pglite.wasm','frontend/src/vendor/pglite/pglite.data','frontend/src/vendor/pglite/LICENSE','frontend/src/vendor/plantuml/plantuml.js','frontend/src/vendor/plantuml/c4.min.js','frontend/src/vendor/plantuml/LICENSE','frontend/src/vendor/plantuml/C4.LICENSE','frontend/src/vendor/bpmn/bpmn-modeler.js','frontend/src/vendor/bpmn/LICENSE','backend/app/main.py','backend/app/api/router.py','backend/app/core/config.py','backend/app/workers/media.py','backend/app/workers/heartbeat.py')+tuple('backend/migrations/'+x for x in ('001_initial.sql','002_media.sql','003_media_hls.sql','004_learning_courses.sql','005_lab_visibility.sql','006_work_submissions.sql','007_statistics_indexes.sql','008_account_access_tokens.sql'))
 GENERATED={'README.md','package.json','package-lock.json','stage-release-manifest.json'}
@@ -18,7 +20,7 @@ MAX_MEMBERS=5000
 MAX_MEMBER_BYTES=256*1024*1024
 MAX_TOTAL_BYTES=512*1024*1024
 BLOCKED={'.local','.sites-runtime','.git','.idea','.venv','node_modules','__pycache__','.pytest_cache','legacy','tests','dist'}
-FORBIDDEN_SUFFIX={'.pyc','.pyo','.log','.pid','.dump','.pgdump','.sqlite','.sqlite3','.db','.wal','.shm','.dylib','.so','.exe','.key','.pem','.p12','.pfx'}
+FORBIDDEN_SUFFIX={'.deb','.a','.o','.pyc','.pyo','.log','.pid','.dump','.pgdump','.sqlite','.sqlite3','.db','.wal','.shm','.dylib','.so','.exe','.key','.pem','.p12','.pfx'}
 PRIVATE_KEY=re.compile(rb'-----BEGIN (?:EC |RSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----')
 TOKEN=re.compile(rb'\bal_access_[A-Za-z0-9_-]{43}\b')
 README='''# Analyst Lab — stage deployment source
@@ -31,7 +33,7 @@ Docker Desktop with Compose v2; Python 3 (Python 3.14 used in QA), OpenSSL, Node
 
 The Customer Lab additionally requires an already installed Ollama on the Mac at 127.0.0.1:11434 with qwen3:4b-instruct available. Weights/runtime are not bundled or downloaded by stage commands. Start your local Ollama separately; do not expose it on the LAN. Application containers reach it only through two fixed private relays. A missing model is reported by health/Customer checks, not replaced with a cloud provider.
 
-Cold builds require access to container registries, Python packages, Go modules and apt/apk mirrors. Base images are built from the included source; no preexisting UAT/core image IDs are required. uv and its frozen backend/uv.lock run inside Docker. A completely cold installation on another Mac was not performed as part of this package verification.
+Cold builds require access to container registries, Python packages, Go modules and apt/apk mirrors. Base images are built from the included source; no preexisting UAT/core image IDs are required. uv and its frozen backend/uv.lock run inside Docker. The Debian libxml2 source builder is required for API/worker/gateway, PostgreSQL and ClamAV; it verifies pinned native source archives and an official vendor security backport, retains the native package identity with a +analyst1 suffix, and fails if the native baseline changes. See docs/libxml2-backport.md. A completely cold installation on another Mac was not performed as part of this package verification.
 
 ## First start on a machine with free ports
 
@@ -102,6 +104,7 @@ backend/pyproject.toml + uv.lock   authoritative Python graph
 backend/tools                     exact base-image tools and stage lifecycle/QA recovery
 configs/stage                     standalone networks/TLS/logging/model/Grafana config
 configs/docker,nginx,storage       build/proxy/scoped object policies
+configs/dependencies/libxml2       locked native source + vendor backport + legacy XML probe
 configs/postgres,redis,clamav      init/ACL/scanner configuration
 configs/observability              pinned images and Loki/Tempo configuration
 scripts/package-stage-release.py  artifact build/verify with strict allowlist
