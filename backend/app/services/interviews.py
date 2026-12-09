@@ -10,7 +10,7 @@ import secrets
 import uuid
 
 from app.services.identity import get_account, require_staff, hash_token, room_capability
-from app.storages.catalog import get_exercise, build_exercise, get_rubric, get_materials
+from app.storages.catalog import get_exercise, build_exercise, get_rubric, get_materials, domain_known, domain_snapshot
 from app.db.session import get_db
 from app.db.repositories.interviews import InterviewRepository
 from app.services.lab_visibility import config_selections, ensure_selections_visible
@@ -91,8 +91,8 @@ def public_session(db, row, role, now, include_state=True):
         ]
         if role == "observer":
             result["assessment"] = json.loads(row["assessment_json"])
-            result["rubrics"] = {stage["id"]: get_rubric(stage["lab"], config["domainId"], stage.get("exerciseId"), stage["level"]) for stage in config["stages"]}
-            result["materials"] = {stage["id"]: get_materials(stage["lab"], config["domainId"], stage.get("exerciseId"), stage["level"]) for stage in config["stages"]}
+            result["rubrics"] = {stage["id"]: get_rubric(stage["lab"], config["domainId"], stage.get("exerciseId"), stage["level"], database=db) for stage in config["stages"]}
+            result["materials"] = {stage["id"]: get_materials(stage["lab"], config["domainId"], stage.get("exerciseId"), stage["level"], database=db) for stage in config["stages"]}
     return session_view(result, role)
 
 
@@ -102,7 +102,7 @@ def create_account_interview(db, *, user_id, account_token_hash, config, now,
     db = InterviewRepository(db)
     if not isinstance(account_token_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", account_token_hash):
         fail("Войдите в учётную запись заново.", 401)
-    normalized = normalize_interview_config(config)
+    normalized = normalize_interview_config(config, database=db)
     if practice_key:
         for stage in normalized["stages"]:
             stage["untimed"] = True
@@ -116,7 +116,7 @@ def create_account_interview(db, *, user_id, account_token_hash, config, now,
         if existing:
             return existing["id"]
         if practice_key:
-            ensure_selections_visible(db, config_selections(normalized))
+            ensure_selections_visible(db, config_selections(normalized,db), domains=[normalized["domainId"]])
         count = db.count_owned_works(user_id)
         if count["count"] >= 2000:
             fail("Достигнут лимит сохранённых работ.", 429)
@@ -133,14 +133,14 @@ def _collection(request, db, now):
     require_staff(request, db, now=now)
     same_origin(request)
     value = record(read_json(request, max_bytes=200000), "Запрос")
-    config = normalize_interview_config(value.get("config") if value.get("config") is not None else value)
+    config = normalize_interview_config(value.get("config") if value.get("config") is not None else value, database=db)
     ttl = integer(nullish(value, "ttlSeconds", 10800), 300, 604800, "Срок действия ссылки")
     expires, report_expires = now + ttl * 1000, now + ttl * 1000 + config["reportRetentionDays"] * 86400000
     with db.transaction():
         # Serialize the global COUNT + INSERT across independent client IPs.
         db.lock_scope('analyst:interview-global-limit')
         require_staff(request, db, now=now, lock=True)
-        ensure_selections_visible(db, config_selections(config))
+        ensure_selections_visible(db, config_selections(config,db), domains=[config["domainId"]])
         db.delete_expired_invitation_history(now)
         db.delete_expired_invitations(now)
         db.delete_expired_limits(now)
@@ -161,7 +161,7 @@ def _choice(config, state, value, db):
     if state["everStarted"] or any(stage["startedAt"] is not None or stage["attempt"] > 1 for stage in state["stages"].values()):
         fail("Выбор доступен только до начала собеседования.", 409)
     domain_id = nullish(value, "domainId", config["domainId"])
-    if not isinstance(domain_id, str) or domain_id not in DOMAINS:
+    if not isinstance(domain_id, str) or not domain_known(domain_id,db,include_archived=domain_id==config["domainId"]):
         fail("Неизвестная предметная область.")
     domain_changed = domain_id != config["domainId"]
     if domain_changed and not config["allowDomainChoice"]:
@@ -177,18 +177,27 @@ def _choice(config, state, value, db):
             stages.append(previous)
             continue
         exercise_id = identifier(choices[previous["id"]], "Задание") if previous["id"] in choices else None
-        exercise = get_exercise(previous["lab"], domain_id, exercise_id) if exercise_id else build_exercise(previous["lab"], domain_id, previous["level"])
+        if not domain_changed and exercise_id == previous.get("exerciseId"):
+            stages.append(previous)
+            continue
+        exercise = get_exercise(previous["lab"], domain_id, exercise_id, database=db) if exercise_id else build_exercise(previous["lab"], domain_id, previous["level"], database=db)
         if not exercise or (exercise_id and exercise.get("id") != exercise_id and exercise.get("exerciseId") != exercise_id):
             fail("Выберите существующее задание из каталога.")
-        old_exercise = get_exercise(previous["lab"], config["domainId"], previous.get("exerciseId")) if previous.get("exerciseId") else None
+        old_exercise = get_exercise(previous["lab"], config["domainId"], previous.get("exerciseId"), database=db, include_archived=True) if previous.get("exerciseId") else None
         if domain_changed or not old_exercise or old_exercise["id"] != exercise["id"]:
             new_selections.append((previous["lab"], domain_id, exercise["id"]))
         stage = stage_config({**previous, "exerciseId": exercise.get("id", exercise.get("exerciseId")), "title": exercise["title"], "description": exercise["description"], "level": exercise.get("level", previous["level"])})
+        if exercise['id'].startswith('custom-'):
+            from app.schemas.catalog import public_exercise
+            stage['exerciseSnapshot']=public_exercise(exercise)
         if domain_changed or previous != stage:
             changed.append(previous["id"])
         stages.append(stage)
-    ensure_selections_visible(db, new_selections)
+    ensure_selections_visible(db, new_selections, domains=[domain_id] if domain_changed else [])
     config["domainId"], config["stages"] = domain_id, stages
+    snapshot=domain_snapshot(domain_id,db)
+    if snapshot is not None: config['domainSnapshot']=snapshot
+    else: config.pop('domainSnapshot',None)
     for stage in state["stages"].values():
         stage["artifact"], stage["version"] = None, 0
     return changed
@@ -330,7 +339,7 @@ def _mutate(request, db, row, role, value, now):
     if not affected:
         fail("Собеседование изменилось. Ваше изменение не применено.", 409, public_session(db, row, role, now))
     for entry in entries:
-        snapshot_json = bounded_json(entry["snapshot"], 310000, "Версия")
+        snapshot_json = bounded_json(entry["snapshot"], 430000, "Версия")
         db.insert_history(entry['id'], row['id'], entry['stageId'], entry['attempt'], entry['reason'], snapshot_json, now, row['report_expires_at'])
     if entries:
         db.trim_history(row['id'], row['id'])

@@ -1,6 +1,7 @@
 /** Versioned, browser-local links for ER Lab. Links contain data, never code to execute. */
 import { isDomainId } from './domains.js';
 import { isGrade } from './grades.js';
+import { normalizeDomainSnapshot } from './catalog-registry.js';
 
 const MAX_TOKEN = 200000;
 const MAX_BYTES = 500000;
@@ -42,7 +43,9 @@ export function validatePayload(payload) {
   if (payload.kind !== 'task' && payload.kind !== 'answer') throw new Error('Неизвестный тип ссылки.');
   const sourceTask = record(payload.task, 'Задание');
   const domainId = sourceTask.domainId === undefined ? 'bookstore' : sourceTask.domainId;
-  if (!isDomainId(domainId)) throw new Error('Предметная область задания не поддерживается.');
+  const domainSnapshot = sourceTask.domainSnapshot === undefined ? undefined : normalizeDomainSnapshot(sourceTask.domainSnapshot, domainId);
+  if (sourceTask.domainSnapshot !== undefined && !domainSnapshot) throw new Error('Некорректный снимок предметной области.');
+  if (!isDomainId(domainId) && !domainSnapshot) throw new Error('Предметная область задания не поддерживается.');
   const id = text(sourceTask.id, 'Идентификатор задания', 120, {required: true});
   if (!/^[A-Za-z0-9_-]+$/.test(id)) throw new Error('Идентификатор задания содержит недопустимые символы.');
   const title = text(sourceTask.title, 'Название задания', 100, {required: true, trim: true});
@@ -52,6 +55,7 @@ export function validatePayload(payload) {
     throw new Error('Время задания должно быть целым числом от 1 до 180 минут.');
   }
   const normalized = {version: 1, kind: payload.kind, task: {id, title, description, duration, domainId}};
+  if (domainSnapshot) normalized.task.domainSnapshot = domainSnapshot;
   if (sourceTask.level !== undefined) {
     if (!isGrade(sourceTask.level)) throw new Error('Грейд задания не поддерживается.');
     normalized.task.level = sourceTask.level;

@@ -1,6 +1,7 @@
 import { validatePayload } from './codec.js';
 import { validateSqlPayload } from './sql-share.js';
 import { validateApiPayload } from './api-share.js';
+import { installRoomCatalog } from './catalog-registry.js';
 
 export const isInterviewEmbed = () => typeof window !== 'undefined' && window.parent !== window && new URLSearchParams(location.search).get('embed') === '1';
 
@@ -49,7 +50,7 @@ export class EmbeddedSession {
   async connectFromUrl() { await this._waiting; return true; }
   ready() { this._ready = true; this.onMode?.({ active: true, role: this.role, writable: this.writable }); this._send(); }
   _task(p) {
-    const task = { id: p.taskId || ('interview-' + p.stageId), title: p.title, description: p.description, domainId: p.domainId, exerciseId: p.exerciseId || null, ...(p.level ? { level: p.level } : {}) };
+    const task = { ...(p.domainSnapshot ? { domainSnapshot: p.domainSnapshot } : {}), id: p.taskId || ('interview-' + p.stageId), title: p.title, description: p.description, domainId: p.domainId, exerciseId: p.exerciseId || null, ...(p.level ? { level: p.level } : {}) };
     if (this.lab === 'er') return validatePayload({ version: 1, kind: 'task', task: { ...task, duration: p.minutes } });
     if (this.lab === 'api') return validateApiPayload({ version: 1, kind: 'api-task', task: { ...task, minutes: p.minutes } });
     return validateSqlPayload({ version: 1, kind: 'sql-task', task: { ...task, minutes: p.minutes }, dataset: p.domainId + '-v1', dialect: p.dialect || 'postgres' });
@@ -58,12 +59,14 @@ export class EmbeddedSession {
     if (!p || p.lab !== this.lab) throw new Error('Лаборатория не совпадает с этапом.');
     this._applying = true;
     try {
+      installRoomCatalog({ domainId: p.domainId, domainSnapshot: p.domainSnapshot, stages: [p] });
       const taskPayload = this._task(p);
       const old = p.artifact?.snapshot?.answer || {};
+      const starter = p.exerciseId?.startsWith('custom-') ? p.exerciseSnapshot?.starter ?? p.starter ?? '' : '';
       const answer = { ...old, notes: old.notes || '', startedAt: p.startedAt || null, finishedAt: p.finishedAt || null };
-      if (this.lab === 'er') { answer.code = old.code ?? ''; answer.positions = old.positions || {}; }
+      if (this.lab === 'er') { answer.code = old.code ?? starter; answer.positions = old.positions || {}; }
       if (this.lab === 'sql') answer.sql = old.sql ?? '';
-      if (this.lab === 'api') { answer.source = old.source ?? ''; answer.format = old.format || 'yaml'; }
+      if (this.lab === 'api') { answer.source = old.source ?? starter; answer.format = old.format || (/^\s*\{/.test(answer.source) ? 'json' : 'yaml'); }
       const state = { snapshot: { ...taskPayload, kind: { er: 'answer', sql: 'sql-answer', api: 'api-answer' }[this.lab], answer }, extra: p.artifact?.extra || null };
       const wasWritable = this.writable;
       this.role = p.role === 'candidate' ? 'candidate' : 'observer';

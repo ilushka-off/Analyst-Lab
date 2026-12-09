@@ -13,6 +13,9 @@ import { matchesSqlDraftTask, migrateSqlDraftAnswer } from './sql-drafts.js';
 import { requireSharingPermission, canShareAssignments, sharingState } from './account-permissions.js';
 import { fetchLabExercises } from './lab-catalog-client.js';
 
+import { bootstrapRuntimeCatalog } from './runtime-catalog.js';
+await bootstrapRuntimeCatalog();
+
 const $ = id => document.getElementById(id);
 const navigationLinks = [...document.querySelectorAll('.sql-body .lab-navigation a,.sql-body .brand')].map(link => ({
   link, baseHref: link.getAttribute('href'), title: link.getAttribute('title'), tabIndex: link.getAttribute('tabindex')
@@ -23,7 +26,7 @@ const BOOKSTORE_FREE_TASK = {
   minutes: 20, exerciseId: null
 };
 const routeParams = new URL(location.href).searchParams;
-let dataset = getSqlDataset((getDomain(routeParams.get('domain')) || getDomain('bookstore')).id);
+let dataset = getSqlDataset(routeParams.get('domain')) || getSqlDataset('bookstore');
 let selectedGrade = isGrade(routeParams.get('level')) ? routeParams.get('level') : 'all';
 let task = freeTask();
 let answer = blankAnswer();
@@ -438,7 +441,7 @@ function initExercises() {
 }
 function renderDomain() {
   const domain=getDomain(dataset.domainId);
-  $('sqlDomainSelect').replaceChildren(...DOMAINS.map(item=>new Option(item.title,item.id)));
+  $('sqlDomainSelect').replaceChildren(...DOMAINS.filter(item=>getSqlDataset(item.id)).map(item=>new Option(item.title,item.id)));
   $('sqlDomainSelect').value=dataset.domainId;
   $('databaseTitle').textContent=dataset.title;
   $('databaseDescription').textContent=domain.summary;
@@ -719,6 +722,7 @@ async function importFile(file) {
   }catch(error){toast(`Не удалось открыть файл: ${error.message}`);}
 }
 async function loadRoute() {
+  if (!location.hash && routeParams.has('domain') && !getSqlDataset(routeParams.get('domain'))) throw new Error('В этой предметной области нет учебной SQL-базы. Выберите область со встроенным набором данных.');
   const hash=location.hash.slice(1);
   if(hash){
     const match=hash.match(/^(task|answer)=(.+)$/);

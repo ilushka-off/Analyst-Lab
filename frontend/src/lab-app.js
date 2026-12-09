@@ -19,21 +19,26 @@ import { normalizeCustomerData, inspectP2Document, inspectDataFlow } from './p2-
 import { appendNeuralTurn, customerModelHistory, isNeuralTranscript } from './customer-transcript.js';
 import { requestCustomerReply } from './customer-chat.js';
 import { fetchLabExercises } from './lab-catalog-client.js';
+import { resolveStageExercise } from './stage-exercise.js';
+import { mountBrokerSimulator } from './broker-ui.js';
+
+import { bootstrapRuntimeCatalog } from './runtime-catalog.js';
+await bootstrapRuntimeCatalog();
 
 const $ = id => document.getElementById(id);
-const supported = ['sequence', 'requirements', 'review', 'integration', 'state', 'bpmn', 'architecture', ...REASONING_LABS, ...P2_LABS];
+const supported = ['sequence', 'requirements', 'review', 'integration', 'state', 'bpmn', 'architecture', 'broker', ...REASONING_LABS, ...P2_LABS];
 const isReasoning = () => REASONING_LABS.includes(lab);
 const params = new URLSearchParams(location.search), embedded = params.get('embed') === '1';
 document.body.classList.toggle('is-embedded', embedded);
 let lab = supported.includes(params.get('lab')) ? params.get('lab') : 'sequence';
-let domainId = getDomain(params.get('domain')) ? params.get('domain') : 'bookstore';
+let domainId = params.get('domain') ?? 'bookstore';
 let level = isGrade(params.get('level')) ? params.get('level') : 'middle';
 let catalogRequest = 0, remoteExercises = null, catalogReady = embedded;
-let exercise, state = { source: '', notes: '', startedAt: null, finishedAt: null, data: {} };
+let exercise, frozenDomain = null, state = { source: '', notes: '', startedAt: null, finishedAt: null, data: {} };
 let externalReadOnly = embedded, configured = false, applying = false, serverClockOffset = 0;
 let bridgeDeadline = null, deadlineLocked = false, deadlineTimer;
 let bridgeStage = '', bridgeAttempt = 0, saveTimer, renderTimer, toastTimer, renderVersion = 0;
-let customerRequest = null;
+let customerRequest = null, brokerController = null;
 let integrationResult, stateResult, modeler, modelerLoading, modelerApplying = false, lastBpmnSource = null, bpmnDirty = false, changeSerial = 0;
 let bpmnImportChain = Promise.resolve();
 let diagramController = null, renderedDiagramVersion = 0;
@@ -87,7 +92,7 @@ function scheduleRender(delay = 450) {
   $('labExportSvg').disabled = true;
   renderTimer = setTimeout(() => renderPreview(), delay);
 }
-function setSource(value, { notify = false } = {}) { state.source = String(value ?? '').slice(0, MAX_LAB_SOURCE); $('labSource').value = state.source; updateCodeInfo(); if (notify) changed(); else scheduleRender(0); }
+function setSource(value, { notify = false } = {}) { state.source = String(value ?? '').slice(0, MAX_LAB_SOURCE); $('labSource').value = state.source; updateCodeInfo(); if (notify) changed(); else scheduleRender(0); brokerController?.render(); }
 function updateCodeInfo() { const count = state.source.split('\n').length; $('labCodeInfo').textContent = `${count} строк · ${state.source.length} символов`; $('labLineNumbers').textContent = Array.from({ length: Math.min(count, 5000) }, (_, i) => i + 1).join('\n'); $('labLineNumbers').style.transform = `translateY(-${$('labSource').scrollTop}px)`; updateDiagramFormat(); }
 function applyArtifact(artifact, { quiet = true } = {}) {
   const a = plain(artifact) ? artifact : {};
@@ -104,18 +109,21 @@ function applyArtifact(artifact, { quiet = true } = {}) {
   if (!quiet) changed();
 }
 
-function fillExercises(requestedId) {
-  const requested = !embedded && remoteExercises ? remoteExercises.find(item => item.id === requestedId) : getExercise(lab, domainId, requestedId);
+function fillExercises(requestedId, snapshot) {
+  const requested = snapshot || ((!embedded && remoteExercises) ? remoteExercises.find(item => item.id === requestedId) : getExercise(lab, domainId, requestedId));
   if (isGrade(requested?.level)) level = requested.level;
   const all = (!embedded && remoteExercises ? remoteExercises : getExercises(lab, domainId)).filter(item => item.level === level);
-  const items = all.length ? all : embedded ? [buildExercise(lab, domainId, level)] : [];
+  const items = requested && !all.some(item => item.id === requested.id) ? [requested, ...all] : all;
   $('labExercise').replaceChildren(...items.map(item => option(item.id, item.title)));
   exercise = requested || items[0];
+  if (!exercise) throw new Error('Нет доступного задания для выбранной области и грейда.');
   $('labExercise').value = exercise.id;
   if (isGrade(exercise.level)) { level = exercise.level; $('labLevel').value = level; }
 }
 function updateTask() {
-  const meta = moduleMeta(lab), domain = getDomain(domainId);
+  const meta = moduleMeta(lab), domain = frozenDomain || getDomain(domainId);
+  if (!domain || !exercise) throw new Error('Предметная область или задание недоступны.');
+  if (lab !== 'broker' && brokerController) { brokerController.dispose(); brokerController = null; }
   $('labModule').value = lab; $('labDomain').value = domainId; $('labLevel').value = level;
   $('labNavCurrent').textContent = meta.title;
   $('labKind').textContent = meta.title + ' · ' + gradeTitle(level); $('labTitle').textContent = exercise.title;
@@ -144,6 +152,7 @@ function updateTask() {
     requirements: ['requirements.md', 'Требования и сценарии', 'Документ'],
     review: ['review.md', 'Проблемы, последствия, исправления', 'Материалы для ревью'],
     integration: ['asyncapi.yaml', 'Контракт AsyncAPI 3', 'Каналы и сообщения'],
+    broker: ['broker.json', 'Состояние симуляции · JSON', 'Kafka и RabbitMQ · учебный симулятор'],
     state: ['states.json', 'Состояния и переходы · JSON', 'Жизненный цикл · PlantUML'],
     bpmn: ['process.bpmn', 'BPMN XML', 'Процесс · визуальный редактор'],
     architecture: ['architecture.puml', 'Код PlantUML', 'Архитектурная схема · PlantUML'],
@@ -196,7 +205,7 @@ async function openExercise(requestedId, { restore = true } = {}) {
     } catch { /* Corrupt drafts do not prevent opening a new exercise. */ }
   }
   if (isUntouchedLabStarter(artifact, getLegacyStarter(lab, domainId, exercise.id), editorVersion)) artifact = null;
-  applyArtifact(artifact);
+  applyArtifact(artifact ?? ((lab === 'broker' || exercise.id.startsWith('custom-')) ? { source: exercise.starter } : null));
   if (!embedded) $('labSaveState').textContent = draftStorageUnavailable ? 'Задание загружено; сохранение на устройстве недоступно' : plain(artifact) ? 'Черновик восстановлен' : 'Задание загружено';
   if (!embedded) { const url = new URL(location.href); url.searchParams.set('lab', lab); url.searchParams.set('domain', domainId); url.searchParams.set('level', level); url.searchParams.set('exercise', exercise.id); history.replaceState(null, '', url); }
 }
@@ -213,6 +222,7 @@ function tick() {
 }
 function updateLocks() {
   const canEdit = editable();
+  brokerController?.render();
   if (!canEdit && customerRequest) customerRequest.controller.abort();
   for (const id of ['labSource', 'labNotes', ...Object.keys(dataFields)]) $(id).readOnly = !canEdit;
   for (const id of ['labFormat', 'labImport', 'labSection', 'labValidateMessage']) $(id).disabled = !canEdit;
@@ -424,6 +434,10 @@ async function renderPreview() {
   clearTimeout(renderTimer); diagramController?.abort(); diagramController = new AbortController(); const version = ++renderVersion;
   $('labExportSvg').disabled = true;
   try {
+    if (lab === 'broker') {
+      if (!brokerController) brokerController = mountBrokerSimulator($('labPreview'), { getSource: () => state.source, setSource: next => setSource(next, { notify: true }), isLocked: () => !editable() });
+      brokerController.render(); diagnostics([], [], 'Учебная симуляция доставки сообщений. Изменения и журнал сохраняются вместе с решением.'); return;
+    }
     if (lab === 'bpmn') { await renderBpmn(version); if (version === renderVersion) $('labExportSvg').disabled = !modeler; return; }
     $('labPreview').classList.remove('has-diagram');
     if (!state.source.trim() && lab !== 'review') {
@@ -472,7 +486,7 @@ async function formatSource({ silent = false } = {}) {
   try {
     let formatted;
     if (lab === 'integration') formatted = formatData(state.source, 'yaml');
-    else if (lab === 'state') formatted = formatData(state.source, 'json');
+    else if (['state', 'broker'].includes(lab)) formatted = formatData(state.source, 'json');
     else if (['requirements', 'review', 'customer', 'observability', ...REASONING_LABS].includes(lab)) formatted = formatMarkdown(state.source);
     else if (lab === 'bpmn') { await renderPreview(); if (lastBpmnSource !== state.source) throw new Error('Сначала исправьте XML.'); formatted = (await modeler.saveXML({ format: true })).xml; }
     else if (diagramFormat() === 'plantuml') {
@@ -523,6 +537,7 @@ async function snapshotCommand(command) {
 }
 
 const HELP = {
+  broker: ['Выберите Kafka или RabbitMQ, создайте сообщение и наблюдайте доставку. Проверяйте подтверждение, повторы, порядок, маршрутизацию и DLQ. Это учебная модель; состояние и журнал хранятся в JSON решения.', '{\n  "version": 1\n}'],
   ...P2_HELP,
   ...REASONING_HELP,
   sequence: SEQUENCE_HELP,
@@ -553,18 +568,15 @@ function configure(payload = {}) {
   catalogRequest++;
   clearTimeout(saveTimer); clearTimeout(renderTimer); diagramController?.abort(); renderVersion++; changeSerial++;
   applying = true; externalReadOnly = true; configured = false;
-  if (supported.includes(payload.lab)) lab = payload.lab;
-  if (getDomain(payload.domainId)) domainId = payload.domainId;
-  const selected = getExercise(lab, domainId, payload.exerciseId);
-  if (selected?.level) level = selected.level;
-  fillExercises(payload.exerciseId);
-  exercise = { ...exercise, ...(typeof payload.title === 'string' ? { title: payload.title } : {}), ...(typeof payload.description === 'string' ? { description: payload.description } : {}), ...(typeof payload.starter === 'string' ? { starter: payload.starter } : {}), ...(Number.isFinite(payload.minutes) ? { minutes: payload.minutes } : {}) };
-  exercise.untimed = payload.untimed === true;
+  if (!supported.includes(payload.lab)) throw new Error('Лаборатория этапа не поддерживается.');
+  const selected = resolveStageExercise(payload);
+  lab = payload.lab; domainId = payload.domainId; level = selected.level; frozenDomain = payload.domainSnapshot || null;
+  fillExercises(payload.exerciseId, selected);
   bridgeDeadline = Number.isFinite(payload.deadlineAt) ? payload.deadlineAt : null;
   bridgeStage = String(payload.stageId || payload.taskId || ''); bridgeAttempt = payload.attempt ?? 0;
   if (Number.isFinite(payload.serverNow)) serverClockOffset = payload.serverNow - Date.now();
   updateTask();
-  const artifact = plain(payload.artifact) ? { ...payload.artifact } : {};
+  const artifact = plain(payload.artifact) ? { ...payload.artifact } : (lab === 'broker' || exercise.id.startsWith('custom-')) ? { source: exercise.starter } : {};
   if (payload.startedAt !== undefined) artifact.startedAt = payload.startedAt;
   if (payload.finishedAt !== undefined) artifact.finishedAt = payload.finishedAt;
   applyArtifact(artifact);
@@ -664,13 +676,14 @@ $('labPrint').addEventListener('click', async () => {
 window.addEventListener('pagehide', saveDraft);
 window.addEventListener('message', event => {
   if (!embedded || event.origin !== location.origin || event.source !== parent || !plain(event.data)) return;
-  if (event.data.type === 'interview:configure') configure(event.data.payload);
+  if (event.data.type === 'interview:configure') { try { configure(event.data.payload); } catch (error) { externalReadOnly = true; configured = false; updateLocks(); post('lab:error', { message: error.message }); } }
   else if (event.data.type === 'interview:mode') updateBridgeMode(event.data.payload);
   else if (event.data.type === 'interview:artifact') { if (event.data.stageId && event.data.stageId !== bridgeStage) return; applyArtifact(event.data.artifact); }
   else if (event.data.type === 'interview:command' && event.data.command === 'snapshot') void snapshotCommand(event.data);
 });
 window.InterviewLabAdapter = { configure, getArtifact, applyArtifact, setReadOnly, start, finish, reset };
-openExercise(params.get('exercise'), { restore: !embedded });
+if (!embedded) openExercise(params.get('exercise'), { restore: true });
+else updateLocks();
 setInterval(tick, 1000);
 // Rebuild the preview palette without changing the source, draft, clocks or
 // simulation state. BPMN responds through canvas-scoped CSS only.

@@ -2,6 +2,7 @@
 import { MODULES, DOMAINS } from './assessment-catalog.js';
 import { GRADES, gradeTitle } from './grades.js';
 import { apiRequest } from './interview-client.js';
+import { subscribeRuntimeCatalog } from './runtime-catalog.js';
 import { trainingExercisePreview } from './training-preview.js';
 
 const $ = id => document.getElementById(id);
@@ -21,6 +22,18 @@ export function mountLabCuration({ getUser }) {
   const fill = (id, items) => $(id).replaceChildren(...items.map(item => new Option(item.title, item.id)));
   fill('curationLab', MODULES);
   fill('curationDomain', DOMAINS);
+  subscribeRuntimeCatalog(() => {
+    const select = $('curationDomain'), selected = select.value;
+    const before = [...select.options].map(item => [item.value, item.textContent]);
+    const after = DOMAINS.map(item => [item.id, item.title]);
+    if (JSON.stringify(before) === JSON.stringify(after)) return;
+    fill('curationDomain', DOMAINS);
+    if (DOMAINS.some(domain => domain.id === selected)) select.value = selected;
+    else {
+      reset();
+      if (identity() && !$('catalogView').hidden) void load();
+    }
+  });
   fill('curationGrade', [{ id: '', title: 'Все грейды' }, ...GRADES]);
 
   function render(focusKey) {

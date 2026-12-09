@@ -217,7 +217,7 @@ class SubmissionService:
         config,state = json.loads(row['config_json']),json.loads(row['state_json'])
         for stage in config['stages']:
             entry = history_entry(config,state,stage['id'],'revision-return',now)
-            self.db.insert_history(entry['id'],row['id'],entry['stageId'],entry['attempt'],entry['reason'],bounded_json(entry['snapshot'],310000,'Версия'),now,row['report_expires_at'])
+            self.db.insert_history(entry['id'],row['id'],entry['stageId'],entry['attempt'],entry['reason'],bounded_json(entry['snapshot'],430000,'Версия'),now,row['report_expires_at'])
             current = state['stages'][stage['id']]
             current.update(attempt=current['attempt']+1,startedAt=None,finishedAt=None,deadlineAt=None,timeGrants=[],updatedAt=now,version=current.get('version',0)+1)
             stage['minutes'] = minutes
@@ -236,6 +236,6 @@ class SubmissionService:
                    'expired':False,'readOnly':True,'presence':{'candidateAt':None,'observerAt':None},'accountBound':True,'accountUserId':user['id'],'history':[],
                    'review':current_review(self.db,row,user)}
         if role=='observer':
-            session.update(assessment=json.loads(source['assessment_json']),rubrics={s['id']:get_rubric(s['lab'],config['domainId'],s.get('exerciseId'),s['level']) for s in config['stages']},materials={s['id']:get_materials(s['lab'],config['domainId'],s.get('exerciseId'),s['level']) for s in config['stages']})
+            session.update(assessment=json.loads(source['assessment_json']),rubrics={s['id']:get_rubric(s['lab'],config['domainId'],s.get('exerciseId'),s['level'],database=self.db) for s in config['stages']},materials={s['id']:get_materials(s['lab'],config['domainId'],s.get('exerciseId'),s['level'],database=self.db) for s in config['stages']})
         return {'submission':submission_view(source),'session':session_view(session,role),'review':current_review(self.db,row,user),
                 'comments':[event_view(e) for e in self.repository.events(row['id']) if e['submission_id']==submission_id]}

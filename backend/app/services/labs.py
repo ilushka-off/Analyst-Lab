@@ -11,6 +11,8 @@ from app.interviews.domain import UUID
 from app.services.identity import require_user
 from app.services.interviews import _authorize
 from app.services.lab_visibility import canonical_selection, visibility_view
+from app.storages.catalog import domain_known,room_exercise_snapshots
+from app.interviews.domain import LABS
 
 
 class LabCatalogService:
@@ -34,6 +36,7 @@ class LabCatalogService:
             if not row.get("owner_user_id") and row["report_expires_at"] <= now:
                 raise APIError(410, "Срок доступа к собеседованию истёк.")
             config = json.loads(row["config_json"])
+            request.state.catalog_room_config=config
             if lab not in {stage["lab"] for stage in config["stages"]}:
                 raise APIError(403, "Эта лаборатория не входит в собеседование.")
             if role == "candidate" and not config["allowDomainChoice"]:
@@ -50,14 +53,14 @@ class LabCatalogService:
             same_origin(request)
             return reply({"error": "Используйте GET."}, 405, {"Allow": "GET, HEAD"})
         catalog = request.app.state.catalog
-        if lab not in {item["id"] for item in catalog.data["modules"]}:
+        if lab not in LABS:
             raise APIError(404, "Лаборатория не найдена.")
-        if domain is not None and domain not in {item["id"] for item in catalog.data["domains"]}:
+        if domain is not None and not domain_known(domain,self.repository,include_archived=True):
             raise APIError(400, "Предметная область не поддерживается.")
         grade = request.query_params.get("grade")
         if grade is not None and grade not in {item["id"] for item in catalog.data["grades"]}:
             raise APIError(400, "Неизвестный грейд задания.")
-        exercises = catalog.public_exercises(lab, domain, grade)
+        exercises = catalog.public_exercises(lab, domain, grade, database=self.repository)
         include_hidden = request.query_params.get("includeHidden")
         if include_hidden is not None:
             user = require_user(request, self.repository, now=now_ms(request))
@@ -74,6 +77,13 @@ class LabCatalogService:
             exercises = managed
         else:
             exercises = [item for item in exercises if not flags.get((item["domainId"], item["id"]), {}).get("hidden")]
+        # Frozen selected exercises remain available only to their authorized room.
+        room_config=getattr(request.state,'catalog_room_config',None)
+        if room_config:
+            for snapshot in room_exercise_snapshots(room_config):
+                if snapshot['lab']==lab and (domain is None or snapshot['domainId']==domain) and (grade is None or snapshot['level']==grade):
+                    exercises=[e for e in exercises if (e['domainId'],e['id'])!=(snapshot['domainId'],snapshot['id'])]
+                    exercises.append(snapshot)
         if exercise_id is not None:
             matches = [item for item in exercises if item["id"] == exercise_id]
             if not matches:
@@ -96,13 +106,13 @@ class LabCatalogService:
         value = read_json(request, allowed={"domainId", "hidden", "expectedVersion"}, max_bytes=2048)
         domain = value.get("domainId")
         catalog = request.app.state.catalog
-        if lab not in {item["id"] for item in catalog.data["modules"]}:
+        if lab not in LABS:
             raise APIError(404, "Лаборатория не найдена.")
-        if not isinstance(domain, str) or domain not in {item["id"] for item in catalog.data["domains"]}:
+        if not isinstance(domain, str) or not domain_known(domain,self.repository,include_archived=True):
             raise APIError(400, "Предметная область не поддерживается.")
         if type(value.get("hidden")) is not bool or type(value.get("expectedVersion")) is not int or not 0 <= value["expectedVersion"] < 9007199254740991:
             raise APIError(400, "Укажите состояние видимости и текущую версию задания.")
-        selection = canonical_selection(lab, domain, exercise_id)
+        selection = canonical_selection(lab, domain, exercise_id, self.repository)
         repository = LabVisibilityRepository(self.repository)
         with repository.transaction():
             repository.lock(shared=False)

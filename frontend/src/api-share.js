@@ -1,5 +1,6 @@
 import { validatePayload } from './codec.js';
 import { isDomainId } from './domains.js';
+import { normalizeDomainSnapshot } from './catalog-registry.js';
 
 const MAX_TOKEN = 200000;
 const MAX_BYTES = 500000;
@@ -26,7 +27,9 @@ export function validateApiPayload(payload) {
   }
   // Historic booking links predate domains; profile remains a legacy bookstore exercise.
   const domainId = task.domainId === undefined ? (isDomainId(exerciseId) ? exerciseId : 'bookstore') : task.domainId;
-  if (!isDomainId(domainId)) throw new Error('Предметная область API-задания не поддерживается.');
+  const domainSnapshot = task.domainSnapshot === undefined ? undefined : normalizeDomainSnapshot(task.domainSnapshot, domainId);
+  if (task.domainSnapshot !== undefined && !domainSnapshot) throw new Error('Некорректный снимок предметной области.');
+  if (!isDomainId(domainId) && !domainSnapshot) throw new Error('Предметная область API-задания не поддерживается.');
   if ((isDomainId(exerciseId) && exerciseId !== domainId) || (exerciseId === 'profile' && domainId !== 'bookstore')) exerciseId = null;
   const assignedDomain = typeof exerciseId === 'string' ? /^api-(bookstore|booking|delivery|learning|warehouse)-/.exec(exerciseId)?.[1] : null;
   if (assignedDomain && assignedDomain !== domainId) exerciseId = null;
@@ -44,7 +47,7 @@ export function validateApiPayload(payload) {
   const checked = validatePayload({
     version: 1,
     kind: isAnswer ? 'answer' : 'task',
-    task: { id: task.id, title: task.title, description: task.description, duration: task.minutes, domainId, ...(task.level !== undefined ? { level: task.level } : {}) },
+    task: { id: task.id, title: task.title, description: task.description, duration: task.minutes, domainId, ...(domainSnapshot ? { domainSnapshot } : {}), ...(task.level !== undefined ? { level: task.level } : {}) },
     ...(isAnswer ? { answer: {
       code: answer.source,
       notes: answer.notes,
@@ -65,6 +68,7 @@ export function validateApiPayload(payload) {
       domainId: checked.task.domainId,
     },
   };
+  if (domainSnapshot) normalized.task.domainSnapshot = domainSnapshot;
   if (checked.task.level !== undefined) normalized.task.level = checked.task.level;
   if (isAnswer) normalized.answer = {
     source: checked.answer.code,

@@ -5,7 +5,7 @@ import { MENTOR_MODULE_ENABLED, allowedLearningViews, defaultLearningView, resol
 test('training is the student entry and administration starts with the catalog', () => {
   assert.equal(MENTOR_MODULE_ENABLED, false);
   assert.deepEqual(allowedLearningViews('student'), ['practice']);
-  assert.deepEqual(allowedLearningViews('admin'), ['catalog', 'users']);
+  assert.deepEqual(allowedLearningViews('admin'), ['catalog', 'imports', 'users']);
   assert.equal(defaultLearningView('student'), 'practice');
   assert.equal(defaultLearningView('admin'), 'catalog');
 });

@@ -25,18 +25,18 @@ def text(value, maximum, label, required=True):
     return js_trim(value)
 
 
-def homework_config(value, homework_id):
+def homework_config(value, homework_id, database=None):
     from app.interviews.service import normalize_interview_config
     if not isinstance(value, dict):
         raise APIError(400, "Некорректное домашнее задание.")
-    config = normalize_interview_config({"title": value.get("title"), "domainId": value.get("domainId"), "stages": [{**value, "id": "work"}]})
+    config = normalize_interview_config({"title": value.get("title"), "domainId": value.get("domainId"), "stages": [{**value, "id": "work"}]}, database=database)
     stage = config["stages"][0]
-    if stage.get("exerciseId") and not get_exercise(stage["lab"], config["domainId"], stage["exerciseId"]):
+    if stage.get("exerciseId") and not get_exercise(stage["lab"], config["domainId"], stage["exerciseId"], database=database, include_archived=True):
         raise APIError(400, "Упражнение не найдено в выбранной лаборатории.")
     return {"id": homework_id, "title": stage["title"], "description": stage["description"], "lab": stage["lab"], "domainId": config["domainId"], "level": stage["level"], "minutes": stage["minutes"], "exerciseId": stage.get("exerciseId")}
 
 
-def lesson_input(value):
+def lesson_input(value, database=None):
     title = text(value.get("title"), 160, "Название урока")
     content = text(value.get("body") if value.get("body") is not None else "", 30000, "Содержание урока", False)
     video_url = text(value.get("videoUrl") if value.get("videoUrl") is not None else "", 2000, "Видео", False)
@@ -59,7 +59,7 @@ def lesson_input(value):
         homework_id = (item.get("id") if item.get("id") is not None else str(uuid.uuid4())) if isinstance(item, dict) else None
         if not isinstance(homework_id, str) or not UUID.fullmatch(homework_id):
             raise APIError(400, "Некорректный идентификатор домашнего задания.")
-        homework.append(homework_config(item, homework_id))
+        homework.append(homework_config(item, homework_id, database))
     if len({item["id"] for item in homework}) != len(homework):
         raise APIError(400, "Домашние задания повторяются.")
     topic_id = value.get('topicId')
@@ -156,7 +156,7 @@ class LearningService:
             if user["role"] not in {"teacher", "admin"}:
                 raise APIError(403, "Создавать уроки может преподаватель.")
             value = read_json(request, max_bytes=180000)
-            lesson = lesson_input(value)
+            lesson = lesson_input(value, db)
             lesson_id, update = match[1] or str(uuid.uuid4()), request.method == "PUT"
             if update != bool(match[1]) or not UUID.fullmatch(lesson_id):
                 raise APIError(400, "Некорректный адрес урока.")
@@ -193,9 +193,9 @@ class LearningService:
                     found = db.homework_parent(item["id"])
                     if found and found["lesson_id"] != lesson_id:
                         raise APIError(403, "Домашнее задание принадлежит другому уроку.")
-                    selection = canonical_selection(item["lab"], item["domainId"], item.get("exerciseId"))
+                    selection = canonical_selection(item["lab"], item["domainId"], item.get("exerciseId"), db)
                     prior = previous_by_id.get(item["id"])
-                    previous_selection = canonical_selection(prior["lab"], prior["domain_id"], prior["exercise_id"]) if prior and not prior["archived"] else None
+                    previous_selection = canonical_selection(prior["lab"], prior["domain_id"], prior["exercise_id"], db) if prior and not prior["archived"] else None
                     if selection != previous_selection:
                         new_selections.append(selection)
                 ensure_selections_visible(db, new_selections)
@@ -245,7 +245,7 @@ class LearningService:
                 if not all(isinstance(value.get(key), str) for key in ("lab", "domainId", "level")):
                     raise APIError(400, "Выберите лабораторию, предметную область и грейд.")
                 try:
-                    exercise = get_exercise(value["lab"], value["domainId"], value["exerciseId"]) if value.get("exerciseId") else build_exercise(value["lab"], value["domainId"], value["level"])
+                    exercise = get_exercise(value["lab"], value["domainId"], value["exerciseId"], database=db, include_archived=True) if value.get("exerciseId") else get_exercise(value["lab"], value["domainId"], value["level"], database=db, include_archived=True)
                 except (KeyError, ValueError, TypeError):
                     raise APIError(400, "Упражнение не найдено.") from None
                 if not exercise or exercise["level"] != value["level"]:

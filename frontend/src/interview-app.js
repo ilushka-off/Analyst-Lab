@@ -14,11 +14,14 @@ import { candidateSaveState, stageTiming, restorableArtifact, CandidateFrameStat
 import { stageDeadline, stageTimeExpired } from './stage-time.js';
 import { requireSharingPermission, refreshSharingPermissions, canShareAssignments, sharingState } from './account-permissions.js';
 
+import { bootstrapRuntimeCatalog, installRoomCatalog } from './runtime-catalog.js';
+await bootstrapRuntimeCatalog();
+
 const $ = id => document.getElementById(id);
 const clone = value => JSON.parse(JSON.stringify(value));
 const uuid = () => crypto.randomUUID();
 const levelNames = Object.fromEntries(GRADES.map(grade => [grade.id, grade.title]));
-const labSymbols = { er: 'ER', sql: 'SQL', api: 'API', sequence: 'SEQ', requirements: 'REQ', review: 'REV', integration: 'EVT', state: 'ST', bpmn: 'BPMN', architecture: 'ARC', debug: 'DBG', 'test-design': 'TEST', 'change-impact': 'DIFF', customer: 'ASK', observability: 'OBS', 'data-flow': 'FLOW' };
+const labSymbols = { er: 'ER', sql: 'SQL', api: 'API', sequence: 'SEQ', requirements: 'REQ', review: 'REV', integration: 'EVT', state: 'ST', bpmn: 'BPMN', architecture: 'ARC', debug: 'DBG', 'test-design': 'TEST', 'change-impact': 'DIFF', customer: 'ASK', observability: 'OBS', 'data-flow': 'FLOW', broker: 'MQ' };
 const date = value => value ? new Date(value).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Moscow' }) : '—';
 const duration = seconds => { const n = Math.max(0, Math.floor(seconds || 0)); return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
 const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
@@ -187,7 +190,7 @@ function renderBuilder() {
         return () => { builderStages = builderStages.map(item => item.id === stage.id ? next : item); renderBuilder(); };
       });
     }));
-    taskSelect.addEventListener('change', () => { const next = getExercise(stage.lab, $('builderDomain').value, taskSelect.value); if (next) { Object.assign(stage, { exerciseId: next.id, title: next.title, description: next.description, minutes: next.minutes, level: next.level }); renderBuilder(); } });
+    taskSelect.addEventListener('change', () => { const next = visibleExercises(stage.lab, $('builderDomain').value).find(item => item.id === taskSelect.value); if (next) { Object.assign(stage, { exerciseId: next.id, title: next.title, description: next.description, minutes: next.minutes, level: next.level }); renderBuilder(); } });
     minutes.addEventListener('input', () => { stage.minutes = Number(minutes.value); renderTotal(); });
     const controls = el('div', { class: 'row-controls' });
     controls.append(el('button', { type: 'button', text: 'Выше', disabled: index === 0, onclick: () => { [builderStages[index - 1], builderStages[index]] = [builderStages[index], builderStages[index - 1]]; renderBuilder(); } }));
@@ -217,7 +220,7 @@ async function useConfig(config) {
     return () => {
       $('interviewTitle').value = String(config.title || 'Собеседование').slice(0,160); $('builderDomain').value = config.domainId; $('allowDomainChoice').checked = !!config.allowDomainChoice; $('allowTaskChoice').checked = !!config.allowTaskChoice;
       $('reportRetention').value = String([0,1,7,30].includes(config.reportRetentionDays) ? config.reportRetentionDays : 7);
-      builderStages = config.stages.map(stage => ({ ...stage, id: uuid(), level: getExercise(stage.lab, config.domainId, stage.exerciseId)?.level || (isGrade(stage.level) ? stage.level : 'middle') }));
+      builderStages = config.stages.map(stage => ({ ...stage, id: uuid(), level: visibleExercises(stage.lab, config.domainId).find(item => item.id === stage.exerciseId)?.level || (isGrade(stage.level) ? stage.level : 'middle') }));
       $('builderLevel').value = builderStages[0].level; builderDomainId = config.domainId; builderLevelId = builderStages[0].level;
       renderBuilder(); location.hash = 'builder';
     };
@@ -321,7 +324,10 @@ function refreshSaveStatus() {
 }
 function connection(message, error) { connectionMessage = message; connectionError = !!error; refreshSaveStatus(); }
 function stageStatus(state, stage = currentStage()) { return state.finishedAt ? 'Завершён' : stageTimeExpired(stage, state, client.now()) ? 'Время вышло' : state.startedAt ? 'В работе' : 'Не начат'; }
-function starterFor() { return ''; }
+function starterFor(stage) {
+  const selected = stage.exerciseSnapshot || getExercise(stage.lab, room.config.domainId, stage.exerciseId);
+  return selected && (stage.lab === 'broker' || selected.id.startsWith('custom-')) ? selected.starter || '' : '';
+}
 function updateFrameMode() {
   if (!frameReady || !currentStage() || !room) return;
   const state = currentState();
@@ -337,7 +343,7 @@ function configureFrame(force = false) {
   const stage = currentStage(), state = currentState();
   const draft = pending.get(stage.id);
   if (!force && !isObserver() && (draft || conflictBlocked || uncapturedConflict)) return;
-  const p = { ...stage, stageId: stage.id, taskId: room.id + '-' + stage.id, domainId: room.config.domainId, artifact: draft && force && !conflictBlocked ? draft.artifact : state.artifact, starter: starterFor(stage), readOnly: framePaused || conflictBlocked || !canWrite(), role: room.role, startedAt: state.startedAt, finishedAt: state.finishedAt, deadlineAt: stageDeadline(stage, state), attempt: state.attempt, serverNow: client.now() };
+  const p = { ...stage, stageId: stage.id, taskId: room.id + '-' + stage.id, domainId: room.config.domainId, ...(room.config.domainSnapshot ? { domainSnapshot: room.config.domainSnapshot } : {}), artifact: draft && force && !conflictBlocked ? draft.artifact : state.artifact, starter: starterFor(stage), readOnly: framePaused || conflictBlocked || !canWrite(), role: room.role, startedAt: state.startedAt, finishedAt: state.finishedAt, deadlineAt: stageDeadline(stage, state), attempt: state.attempt, serverNow: client.now() };
   if (!force && frameDocument.preserves(p)) return;
   const signature = JSON.stringify({ ...p, serverNow: 0 });
   if (!force && signature === frameSignature) return;
@@ -479,13 +485,14 @@ function renderStageList() {
   }));
 }
 function renderRoom(next, source) {
+  if (next.config?.domainSnapshot || next.config?.stages?.some(stage => stage.exerciseSnapshot)) installRoomCatalog(next.config);
   const previous = room; room = next;
   if (!room.state) return;
   if (!selectedStageId || (!timeoutCapture && !snapshotResolve && isObserver() && following && !assessmentDirty)) selectedStageId = room.state.currentStageId;
   if (!room.state.stages[selectedStageId]) selectedStageId = room.config.stages[0].id;
   $('roomTitle').textContent = room.config.title; document.title = room.config.title + ' · Analyst Lab';
   $('roomRole').textContent = isObserver() ? 'ПАНЕЛЬ ИНТЕРВЬЮЕРА' : 'РАБОЧЕЕ МЕСТО КАНДИДАТА';
-  $('roomMeta').textContent = DOMAINS.find(domain => domain.id === room.config.domainId).title + ' · ' + room.config.stages.length + ' этапов · ' + (room.accountBound ? 'Работа сохранена в учётной записи' : room.expired ? 'Сессия завершена, доступен отчёт' : 'Ссылка до ' + date(room.expiresAt) + ' МСК');
+  $('roomMeta').textContent = ((room.config.domainSnapshot || DOMAINS.find(domain => domain.id === room.config.domainId))?.title || room.config.domainId) + ' · ' + room.config.stages.length + ' этапов · ' + (room.accountBound ? 'Работа сохранена в учётной записи' : room.expired ? 'Сессия завершена, доступен отчёт' : 'Ссылка до ' + date(room.expiresAt) + ' МСК');
   const choice = !isObserver() && !room.state.everStarted && !room.readOnly && (room.config.allowDomainChoice || room.config.allowTaskChoice);
   $('candidateChoices').hidden = !choice; $('roomDomain').disabled = !room.config.allowDomainChoice;
   if (!choicesDirty) $('roomDomain').value = room.config.domainId;
@@ -851,7 +858,7 @@ function reportData() {
     ...(isObserver() ? { assessment: room.assessment, rubrics: room.rubrics } : {}) };
 }
 function reportBody() {
-  let html = '<h1>' + escape(room.config.title) + '</h1><p>' + escape(DOMAINS.find(domain => domain.id === room.config.domainId).title) + ' · ' + escape(date(room.createdAt)) + '</p><p>Сессия ' + escape(room.id) + '. Экспорт: ' + escape(date(Date.now())) + '.</p>';
+  let html = '<h1>' + escape(room.config.title) + '</h1><p>' + escape((room.config.domainSnapshot || DOMAINS.find(domain => domain.id === room.config.domainId))?.title || room.config.domainId) + ' · ' + escape(date(room.createdAt)) + '</p><p>Сессия ' + escape(room.id) + '. Экспорт: ' + escape(date(Date.now())) + '.</p>';
   if (isObserver() && room.assessment?.summary) html += '<h2>Вывод интервьюера</h2><p style="white-space:pre-wrap">' + escape(room.assessment.summary) + '</p>';
   for (const stage of room.config.stages) {
     const state = room.state.stages[stage.id], evaluation = room.assessment?.stages?.[stage.id], rubric = room.rubrics?.[stage.id];

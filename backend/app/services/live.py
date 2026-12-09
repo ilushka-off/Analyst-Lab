@@ -15,6 +15,7 @@ from app.db.session import get_db
 from app.db.repositories.live import LiveRepository
 from app.core.http import APIError, reply, read_json, same_origin, client_ip, now_ms, json_compact
 from app.interviews.domain import UUID, DOMAINS, MAX_SAFE_INTEGER, integer, js_length, nullish, record
+from app.storages.catalog import domain_known,domain_snapshot
 from app.services.lab_visibility import canonical_selection, ensure_selections_visible
 from app.storages.catalog import is_grade
 
@@ -75,7 +76,7 @@ def finite_number(value):
         return False
 
 
-def normalize_task(lab, value):
+def normalize_task(lab, value, database=None):
     if not isinstance(lab, str) or lab not in KINDS:
         fail("Лаборатория не поддерживается.")
     payload = record(value, "Задание")
@@ -93,7 +94,7 @@ def normalize_task(lab, value):
         if not isinstance(payload.get("dataset"), str) or not payload["dataset"].endswith("-v1"):
             fail("Учебная база не поддерживается.")
         domain = payload["dataset"][:-3]
-    if not isinstance(domain, str) or domain not in DOMAINS:
+    if not isinstance(domain, str) or (domain not in DOMAINS if lab == "sql" else not domain_known(domain,database)):
         fail("Предметная область не поддерживается.")
     exercise_id = source.get("exerciseId")
     if exercise_id is not None and (not isinstance(exercise_id, str) or js_length(exercise_id) > 100 or not IDENTIFIER.fullmatch(exercise_id)):
@@ -102,6 +103,8 @@ def normalize_task(lab, value):
         task = {"id": task_id, "title": title, "description": description, "duration": duration, "domainId": domain}
         if "exerciseId" in source:
             task["exerciseId"] = exercise_id
+        snapshot=domain_snapshot(domain,database)
+        if snapshot is not None:task["domainSnapshot"]=snapshot
         if "level" in source:
             if not isinstance(source["level"], str) or not is_grade(source["level"]):
                 fail("Неизвестный грейд задания.")
@@ -109,6 +112,8 @@ def normalize_task(lab, value):
         return {"version": 1, "kind": "task", "task": task}
     task = {"id": task_id, "title": title, "description": description, "minutes": duration, "exerciseId": exercise_id}
     if lab == "api":
+        snapshot=domain_snapshot(domain,database)
+        if snapshot is not None:task["domainSnapshot"]=snapshot
         return {"version": 1, "kind": "api-task", "task": {**task, "domainId": domain}}
     dialect = nullish(payload, "dialect", "sqlite")
     if dialect not in ("sqlite", "postgres"):
@@ -221,16 +226,16 @@ def _collection(request, db, now):
     value = record(read_json(request, max_bytes=110000), "Запрос")
     ttl = integer(value.get("ttlSeconds", 10800), 300, 604800, "Срок действия ссылки")
     bounded_json(value.get("taskPayload"), 100000, "Задание")
-    payload = normalize_task(value.get("lab"), value.get("taskPayload"))
+    payload = normalize_task(value.get("lab"), value.get("taskPayload"), db)
     lab = value["lab"]
     domain = payload.get("domain") if lab == "sql" else payload["task"]["domainId"]
     # Missing reference remains a custom/legacy task; explicit references cannot
     # bypass curation by posting an old share payload directly.
-    selection = canonical_selection(lab, domain, value["taskPayload"]["task"].get("exerciseId"))
+    selection = canonical_selection(lab, domain, value["taskPayload"]["task"].get("exerciseId"), db)
     with db.transaction():
         db.lock_scope('analyst:live-global-limit')
         require_staff(request, db, now=now, lock=True)
-        ensure_selections_visible(db, [selection])
+        ensure_selections_visible(db, [selection], domains=[domain])
         db.delete_expired_rooms(now)
         db.delete_expired_limits(now)
         day = now // 86400000

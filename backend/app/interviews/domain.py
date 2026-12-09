@@ -1,4 +1,4 @@
-"""Pure interview validation and state transitions; no HTTP or database work."""
+"""Interview normalization and transitions; imported catalog lookup uses caller DB scope."""
 from __future__ import annotations
 
 import copy
@@ -10,9 +10,9 @@ import uuid
 from decimal import Decimal
 
 from app.core.http import APIError, json_compact
-from app.core.catalog import get_exercise, is_grade
+from app.core.catalog import get_exercise, is_grade, domain_known, domain_snapshot
 
-LABS = frozenset(("er", "sql", "api", "sequence", "requirements", "review", "integration", "state", "bpmn", "architecture", "debug", "test-design", "change-impact", "customer", "observability", "data-flow"))
+LABS = frozenset(("er", "sql", "api", "sequence", "requirements", "review", "integration", "state", "bpmn", "architecture", "debug", "test-design", "change-impact", "customer", "observability", "data-flow", "broker"))
 DOMAINS = frozenset(("bookstore", "booking", "delivery", "learning", "warehouse"))
 UUID = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\Z")
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]{1,120}\Z")
@@ -117,17 +117,22 @@ def stage_config(value):
     return result
 
 
-def normalize_interview_config(value):
+def normalize_interview_config(value, database=None):
     record(value, "Настройки собеседования")
-    if not isinstance(value.get("domainId"), str) or value["domainId"] not in DOMAINS:
-        fail("Предметная область не поддерживается.")
+    if not isinstance(value.get("domainId"), str) or not domain_known(value["domainId"],database):
+        fail("Предметная область не найдена или архивирована.")
     if not isinstance(value.get("stages"), list) or not 1 <= len(value["stages"]) <= 10:
         fail("Добавьте от 1 до 10 этапов.")
     stages = [stage_config(stage) for stage in value["stages"]]
     for stage in stages:
-        exercise = get_exercise(stage["lab"], value["domainId"], stage["exerciseId"]) if stage["exerciseId"] else None
+        if value["domainId"] not in DOMAINS and stage["lab"] in {"sql","customer"}:
+            fail("SQL и Customer Lab работают только со встроенными предметными областями.")
+        exercise = get_exercise(stage["lab"], value["domainId"], stage["exerciseId"], database=database) if stage["exerciseId"] else None
         if exercise:
             stage["level"] = exercise["level"]
+            if exercise['id'].startswith('custom-'):
+                from app.schemas.catalog import public_exercise
+                stage['exerciseSnapshot'] = public_exercise(exercise)
     if len({stage["id"] for stage in stages}) != len(stages):
         fail("Идентификаторы этапов должны быть различны.")
     for key in ("allowDomainChoice", "allowTaskChoice"):
@@ -144,6 +149,8 @@ def normalize_interview_config(value):
         "reportRetentionDays": int(retention),
         "stages": stages,
     }
+    snapshot=domain_snapshot(result['domainId'],database)
+    if snapshot is not None: result['domainSnapshot']=snapshot
     bounded_json(result, 180000, "Настройки")
     return result
 
@@ -173,7 +180,7 @@ def stage_deadline(definition, current):
 def history_entry(config, state, stage_id, reason, now):
     definition, current = get_stage(config, state, stage_id)
     return {"id": str(uuid.uuid4()), "stageId": stage_id, "attempt": current["attempt"], "reason": reason,
-            "createdAt": now, "snapshot": {"domainId": config["domainId"], "task": copy.deepcopy(definition), "stage": copy.deepcopy(current)}}
+            "createdAt": now, "snapshot": {"domainId": config["domainId"], **({"domainSnapshot":copy.deepcopy(config["domainSnapshot"])} if config.get("domainSnapshot") else {}), "task": copy.deepcopy(definition), "stage": copy.deepcopy(current)}}
 
 
 def normalize_assessment(value, config):

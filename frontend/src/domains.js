@@ -1,3 +1,4 @@
+import { registeredDomains, registeredDomain, subscribeCatalog, isBuiltinDomain } from './catalog-registry.js';
 /** Shared exercise briefs. No solved ER models or API operations are included. */
 const apiStarter = title => `openapi: 3.1.0\ninfo:\n  title: ${title}\n  version: 1.0.0\npaths: {}\n`;
 const erStarter = title => `// Предметная область: ${title}.\n// Опишите таблицы, ключи и связи по условию слева.\n// Кнопка «Синтаксис» — короткая памятка.\n\n`;
@@ -145,5 +146,8 @@ export const DOMAINS = [
   },
 ];
 
-export function getDomain(id = 'bookstore') { return DOMAINS.find(domain => domain.id === id); }
-export function isDomainId(value) { return typeof value === 'string' && DOMAINS.some(domain => domain.id === value); }
+const BUILTIN_DOMAINS = [...DOMAINS];
+subscribeCatalog(() => DOMAINS.splice(0, DOMAINS.length, ...BUILTIN_DOMAINS, ...registeredDomains({ activeOnly: true })));
+export function getDomain(id = 'bookstore') { return BUILTIN_DOMAINS.find(domain => domain.id === id) || registeredDomain(id); }
+export function isDomainId(value) { return typeof value === 'string' && !!getDomain(value); }
+export { isBuiltinDomain };

@@ -30,8 +30,12 @@ function getApiExercise(id, domainId) {
 function getDefaultApiTask(domainId, exerciseId, level) {
   const item = getApiExercise(exerciseId, domainId) || getApiExercises(domainId, level)[0];
   if (!item) return { id: `api-free-${domainId}-v1`, title: `Свободная практика — ${getDomain(domainId).title}`, description: 'В этом грейде пока нет доступных заданий. Можно описать собственный API или выбрать другой грейд и предметную область. Сохранённые работы доступны в учебном разделе.', minutes: 20, exerciseId: null, domainId, level };
-  return { id: `api-${item.id}-v1`, title: item.title, description: item.description, minutes: item.minutes, exerciseId: item.id, domainId, ...(item.level === 'middle' ? {} : { level: item.level }) };
+  return { id: `api-${item.id}-v1`, title: item.title, description: item.description, minutes: item.minutes, exerciseId: item.id, domainId, ...(getDomain(domainId)?.imported ? { domainSnapshot: normalizeDomainSnapshot(getDomain(domainId)) } : {}), ...(item.level === 'middle' ? {} : { level: item.level }) };
 }
+
+import { bootstrapRuntimeCatalog } from './runtime-catalog.js';
+import { registerDomainSnapshot, normalizeDomainSnapshot } from './catalog-registry.js';
+await bootstrapRuntimeCatalog();
 
 const $ = id => document.getElementById(id);
 const pluralRule = new Intl.PluralRules('ru');
@@ -55,10 +59,10 @@ const AUTO_FORMAT_KEY = 'apilab:autoformat:v1';
 try { $('apiAutoFormat').checked = localStorage.getItem(AUTO_FORMAT_KEY) !== 'off'; } catch { /* The default remains enabled. */ }
 const preview = new ApiPreview({ mount: $('apiPreview'), onSelectLine: goToLine });
 
-function blankAnswer(source = '') { return { source, format: 'yaml', notes: '', startedAt: null, finishedAt: null }; }
+function blankAnswer(source = '') { return { source, format: /^\s*\{/.test(source) ? 'json' : 'yaml', notes: '', startedAt: null, finishedAt: null }; }
 function uuid() { return globalThis.crypto?.randomUUID?.() || `api-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`; }
 function exercise() { return getApiExercise(task.exerciseId, task.domainId); }
-function starterForTask() { return ''; }
+function starterForTask() { const selected = exercise(); return selected?.id.startsWith('custom-') ? selected.starter || '' : ''; }
 function taskGrade() { return task.level || exercise()?.level || 'middle'; }
 function key(sourceTask = task) { return apiTaskStorageKey(sourceTask); }
 function canChangeAnswer() { return initialized && !reviewing && (!live.active || live.writable); }
@@ -164,7 +168,7 @@ function restoreDraft() {
     const expectedTask = validateApiPayload({ version: 1, kind: 'api-task', task }).task;
     if (data.kind === 'api-answer' && JSON.stringify(data.task) === JSON.stringify(expectedTask)) {
       answer = data.answer;
-      const oldStarters = [API_STARTER, getDomain(task.domainId).apiExercise.starterYaml, getApiExercise('profile', 'bookstore')?.starterYaml];
+      const oldStarters = [API_STARTER, getDomain(task.domainId)?.apiExercise?.starterYaml, getApiExercise('profile', 'bookstore')?.starterYaml];
       if (stored.editorVersion === undefined && !answer.startedAt && !answer.finishedAt && !answer.notes && answer.format === 'yaml' && oldStarters.includes(answer.source)) answer.source = '';
     }
   } catch { storageOk = false; }
@@ -322,7 +326,9 @@ function parseNow() {
 function scheduleParse() { clearTimeout(parseTimer); parseTimer = setTimeout(parseNow, 280); }
 function applyTask() {
   clearFormatState();
-  const domain = getDomain(task.domainId);
+  if (task.domainSnapshot) registerDomainSnapshot(task.domainSnapshot);
+  const domain = task.domainSnapshot || getDomain(task.domainId);
+  if (!$('apiDomainSelect').querySelector(`option[value="${domain.id}"]`)) $('apiDomainSelect').append(new Option(domain.title + ' · сохранённая область', domain.id));
   $('apiDomainSelect').value = domain.id;
   $('apiGradeSelect').value = taskGrade(); $('apiGradeTag').textContent = gradeTitle(taskGrade());
   $('apiDomainDescription').textContent = domain.summary;
@@ -428,15 +434,15 @@ async function loadRoute() {
     try {
       const data = await decodeApiPayload(match[2]);
       if (data.kind !== `api-${match[1]}`) throw new Error('Тип ссылки не совпадает с содержимым.');
-      task = data.task; reviewing = data.kind === 'api-answer';
+      task = data.task; if (task.domainSnapshot) registerDomainSnapshot(task.domainSnapshot); reviewing = data.kind === 'api-answer';
       if (reviewing) answer = data.answer;
       else { answer = blankAnswer(starterForTask()); restoreDraft(); }
     } catch (error) { toast(`Ссылка повреждена: ${error.message}`); restoreDraft(); }
   } else {
     const query = new URL(location.href).searchParams;
     const requested = query.get('domain'), oldExercise = getApiExercise(query.get('exercise'));
-    if (requested !== null && !isDomainId(requested)) toast('Предметная область не найдена. Открыт книжный магазин.');
-    const domainId = requested === null ? (oldExercise?.domainId || (isDomainId(oldExercise?.id) ? oldExercise.id : 'bookstore')) : (isDomainId(requested) ? requested : 'bookstore');
+    if (requested !== null && !isDomainId(requested)) throw new Error('Предметная область не найдена. Обновите каталог или откройте сохранённую работу из учебного раздела.');
+    const domainId = requested === null ? (oldExercise?.domainId || (isDomainId(oldExercise?.id) ? oldExercise.id : 'bookstore')) : requested;
     if (window.parent === window && query.get('embed') !== '1') await preloadApiCatalogue(domainId);
     const item = getApiExercise(query.get('exercise'), domainId);
     if (query.has('exercise') && !item) throw new Error('Задание скрыто или больше недоступно для нового выбора. Сохранённые работы доступны в учебном разделе.');
@@ -624,7 +630,7 @@ $('apiCreateForm').addEventListener('submit',async event=>{
   try{
     await requireSharingPermission();
     const title=$('apiNewTitle').value.trim(),description=$('apiNewDescription').value.trim(),domainId=$('apiNewDomain').value,selected=getApiExercise($('apiNewPreset').value,domainId);
-    const data=validateApiPayload({version:1,kind:'api-task',task:{id:uuid(),title,description,minutes:Number($('apiNewMinutes').value),exerciseId:selected&&description===selected.description?selected.id:null,domainId,level:$('apiNewLevel').value}});$('apiCreateDialog').close();await showShare(data,{created:true,autoCopy:true});
+    const data=validateApiPayload({version:1,kind:'api-task',task:{id:uuid(),title,description,minutes:Number($('apiNewMinutes').value),exerciseId:selected&&description===selected.description?selected.id:null,domainId,...(getDomain(domainId)?.imported?{domainSnapshot:normalizeDomainSnapshot(getDomain(domainId))}:{}),level:$('apiNewLevel').value}});$('apiCreateDialog').close();await showShare(data,{created:true,autoCopy:true});
   }catch(error){toast(error.message);}
 });
 $('apiCopyBtn').addEventListener('click',()=>copyShareLink().catch(error=>toast(error.message)));

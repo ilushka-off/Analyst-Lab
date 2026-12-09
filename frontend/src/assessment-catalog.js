@@ -1,13 +1,16 @@
 import { legacyDiagramStarter } from './legacy-diagram-source.js';
-import { DOMAINS, getDomain } from './domains.js';
+import { DOMAINS, getDomain, isBuiltinDomain } from './domains.js';
 import { getSqlDataset } from './sql-domains.js';
 import { GRADES, isGrade } from './grades.js';
 import { getAdditionalScenario } from './grade-exercises.js';
 import { REASONING_LABS, buildReasoningExercise } from './reasoning-labs.js';
 import { P2_LABS, buildP2Exercise } from './p2-labs.js';
+import { importedExercises, importedExercise } from './catalog-registry.js';
+import { buildBrokerExercise, getBrokerExercises } from './broker-exercises.js';
 
 /** Public briefs and neutral starting documents. Assessor answers live on the server. */
 export const MODULES = [
+  { id: 'broker', title: 'Broker Lab', description: 'Kafka и RabbitMQ: доставка, повторы, порядок и DLQ', kind: 'simulation', format: 'json' },
   { id: 'er', title: 'ER Lab', description: 'Сущности, ключи и ограничения данных', kind: 'data' },
   { id: 'sql', title: 'SQL Lab', description: 'PostgreSQL и SQLite на учебных данных', kind: 'data' },
   { id: 'api', title: 'API Lab', description: 'Контракт HTTP API в OpenAPI', kind: 'contract' },
@@ -330,29 +333,33 @@ function additionalLegacyExercise(lab, domainId, level) {
 export function getExercises(lab, domainId = 'bookstore', grade) {
   if (!getDomain(domainId) || !MODULES.some(item => item.id === lab)) return [];
   if (grade !== undefined && !isGrade(grade)) return [];
+  const imported = importedExercises(lab, domainId, grade);
+  if (!isBuiltinDomain(domainId)) return imported;
   let exercises;
-  if (P2_LABS.includes(lab)) exercises = LEVELS.map(level => buildP2Exercise(lab, domainId, level.id));
+  if (lab === 'broker') exercises = getBrokerExercises(domainId, getDomain(domainId));
+  else if (P2_LABS.includes(lab)) exercises = LEVELS.map(level => buildP2Exercise(lab, domainId, level.id));
   else if (REASONING_LABS.includes(lab)) exercises = LEVELS.map(level => buildReasoningExercise(lab, domainId, level.id));
   else if (lab === 'sql') exercises = legacyExercises(lab, domainId);
   else if (['er', 'api'].includes(lab)) exercises = LEVELS.map(level => level.id === 'middle'
     ? legacyExercises(lab, domainId)[0] : additionalLegacyExercise(lab, domainId, level.id));
   else exercises = LEVELS.map(level => newExercise(lab, domainId, level.id));
-  return exercises.filter(item => item && (grade === undefined || item.level === grade));
+  return [...exercises.filter(item => item && (grade === undefined || item.level === grade)), ...imported];
 }
 
 export function getExercise(lab, domainId, id) {
-  return getExercises(lab, domainId).find(item => item.id === id);
+  return importedExercise(lab, domainId, id) || getExercises(lab, domainId).find(item => item.id === id);
 }
 
 export function buildExercise(lab, domainId = 'bookstore', level = 'middle') {
   if (!isGrade(level)) return undefined;
+  if (lab === 'broker' && isBuiltinDomain(domainId)) return buildBrokerExercise(domainId, level, getDomain(domainId));
   return getExercises(lab, domainId, level)[0];
 }
 
 /** Match only pre-v2.1 neutral starters when migrating an untouched local draft. */
 export function getLegacyStarter(lab, domainId, exerciseId) {
   const domain = getDomain(domainId);
-  if (!domain) return '';
+  if (!domain || !isBuiltinDomain(domainId)) return '';
   if (lab === 'er') return exerciseId === `er-${domainId}-middle` ? domain.erStarter : '';
   if (lab === 'api') return exerciseId === domain.apiExercise.id ? domain.apiExercise.starterYaml : '';
   if (!FORMATS[lab]) return '';

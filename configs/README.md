@@ -7,7 +7,7 @@
 | `compose.yml` | Восемь core-сервисов: PostgreSQL, Redis, API, MinIO, storage-init, ClamAV, worker, nginx |
 | `compose.local-model.yml` | Только opt-in API frontplane для fixed local-model bridge; default internal policy не меняется |
 | `docker/` | Образы API/worker/nginx, безопасный runtime render relay, nginx stderr sanitizer, FFmpeg budget wrapper |
-| `postgres/01-init.sh` | Миграции 001–008 и ограниченные runtime grants для нового пустого тома |
+| `postgres/01-init.sh` | Миграции 001–009 и ограниченные runtime grants для нового пустого тома |
 | `nginx/` | HTML gates, reverse proxy, guest shells и внутренняя выдача материалов |
 | `storage/` | Закреплённая сборка MinIO/mc и приватные bucket/policy/versioning/lifecycle |
 | `clamav/` | Ограничения демона; официальный Docker image также запускает FreshClam |

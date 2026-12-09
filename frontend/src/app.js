@@ -9,6 +9,10 @@ import { fetchLabExercises } from './lab-catalog-client.js';
 import { GRADES, isGrade, gradeTitle } from './grades.js';
 import { requireSharingPermission, canShareAssignments, sharingState } from './account-permissions.js';
 
+import { bootstrapRuntimeCatalog } from './runtime-catalog.js';
+import { registerDomainSnapshot, normalizeDomainSnapshot } from './catalog-registry.js';
+await bootstrapRuntimeCatalog();
+
 const $ = id => document.getElementById(id);
 const erCatalog = new Map();
 async function loadErCatalog(domainId) {
@@ -23,8 +27,9 @@ function domainTask(domainId = 'bookstore', level = 'middle', exerciseId) {
   const item = exerciseId ? erExercise(domainId, exerciseId) : defaultErExercise(domainId, level);
   if (!item && exerciseId) throw new Error('Задание скрыто или больше недоступно для нового выбора. Сохранённые работы доступны в учебном разделе.');
   if (!item) return { id: `er-free-${domainId}-v1`, title: `Свободная практика — ${domain.title}`, description: 'В этом грейде пока нет доступных заданий. Можно построить собственную ER-модель или выбрать другой грейд и предметную область. Сохранённые работы доступны в учебном разделе.', duration: 20, domainId, level, exerciseId: null };
-  if (item.id === `er-${domainId}-middle`) return { id: `${domainId}-20min-v1`, title: item.title, description: item.description, duration: item.minutes, domainId, level: item.level, exerciseId: item.id };
-  return { id: item.id, title: item.title, description: item.description, duration: item.minutes, domainId, level: item.level, exerciseId: item.id };
+  const domainSnapshot = domain.imported ? { domainSnapshot: normalizeDomainSnapshot(domain) } : {};
+  if (item.id === `er-${domainId}-middle`) return { id: `${domainId}-20min-v1`, title: item.title, description: item.description, duration: item.minutes, domainId, level: item.level, exerciseId: item.id, ...domainSnapshot };
+  return { id: item.id, title: item.title, description: item.description, duration: item.minutes, domainId, level: item.level, exerciseId: item.id, ...domainSnapshot };
 }
 const EXAMPLE = `Table teams {
   id uuid [pk]
@@ -69,7 +74,7 @@ const diagram = new Diagram($('diagramMount'), {
   onZoomChange(scale) { $('zoomValue').textContent = `${Math.round(scale * 100)}%`; }
 });
 
-function starterCode() { return ''; }
+function starterCode() { const selected = currentExercise(); return selected?.id.startsWith('custom-') ? selected.starter || '' : ''; }
 function currentExercise() {
   if (task.exerciseId) return erExercise(task.domainId, task.exerciseId);
   const middle = erExercise(task.domainId, `er-${task.domainId}-middle`);
@@ -290,13 +295,15 @@ function restoreDraft() {
     if (payload.task.exerciseId === undefined) delete expectedTask.exerciseId;
     if (payload.kind === 'answer' && JSON.stringify(payload.task) === JSON.stringify(expectedTask)) {
       attempt = payload.answer;
-      if (stored.editorVersion === undefined && !attempt.startedAt && !attempt.finishedAt && !attempt.notes && !Object.keys(attempt.positions).length && attempt.code === getDomain(task.domainId).erStarter) attempt.code = '';
+      if (stored.editorVersion === undefined && !attempt.startedAt && !attempt.finishedAt && !attempt.notes && !Object.keys(attempt.positions).length && attempt.code === getDomain(task.domainId)?.erStarter) attempt.code = '';
     }
   } catch { storageAvailable = false; }
 }
 
 function applyTask() {
-  const domain = getDomain(task.domainId);
+  if (task.domainSnapshot) registerDomainSnapshot(task.domainSnapshot);
+  const domain = task.domainSnapshot || getDomain(task.domainId);
+  if (!$('domainSelect').querySelector(`option[value="${domain.id}"]`)) $('domainSelect').append(new Option(domain.title + ' · сохранённая область', domain.id));
   $('domainSelect').value = domain.id;
   $('erGradeSelect').value = taskGrade();
   fillErExercises($('erExerciseSelect'), domain.id, taskGrade());
@@ -626,6 +633,7 @@ async function importFile(file) {
       const importedUrl = await makeLink(payload);
       if (!editable() || attempt !== editingAttempt || attempt.startedAt !== startedAt) return;
       task = payload.task;
+      if (task.domainSnapshot) registerDomainSnapshot(task.domainSnapshot);
       reviewing = payload.kind === 'answer';
       attempt = reviewing ? payload.answer : blankAttempt();
       if (!reviewing) restoreDraft();
@@ -651,6 +659,7 @@ async function loadFromURL() {
       const payload = await decodePayload(match[2]);
       if (payload.kind !== match[1]) throw new Error('Тип ссылки не совпадает с содержимым.');
       task = payload.task;
+      if (task.domainSnapshot) registerDomainSnapshot(task.domainSnapshot);
       reviewing = payload.kind === 'answer';
       if (reviewing) attempt = payload.answer;
       else { attempt = blankAttempt(); restoreDraft(); }
@@ -658,8 +667,8 @@ async function loadFromURL() {
   } else {
     const query = new URL(location.href).searchParams;
     const requested = query.get('domain');
-    if (requested !== null && !isDomainId(requested)) toast('Предметная область не найдена. Открыт книжный магазин.');
-    const domainId = isDomainId(requested) ? requested : 'bookstore';
+    if (requested !== null && !isDomainId(requested)) throw new Error('Предметная область не найдена. Обновите каталог или откройте сохранённую работу из учебного раздела.');
+    const domainId = requested ?? 'bookstore';
     if (window.parent === window && query.get('embed') !== '1') await loadErCatalog(domainId);
     task = domainTask(domainId, isGrade(query.get('level')) ? query.get('level') : 'middle', query.get('exercise'));
     attempt = blankAttempt();
@@ -798,6 +807,7 @@ $('createForm').addEventListener('submit', async event => {
     await requireSharingPermission();
     const selected = erExercise($('newDomain').value, $('newExercise').value);
     const nextTask = { id: newId(), title: $('newTitle').value.trim(), description: $('newDescription').value.trim(), duration: Number($('newDuration').value), domainId: $('newDomain').value, level: $('newLevel').value, exerciseId: selected?.description === $('newDescription').value.trim() ? selected.id : null };
+    if (getDomain(nextTask.domainId)?.imported) nextTask.domainSnapshot = normalizeDomainSnapshot(getDomain(nextTask.domainId));
     const payload = validatePayload({ version: 1, kind: 'task', task: nextTask }); $('createDialog').close(); await showShare(payload, { created: true });
   }
   catch (error) { toast(error.message); }

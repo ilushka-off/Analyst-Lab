@@ -16,6 +16,13 @@ export const ASSESSMENT_SCALE = [
 const CRITERIA = {
   ...REASONING_CRITERIA,
   ...P2_CRITERIA,
+  broker: [
+    ['routing', 'Маршрутизация и область порядка', 'Ключ и партиция Kafka либо direct bindings RabbitMQ согласованы с условием.'],
+    ['delivery', 'Состояние доставки', 'Назначения группы либо состояния ready/unacked и prefetch объяснены по наблюдениям.'],
+    ['confirmation', 'Подтверждение и бизнес-эффект', 'Получение, обработка и commit/ack различаются; область подтверждения определена.'],
+    ['failures', 'Сбой и восстановление', 'Сценарий сбоя воспроизводится; повтор доставки и повтор бизнес-эффекта различаются.'],
+    ['bounds', 'Проверка и границы гарантий', 'Выводы связаны с JSON и журналом, допущения учебной модели явно обозначены.'],
+  ],
   er: [
     ['entities', 'Сущности и ключи', 'Границы сущностей соответствуют условию; первичные ключи и идентификация объяснены.'],
     ['relations', 'Связи', 'Кратность и обязательность связей согласованы с бизнес-правилами.'],
@@ -86,6 +93,7 @@ const CRITERIA = {
 const HINTS = {
   ...REASONING_HINTS,
   ...P2_HINTS,
+  broker: ['Сравните состояние до получения, после обработки и после подтверждения.', 'Остановите потребителя между бизнес-действием и подтверждением. Что восстановит брокер?', 'Определите, к какой группе, очереди или каналу относится каждый наблюдаемый счётчик.'],
   er: ['Проследите, где хранится один экземпляр каждой связи многие-ко-многим.', 'Какие бизнес-правила невозможно проверить по нарисованным данным?', 'Покажите на примере двух строк, что происходит при повторе или изменении цены.'],
   sql: ['Проверьте, сколько строк получается после каждого JOIN.', 'Что будет с объектом, у которого нет связанных строк?', 'Придумайте две строки с одинаковыми итогами и одну с NULL.'],
   api: ['Пройдите один пользовательский сценарий от запроса до ошибки.', 'Кто определяет значение поля: клиент или сервер?', 'Повторите один запрос и объясните наблюдаемый результат.'],
@@ -97,6 +105,36 @@ const HINTS = {
   bpmn: ['Для каждой развилки проверьте, куда ведут все исходы.', 'Кто выполняет действие, а кто ожидает сообщение?', 'Что завершает процесс, если внешний участник не ответил?'],
   architecture: ['Назовите единственного владельца каждого ключевого бизнес-факта.', 'Уберите один компонент: как завершится пользовательское действие?', 'Какую более простую альтернативу вы рассматривали?'],
 };
+
+const BROKER_GRADE_FOCUS = {
+  junior: ['Показывает один согласованный ключ объекта и проверяет порядок внутри партиции или точное совпадение binding.', 'Проводит основной путь и называет состояние записи после каждого шага.', 'Сравнивает состояние до и после подтверждения, не приравнивает получение к обработке.', 'Объясняет результат одного предложенного сбоя на конкретном сообщении.', 'Подкрепляет вывод журналом; не приписывает симулятору дополнительные гарантии.'],
+  middle: ['Объясняет маршрут разных ключей или независимые копии в связанных очередях.', 'Самостоятельно проверяет назначение партиций или ограничение prefetch на одного потребителя.', 'Различает локальную позицию и offset группы либо unacked и подтверждение в канале.', 'Воспроизводит сбой до подтверждения и объясняет повтор без повторного успешного намерения пользователя.', 'Предлагает защиту повторного бизнес-эффекта с устойчивым eventId и проверяет границу решения.'],
+  middle_plus: ['Отделяет порядок по партиции от глобального порядка либо конкуренцию в очереди от независимых очередей.', 'Показывает смену владельца при rebalance либо возврат всех unacked; сохраняет область группы/канала.', 'Сопоставляет обработку до подтверждения и подтверждение до обработки с разными рисками.', 'Связывает повтор с конкретным окном сбоя, отделяет доставку от идемпотентной бизнес-транзакции.', 'Объясняет независимость групп/очередей и ограничение имитации; рассматривает существенную альтернативу.'],
+  senior: ['Обосновывает ключ, границы порядка и независимых подписок через бизнес-инвариант.', 'Разбирает восстановление и конкурентное чтение с явными владельцами состояния и ограничением нагрузки.', 'Объясняет границу атомарности между внешней БД и commit/ack; не обещает exactly-once внешнего эффекта.', 'Определяет наблюдаемую политику повторов и ручного восстановления; для RabbitMQ различает DLQ и unroutable.', 'Формулирует проверяемые требования к production: дедупликация, диагностика, политика повторов и ограничения выбранного брокера.'],
+};
+
+function brokerAssessment(exercise, grade) {
+  let kafka = false;
+  try { kafka = JSON.parse(exercise.starter).broker === 'kafka'; } catch { /* Public imported tasks may have a custom starter. */ }
+  const semantics = kafka ? [
+    'Журнал Kafka сохраняет записи после commit; ключ использует учебный стабильный hash, порядок гарантируется только внутри партиции.',
+    'Внутри classic group одна партиция имеет одного активного владельца. Группы имеют независимые offsets; eager rebalance восстанавливает позиции из committed.',
+    'Committed offset — следующая запись. Poll меняет позицию чтения, process моделирует внешний бизнес-эффект, commit сохраняет позиции назначенных партиций.',
+    'Обработка до commit и сбой дают повторное чтение и могут повторить бизнес-эффект. Commit до обработки и сбой могут пропустить этот эффект.',
+    'Одна запись за poll и полная eager rebalance — ограничения модели. Реальные партиционеры, репликация, таймауты и транзакции не воспроизводятся.',
+  ] : [
+    'Direct exchange сопоставляет routing key точно; одна копия попадает в каждую подходящую очередь. Несовпавший routing key не означает DLQ.',
+    'Prefetch ограничивает unacked на потребителя в отдельном канале. Потребители одной очереди конкурируют; разные очереди обрабатывают копии независимо.',
+    'Delivery tag действует внутри канала. Ack удаляет доставку, но не делает внешний бизнес-эффект атомарным и не равен publisher confirm.',
+    'Сбой возвращает unacked; nack requeue=true возвращает сообщение, false направляет в настроенную DLQ или удаляет без DLQ.',
+    'Возврат в начало — выбранное упрощение; реальный относительный порядок зависит от конкуренции. TTL, publisher confirms и репликация отсутствуют.',
+  ];
+  return {
+    descriptions: semantics.map((description, i) => `${description} ${BROKER_GRADE_FOCUS[grade][i]}`),
+    hints: kafka ? ['Какой offset сохранён после poll и какой — после commit?', 'Какая группа повторит запись после остановки владельца партиции?', 'Повторите сбой при противоположном порядке process и commit; сравните бизнес-обработки.'] : ['Какие ready и unacked видны в каждой очереди и канале?', 'Сравните nack с requeue=false и публикацию с другим routing key.', 'Как изменится результат, если process выполнен до сбоя, а ack ещё не выполнен?'],
+    note: semantics.join(' ') + ' Счётчик повторной бизнес-обработки группируется по eventId внутри группы Kafka или очереди RabbitMQ; это наблюдение, а не реализация дедупликации. Защитой может быть атомарная фиксация eventId и бизнес-изменения в одной БД или другое обоснованное идемпотентное действие. Оценивать объяснение и воспроизводимый сценарий; не требовать реального брокера или production-конфигурации.',
+  };
+}
 
 // Review guidance is deliberately absent from public/ and candidate API responses.
 const REVIEW_FINDINGS = {
@@ -200,7 +238,7 @@ function computeRubric(lab, domainId, exerciseId, gradeOverride) {
   if (!exercise) return null;
   // Existing sessions retain their assigned grade even if the catalog later reclassifies a task.
   const grade = isGrade(gradeOverride) ? gradeOverride : exercise.level;
-  const descriptions = P2_CRITERIA[lab] ? p2CriterionDescriptions(lab, grade) : REASONING_CRITERIA[lab] ? reasoningCriterionDescriptions(lab, grade) : gradeCriterionDescriptions(lab, grade);
+  const descriptions = lab === 'broker' ? brokerAssessment(exercise, grade).descriptions : P2_CRITERIA[lab] ? p2CriterionDescriptions(lab, grade) : REASONING_CRITERIA[lab] ? reasoningCriterionDescriptions(lab, grade) : gradeCriterionDescriptions(lab, grade);
   return {
     lab, domainId, exerciseId: exercise.id,
     grade, gradeTitle: gradeTitle(grade),
@@ -216,14 +254,15 @@ function computeInterviewerMaterials(lab, domainId, exerciseId, gradeOverride) {
   const exercise = getAssessmentExercise(lab, domainId, exerciseId);
   if (!exercise) return null;
   const grade = isGrade(gradeOverride) ? gradeOverride : exercise.level;
+  const broker = lab === 'broker' ? brokerAssessment(exercise, grade) : null;
   const levelIndex = ['junior', 'middle', 'senior'].indexOf(exercise.level);
   const reviewFindings = lab === 'review' ? additionalReviewFindings(domainId, exercise.level)
     ?? (REVIEW_FINDINGS[domainId]?.[Math.max(0, levelIndex)] ?? []).map(([problem, consequence, repair]) => ({ problem, consequence, repair })) : undefined;
   return {
-    hints: [...HINTS[lab] ?? []],
+    hints: [...(broker?.hints ?? HINTS[lab] ?? [])],
     changeRequest: exercise.changeRequest,
     ...(reviewFindings ? { reviewFindings } : {}),
-    assessorNote: GRADE_EXPECTATIONS[grade] + ' ' + reasoningAssessorNote(lab, grade) + ' ' + p2AssessorNote(lab, grade) + ' Это ориентиры для обсуждения. Засчитывайте и другие обоснованные решения; не требуйте совпадения с единственной диаграммой или конкретным названием технологии.',
+    assessorNote: GRADE_EXPECTATIONS[grade] + ' ' + reasoningAssessorNote(lab, grade) + ' ' + p2AssessorNote(lab, grade) + (broker ? ' ' + broker.note : '') + ' Это ориентиры для обсуждения. Засчитывайте и другие обоснованные решения; не требуйте совпадения с единственной диаграммой или конкретным названием технологии.',
   };
 }
 
