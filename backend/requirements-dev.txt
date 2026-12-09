@@ -1,0 +1,2 @@
+# Compatibility alias only. Dependencies are generated from pyproject.toml + uv.lock.
+-r requirements.txt

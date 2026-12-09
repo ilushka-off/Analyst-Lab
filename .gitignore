@@ -1,0 +1,35 @@
+node_modules/
+*.tar.gz
+.DS_Store
+
+# Generated Worker build and local server state
+dist/
+.wrangler/
+.vinext/
+.next/
+.sites-runtime/
+.env*
+.dev.vars*
+*.tsbuildinfo
+.local/
+frontend/dist/
+backend/data/*
+!backend/data/catalog.json
+!backend/data/README.md
+!backend/data/compatibility-notes.md
+
+# Python environment and local secrets
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+!.env.example
+
+# uv and release outputs
+backend/.venv/
+releases/
+
+# Local editor and accidental PKI/build metadata
+.idea/
+*.srl
+/release-manifest.json

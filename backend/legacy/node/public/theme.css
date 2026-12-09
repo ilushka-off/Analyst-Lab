@@ -1,0 +1,525 @@
+/* Shared semantic palette. Loaded after every page's component styles. */
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+  --theme-page: #f7f8fc;
+  --theme-panel: #ffffff;
+  --theme-panel-alt: #f0f3f9;
+  --theme-input: #ffffff;
+  --theme-text: #202b42;
+  --theme-muted: #56647b;
+  --theme-border: #cbd3e1;
+  --theme-control-border: #7a879d;
+  --theme-accent: #5842ce;
+  --theme-accent-hover: #4934b6;
+  --theme-accent-soft: #eeebff;
+  --theme-on-accent: #ffffff;
+  --theme-focus: #6650d8;
+  --theme-success: #216447;
+  --theme-success-bg: #e7f4ed;
+  --theme-warning: #79500e;
+  --theme-warning-bg: #fff3d7;
+  --theme-danger: #a13437;
+  --theme-danger-bg: #fff0ed;
+  --theme-code-bg: #f6f7fc;
+  --theme-code-toolbar: #eceff7;
+  --theme-code-text: #28374e;
+  --theme-code-muted: #5c6a82;
+  --theme-code-border: #cbd3e1;
+  --theme-code-keyword: #6b32b1;
+  --theme-code-type: #245ba8;
+  --theme-code-string: #15654e;
+  --theme-code-number: #965212;
+  --theme-selection: #a99aef66;
+  --theme-diagram-bg: #fbfcff;
+  --theme-diagram-dot: #d3daea;
+  --theme-diagram-line: #75688f;
+  --theme-shadow: #27344a16;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-page: #0e1420;
+  --theme-panel: #182232;
+  --theme-panel-alt: #202d40;
+  --theme-input: #111b2b;
+  --theme-text: #e5ecf7;
+  --theme-muted: #afbdd2;
+  --theme-border: #42526b;
+  --theme-control-border: #7c8eaa;
+  --theme-accent: #b6a5ff;
+  --theme-accent-hover: #c8bbff;
+  --theme-accent-soft: #30294e;
+  --theme-on-accent: #1b1530;
+  --theme-focus: #c1b2ff;
+  --theme-success: #8cdbb5;
+  --theme-success-bg: #153b30;
+  --theme-warning: #f0ce84;
+  --theme-warning-bg: #42351e;
+  --theme-danger: #ffaca5;
+  --theme-danger-bg: #472a31;
+  --theme-code-bg: #111a29;
+  --theme-code-toolbar: #1b2639;
+  --theme-code-text: #e0e8f7;
+  --theme-code-muted: #a6b5cd;
+  --theme-code-border: #3c4b65;
+  --theme-code-keyword: #c6adff;
+  --theme-code-type: #93c8ff;
+  --theme-code-string: #91debd;
+  --theme-code-number: #f5ca91;
+  --theme-selection: #8973de66;
+  --theme-diagram-bg: #121b2a;
+  --theme-diagram-dot: #2e3c53;
+  --theme-diagram-line: #c1aedf;
+  --theme-shadow: #00000040;
+}
+html[data-theme] {
+  --purple: var(--theme-accent);
+  --border: var(--theme-border);
+  --muted: var(--theme-muted);
+  --editor: var(--theme-code-bg);
+  --ui-focus: var(--theme-focus);
+  --ui-secondary: var(--theme-muted);
+  --sql-ink: var(--theme-text);
+  --sql-purple: var(--theme-accent);
+  background: var(--theme-page);
+  color: var(--theme-text);
+  accent-color: var(--theme-accent);
+}
+html[data-theme] body {
+  background: var(--theme-page);
+  color: var(--theme-text);
+}
+html[data-theme] :is(button, input, select, textarea, a, summary):focus-visible {
+  outline-color: var(--theme-focus);
+}
+html[data-theme] :is(input, select, textarea):focus {
+  outline-color: var(--theme-focus);
+}
+html[data-theme] ::selection { background: var(--theme-selection); }
+
+/* A single native selector remains accessible by keyboard and screen reader. */
+html[data-theme] .theme-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--theme-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+html[data-theme] .theme-control select {
+  width: auto;
+  min-width: 116px;
+  min-height: 38px;
+  padding: 7px 36px 7px 10px;
+  border: 1px solid var(--theme-control-border);
+  border-radius: 8px;
+  background-color: var(--theme-input);
+  color: var(--theme-text);
+  font: inherit;
+  cursor: pointer;
+}
+html.interview-embedded .theme-control,
+body.is-embedded .theme-control { display: none !important; }
+@media (max-width: 680px) {
+  html[data-theme] .theme-control { gap: 5px; }
+  html[data-theme] .theme-control-label { display: none; }
+  html[data-theme] .theme-control select { min-width: 107px; min-height: 40px; font-size: 13px; }
+  html[data-theme] :is(.learning-header, .interview-header) > .theme-control { margin-left: auto; }
+}
+
+/* Page surfaces, popovers and the full-screen interview workspace. */
+html[data-theme] :is(
+  .topbar, .interview-header, .learning-header, .brief-panel, .database-panel,
+  .api-brief, .sa-brief, .editor-diagram, .diagram-panel, .diagram-toolbar,
+  .diagram-footer, .canvas-controls, .modal, .live-dialog, .exercise-card,
+  .db-table, .results-panel, .api-editor-preview, .api-documentation,
+  .sa-editors, .sa-preview-panel, .sa-preview, .sa-tool-card, .sa-additional,
+  .sa-case-materials, .lab-card, .builder-section, .stage-sidebar, .stage-work,
+  .condition-card, .editor-workspace, .editor-workspace.expanded,
+  .editor-workspace:fullscreen, .learning-card, .auth-card, .lesson-detail,
+  .lesson-list-card, .learning-empty, .learning-run-card, .learning-user-card,
+  .sql-er-reference, .sql-er-fields-scroll table, .history-item,
+  .apiv, .apiv-tabs, .apiv-operation, .apiv-operation-summary, .apiv-model,
+  .apiv-content
+) {
+  background-color: var(--theme-panel);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme] :is(
+  .lab-navigation, .close-modal, .live-close, .task-tags span, .api-task-tags span,
+  .result-stats, .exercise-selector-row, .table-rowcount, .exercise-hint p,
+  .sql-result-table th, .sql-result-table .row-num, .sql-last-run,
+  .sql-er-toolbar, .sql-er-compound, .sql-er-table-card, .sa-validation,
+  .sa-document pre, .sa-review-material pre, .sa-document th, .sa-contract-table th,
+  .sa-lab-body.is-embedded .sa-embedded-context, .builder-stage, .stage-item,
+  .detail-tabs, .qa-card, .hint-card, .history-card, .interviewer-materials,
+  .editor-loading, .stage-time-form, .report-stage pre, .homework-card,
+  .homework-editor fieldset, .program-relation-form, .lesson-media-card,
+  .lesson-media-upload, .apiv-content-summary, .apiv-model-summary,
+  .apiv-operation[open] > .apiv-operation-summary, .apiv-server,
+  .apiv-version, .apiv-tag, .apiv-tab-count, .apiv-mini-count, .apiv-enum code,
+  .apiv-example pre, .sql-er-fields-scroll th
+) {
+  background-color: var(--theme-panel-alt);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme] :is(
+  .brand, .interview-brand, .learning-brand, .brief-panel h1, .database-panel h1,
+  .sql-topline h2, .api-brief h1, .timer, .sql-timer, .api-timer, .sa-timer,
+  .sa-document-name, .diagram-title, .sa-panel-title, .api-doc-toolbar strong,
+  .empty-state h2, .sql-empty h3, .sa-document h1, .sa-document h2,
+  .sa-document h3, .sa-document h4, .sa-context summary, .sa-additional summary,
+  .sa-review-material summary, .sa-contract-group h3, .sa-case-heading h2,
+  .sa-case-material summary, .auth-points b, .learning-body label,
+  .interview-body label, .compact-field, .field-label, .sa-pickers label,
+  .sa-tool-card label, .sa-additional label, .builder-settings legend, .homework-editor legend,
+  .db-table summary, .table-name, .column-name, .sql-er-reference-heading h3,
+  .sql-er-table-card h4, .sql-er-table-description, .qa-card b, .hint-card b,
+  .stage-brief summary, .stage-brief p, .interviewer-materials summary, .apiv-api-heading h3,
+  .apiv-models-heading h3, .apiv-section-title, .apiv-field-name, .apiv-model-name, .apiv-empty h3
+) { color: var(--theme-text); }
+html[data-theme] :is(
+  .brand small, .interview-brand small, .learning-brand small, .eyebrow,
+  .top-context, .top-context > span:last-child, .live-label, .brief-lead,
+  .task-description, .task-checklist li, .optional, .brief-bottom p,
+  .timer-label, .canvas-top-note, .diagram-footer, .diagram-stats b,
+  .modal-description, .syntax-grid, .help-details summary, .help-details p,
+  .form-note, .privacy-note, .domain-description, .database-lead,
+  .database-summary, .db-state, .db-column, .column-type, .table-chevron,
+  .database-bottom p, .exercise-label, .exercise-body > p, .exercise-hint p,
+  .results-actions, .sql-empty p, .results-footer, .sql-notes summary,
+  .sql-notes summary span, .history-item, .history-item code, .history-item time,
+  .history-empty, .null-value, .sql-success-message p, .sql-help-grid p,
+  .db-table-label, .sql-last-run p, .sql-er-header p, .sql-er-footer,
+  .sql-er-compound p, .sql-er-reference-heading p, .sql-er-search,
+  .sql-er-reference-status, .sql-er-table-card h4 span, .sql-er-key-summary,
+  .sql-er-fields-scroll caption, .sql-er-relations h5, .sql-er-relations li,
+  .domain-caption, .domain-rules summary, .sql-domain-context summary, .cardinality-legend span, .sa-review-label,
+  .api-task-description, .api-checklist, .api-interview-tip p,
+  .api-session-label, .api-session-hint, .api-doc-toolbar span, .api-doc-footer,
+  .api-notes summary, .api-help-grid p, .sa-description, .sa-context,
+  .sa-checklist, .sa-brief-note, .sa-session-label, .sa-autoformat, .sa-document,
+  .sa-tool-card p, .sa-state-log, .sa-contract-card p, .sa-footer,
+  .sa-case-heading p, .sa-case-material pre, .sa-preview .sa-empty,
+  .interview-header nav a, .learning-header nav a, .sa-nav a, .lab-card p, .lab-card small,
+  .hub-hero p, .grade-description, .builder-submit p, .builder-stage summary,
+  .muted, .room-heading p, .stage-progress, .stage-item small, .stage-clock small,
+  .stage-actions > span, .stage-time-form p, .interviewer-materials p, .interviewer-materials li,
+  .rubric-row p, .candidate-choices p, .presence-note, .history-card small,
+  .template-item small, .qa-card time, .hint-card time,
+  .learning-account, .learning-muted, .learning-hint, .homework-meta, .auth-intro > p,
+  .auth-points span, .lesson-list-card p, .lesson-body, .homework-description,
+  .learning-run-card p, .learning-user-card p, .learning-footer,
+  .lesson-media-meta, .lesson-media-quality, .live-presence, .live-mode-note,
+  .live-dialog-intro, .live-expiry, .live-link-note, .live-ttl-note,
+  .apiv-empty p, .apiv-description, .apiv-summary-text, .apiv-security,
+  .apiv-security-label, .apiv-security-or, .apiv-constraints,
+  .apiv-constraint-label, .apiv-subtitle, .apiv-muted, .apiv-response-heading,
+  .apiv-reference, .apiv-flag
+) { color: var(--theme-muted); }
+html[data-theme] :is(.apiv-path, .apiv-type, .apiv-operation-id, .apiv-ref-text) {
+  color: var(--theme-text) !important;
+}
+html[data-theme] .sa-secondary { color: var(--theme-muted) !important; }
+
+/* Forms retain native controls, validation and visible focus. */
+html[data-theme] :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select, textarea
+) {
+  background-color: var(--theme-input);
+  color: var(--theme-text);
+  border-color: var(--theme-control-border);
+}
+html[data-theme] :is(input, textarea)::placeholder { color: var(--theme-muted); opacity: .85; }
+html[data-theme] :is(input, select, textarea):disabled { opacity: .65; }
+/* One inset chevron keeps the native select usable without relying on the
+ * browser's edge-aligned arrow, whose spacing changes across platforms. */
+html[data-theme] select:not([multiple]):not([size]),
+html[data-theme] select:not([multiple])[size="1"] {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23576278' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 16px 16px;
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  padding-right: 36px;
+}
+html[data-theme="dark"] select:not([multiple]):not([size]),
+html[data-theme="dark"] select:not([multiple])[size="1"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23aab6cb' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+html[data-theme] :is(input[type="checkbox"], input[type="radio"], progress) { accent-color: var(--theme-accent); }
+html[data-theme] :is(.modal, .live-dialog)::backdrop { background: #070d1c99; }
+html[data-theme] :is(.button.outline, .history-item:hover, .result-set-tabs button) {
+  color: var(--theme-text);
+  background-color: var(--theme-panel);
+  border-color: var(--theme-control-border);
+}
+html[data-theme] :is(.button.ghost, .canvas-controls button, .icon-button, .row-controls button) {
+  color: var(--theme-muted);
+}
+html[data-theme] :is(.button.outline, .button.ghost, .canvas-controls button, .icon-button, .row-controls button):hover:not(:disabled) {
+  background-color: var(--theme-accent-soft);
+  color: var(--theme-accent);
+  border-color: var(--theme-accent);
+}
+html[data-theme] .button.primary,
+html[data-theme] .api-editor-toolbar #apiFormatBtn {
+  background-color: var(--theme-accent);
+  border-color: var(--theme-accent);
+  color: var(--theme-on-accent);
+  box-shadow: none;
+}
+html[data-theme] .button.primary:hover:not(:disabled),
+html[data-theme] .api-editor-toolbar #apiFormatBtn:hover:not(:disabled) { background-color: var(--theme-accent-hover); }
+html[data-theme] .button.dark { background-color: var(--theme-text); color: var(--theme-panel); }
+html[data-theme] :is(.brand-icon, .brand-tile, .learning-brand-icon) { background-color: var(--theme-accent); color: var(--theme-on-accent); }
+html[data-theme] :is(.sql-er-footer b, .learning-eyebrow, .sa-task-meta, .api-interview-tip strong, .sql-last-run summary, .text-button, .db-preview, .auth-intro > a, .live-leave, .sa-contract-card strong, .sql-er-table-card h4 code, .sql-er-table-details summary) { color: var(--theme-accent); }
+html[data-theme] :is(
+  .tag, .database-badge, .column-key, .exercise-level, .api-standard,
+  .db-table[open] summary,
+  .version-pill, .total-pill, .stage-number, .stage-brief, .candidate-choices,
+  .learning-badge, .learning-status, .learning-tabs button.active,
+  .lesson-list-card.active, .lesson-video, .lab-card .module-symbol,
+  .mode-banner, .sql-mode-banner, .api-mode-banner, .sa-mode,
+  .api-interview-tip, .sql-create-domain, .sql-live-database-note,
+  .result-tab span, .live-status-bar, .live-role, .apiv-tab.is-active,
+  .apiv-tab.is-active .apiv-tab-count, .apiv-code-link, .apiv-ref-button,
+  .apiv-empty-symbol, .book-illustration, .syntax-grid code, .help-details code
+) {
+  background-color: var(--theme-accent-soft);
+  border-color: var(--theme-border);
+  color: var(--theme-accent);
+}
+/* The existing SQL shortcut declares its palette with !important. */
+html[data-theme] .button.outline.sql-er-open {
+  background-color: var(--theme-accent-soft) !important;
+  color: var(--theme-accent) !important;
+  border-color: var(--theme-control-border) !important;
+}
+html[data-theme] :is(.lab-navigation a, .learning-tabs button, .auth-tabs button, .detail-tabs button, .result-tab, .apiv-tab) { color: var(--theme-muted); }
+html[data-theme] :is(.lab-navigation a.active, .lab-navigation a:hover, .detail-tabs button.active, .stage-item.active, .result-set-tabs button.active) {
+  color: var(--theme-accent);
+  background-color: var(--theme-accent-soft);
+  border-color: var(--theme-accent);
+}
+html[data-theme] :is(.auth-tabs [aria-selected="true"], .result-tab.active, .learning-header nav [aria-current]) { color: var(--theme-accent); border-color: var(--theme-accent); }
+html[data-theme] .hero-flow { background: linear-gradient(145deg, var(--theme-accent-soft), var(--theme-panel)); border-color: var(--theme-border); }
+html[data-theme] .hero-flow span { background: var(--theme-panel); color: var(--theme-text); border-color: var(--theme-border); }
+html[data-theme] .hub-note { background: var(--theme-panel-alt); }
+html[data-theme] .hub-note p { color: var(--theme-muted); }
+
+/* Borders/tables stay visible in every module, including generated API docs. */
+html[data-theme] :is(
+  .notes-section, .brief-divider, .brief-bottom, .editor-diagram, .diagram-toolbar,
+  .diagram-footer, .database-bottom, .db-table[open] summary, .results-toolbar,
+  .results-footer, .history-item, .sa-context, .sa-preview-panel, .sa-panel-title,
+  .sa-document pre, .sa-review-material pre, .sa-document td, .sa-document th,
+  .sa-contract-table td, .sa-contract-table th, .sa-review-material, .sa-contract-card,
+  .sa-case-material, .sa-case-material[open] summary, .builder-stage,
+  .builder-settings fieldset, .builder-submit, .session-details, .detail-tabs,
+  .rubric-row, .report-stage, .report-stage td, .report-stage th, .template-item,
+  .learning-tabs, .auth-tabs, .homework-editor fieldset, .learning-footer,
+  .program-topic, .program-relation-row, .lesson-media, .lesson-media-card,
+  .live-links, .api-doc-toolbar, .api-doc-footer, .sql-er-toolbar,
+  .sql-er-footer, .sql-er-compound, .sql-er-reference, .sql-er-table-card,
+  .sql-er-fields-scroll th, .sql-er-fields-scroll td, .apiv-parameter,
+  .apiv-property, .apiv-properties, .apiv-nested, .apiv-array-items,
+  .apiv-composition, .apiv-response, .apiv-content, .apiv-flag
+) { border-color: var(--theme-border); }
+html[data-theme] :is(.brief-divider, .control-divider) { background: var(--theme-border); }
+html[data-theme] .sql-result-table th { background: var(--theme-panel-alt); color: var(--theme-muted); border-color: var(--theme-border); }
+html[data-theme] .sql-result-table td { color: var(--theme-text); border-color: var(--theme-border); }
+html[data-theme] .sql-result-table td.numeric { color: var(--theme-accent); }
+html[data-theme] .sql-result-table tr:hover td { background: var(--theme-panel-alt); }
+html[data-theme] .sql-result-table .row-num { color: var(--theme-muted); }
+html[data-theme] .toast { background: var(--theme-text); color: var(--theme-panel); border: 1px solid var(--theme-border); box-shadow: 0 8px 28px var(--theme-shadow); }
+
+/* Status color always has a matching contrasting surface. */
+html[data-theme] :is(.check-message, .learning-badge.published, .lesson-media-status.ready, .sa-mode.finished, .apiv-method-post, .apiv-status-success, .column-key.fk) {
+  color: var(--theme-success); background-color: var(--theme-success-bg); border-color: var(--theme-success);
+}
+html[data-theme] :is(.time-warning, .check-message.wrong, .api-preview-status, .live-status-bar[data-state="offline"], .apiv-method-put, .apiv-status-redirect, .apiv-deprecated, .apiv-ref-note) {
+  color: var(--theme-warning); background-color: var(--theme-warning-bg); border-color: var(--theme-warning);
+}
+html[data-theme] :is(.learning-error, .learning-status.error, .room-error, .recovery-banner, .time-expired, .check-message.error, .sql-error, .lesson-media-status.rejected, .live-status-bar[data-state="error"], .apiv-method-delete, .apiv-status-error, .apiv-required) {
+  color: var(--theme-danger); background-color: var(--theme-danger-bg); border-color: var(--theme-danger);
+}
+html[data-theme] :is(.quick-copy-status, .api-copy-status, .live-copy-status, .learning-success, .homework-status, .lesson-media-scan, .sa-validation .sa-valid, .sql-success-message h3, .connection-status, .live-presence[data-online="true"]) { color: var(--theme-success); }
+html[data-theme] :is(.sa-validation .sa-warning, .stage-clock.overdue span, .connection-status[data-state="saving"], .live-status-bar[data-state="pending"] .live-sync-state) { color: var(--theme-warning); }
+html[data-theme] :is(.timer.urgent, .sql-timer.urgent, .api-timer.urgent, .sa-timer.urgent, .live-error, .sa-validation .sa-error, .status-message, .history-result.error, .connection-status.error, .connection-status[data-state="offline"], .connection-status[data-state="conflict"], .connection-status[data-state="error"], .connection-status[data-state="paused"], .sql-error h3, .sql-error pre, .sql-error p) { color: var(--theme-danger); }
+html[data-theme] :is(.apiv-method-get, .apiv-method-patch, .apiv-method-head, .apiv-method-options, .apiv-method-trace, .apiv-location, .apiv-status-neutral, .lesson-media-status) { color: var(--theme-accent); background: var(--theme-accent-soft); }
+html[data-theme] .interview-body .editor-workspace > .editor-toolbar { color: var(--theme-text); background: var(--theme-panel-alt); border-color: var(--theme-border); }
+html[data-theme] .interview-body .editor-workspace > .editor-toolbar .editor-time { color: var(--theme-text); }
+html[data-theme] .interview-body .editor-workspace > .editor-toolbar .connection-status { color: var(--theme-success); }
+html[data-theme] .interview-body .editor-workspace > .editor-toolbar .connection-status[data-state="saving"] { color: var(--theme-warning); }
+html[data-theme] .interview-body .editor-workspace > .editor-toolbar .connection-status:is([data-state="offline"], [data-state="conflict"], [data-state="error"], [data-state="paused"]) { color: var(--theme-danger); }
+html[data-theme] .interview-body .editor-workspace > .editor-toolbar .button.ghost { color: var(--theme-muted); }
+
+/* Editors: textarea overlays must stay transparent; syntax lives in the <pre>. */
+html[data-theme] :is(.editor-panel, .sql-editor-panel, .api-editor, .sa-source-panel, .code-editor, .api-code-editor, .sa-code-wrap) {
+  background-color: var(--theme-code-bg);
+  color: var(--theme-code-text);
+  border-color: var(--theme-code-border);
+}
+html[data-theme] :is(.editor-toolbar, .sql-execute-bar, .api-editor-toolbar, .api-editor-actions, .api-format-options, .api-format-feedback, .api-editor-footer, .sa-source-panel .sa-panel-title, .help-example, .sa-help-code, .history-modal pre) {
+  background-color: var(--theme-code-toolbar);
+  color: var(--theme-code-text);
+  border-color: var(--theme-code-border);
+}
+html[data-theme] :is(.highlight-layer, .api-highlight-layer, .highlight-layer code, .api-highlight-layer code) { color: var(--theme-code-text); }
+html[data-theme] :is(.line-numbers, .api-line-numbers, .editor-footer, .api-editor-footer, .api-validation-note, .sa-code-footer, .sql-dialect, .shortcut, .api-format-options > span, .api-format-feedback, .api-code-button, .sql-code-action, .api-auto-format) { color: var(--theme-code-muted); border-color: var(--theme-code-border); }
+html[data-theme] .sa-code-wrap #labLineNumbers { color: var(--theme-code-muted); }
+html[data-theme] .editor-panel .editor-toolbar .button.ghost { color: var(--theme-code-muted); }
+html[data-theme] .editor-panel .editor-toolbar .button.ghost:hover:not(:disabled) { background: var(--theme-panel-alt); color: var(--theme-code-text); }
+html[data-theme] #labKeyboardHelp { color: var(--theme-code-muted); }
+html[data-theme] :is(.file-name, .api-file-name) { color: var(--theme-code-text); }
+html[data-theme] :is(.validation-panel, .api-validation) { background: var(--theme-code-bg); color: var(--theme-code-text); border-color: var(--theme-code-border); }
+html[data-theme] :is(.validation-message, .api-message, .api-validation.error .api-validation-top, .validation-panel.error .validation-heading > span:first-child) { color: var(--theme-danger); }
+html[data-theme] :is(.validation-message.warning, .api-message.warning, .api-validation.warning .api-validation-top, .validation-panel.warning .validation-heading > span:first-child) { color: var(--theme-warning); }
+html[data-theme] :is(.validation-heading > span:first-child, .api-validation-top, .api-format-feedback[data-state="success"] p) { color: var(--theme-success); }
+html[data-theme] .api-format-feedback[data-state="error"] p { color: var(--theme-danger); }
+html[data-theme] :is(.api-edit-hint, .sql-check-button) { background: var(--theme-accent-soft); color: var(--theme-accent); border-color: var(--theme-code-border); }
+html[data-theme] :is(.api-code-button, .sql-code-action):hover:not(:disabled) { background: var(--theme-panel-alt); color: var(--theme-code-text); }
+html[data-theme] .sql-stop-button { background: var(--theme-danger-bg); color: var(--theme-danger); border-color: var(--theme-danger); }
+html[data-theme] :is(.file-symbol, .api-file-name > span:first-child, .sa-inline-button, .api-format-feedback button) { color: var(--theme-accent); }
+html[data-theme] :is(.hl-comment) { color: var(--theme-code-muted); }
+html[data-theme] :is(.hl-keyword, .hl-key) { color: var(--theme-code-keyword); }
+html[data-theme] :is(.hl-type, .hl-property) { color: var(--theme-code-type); }
+html[data-theme] :is(.hl-name, .hl-string) { color: var(--theme-code-string); }
+html[data-theme] :is(.hl-flag, .hl-number, .hl-boolean) { color: var(--theme-code-number); }
+html[data-theme] :is(#sourceInput, #sqlInput, #apiSource) {
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--theme-code-text);
+  border: 0;
+}
+html[data-theme] :is(#sourceInput, #sqlInput, #apiSource)::selection { background: var(--theme-selection); color: transparent; }
+html[data-theme] .sa-code-wrap textarea,
+html[data-theme] .sa-code-wrap textarea[readonly] { background: transparent; color: var(--theme-code-text); caret-color: var(--theme-code-text); border: 0; }
+
+/* BPMN chrome uses the engine's own semantic API, keeping shapes and exports
+   under the modeler's control. User-specified BPMN colors remain untouched. */
+html[data-theme] :is(.sa-bpmn, .bio-theme-parent) {
+  --bio-surface: var(--theme-panel);
+  --bio-surface-overlay: var(--theme-panel);
+  --bio-surface-subtle: var(--theme-panel-alt);
+  --bio-surface-medium: var(--theme-accent-soft);
+  --bio-surface-inverted: var(--theme-text);
+  --bio-surface-inverted-subtle: var(--theme-muted);
+  --bio-text: var(--theme-text);
+  --bio-text-subtle: var(--theme-muted);
+  --bio-text-subtlest: var(--theme-muted);
+  --bio-text-on-inverted: var(--theme-panel);
+  --bio-border: var(--theme-control-border);
+  --bio-border-disabled: var(--theme-border);
+  --bio-primary: var(--theme-accent);
+  --bio-primary-surface: var(--theme-accent-soft);
+  --bio-danger: var(--theme-danger);
+  --bio-danger-surface-subtle: var(--theme-danger-bg);
+  --bio-selected-surface: var(--theme-accent-soft);
+  --bio-selected-text: var(--theme-accent);
+  --bio-focus: var(--theme-focus);
+  --bio-focus-surface: var(--theme-accent-soft);
+  --bio-canvas-accent: var(--theme-accent);
+  --bio-canvas-accent-subtle: var(--theme-focus);
+  --bio-shadow: var(--theme-shadow);
+  --bio-shadow-subtle: var(--theme-shadow);
+  background-color: var(--theme-diagram-bg);
+  color: var(--theme-text);
+}
+html[data-theme] .sa-bpmn .djs-palette {
+  background: var(--theme-panel-alt) !important;
+  border-color: var(--theme-control-border) !important;
+  color: var(--theme-text);
+}
+html[data-theme] :is(.sa-bpmn .djs-context-pad .entry, .djs-popup, .djs-popup .entry, .bjs-crumb) {
+  background-color: var(--theme-panel);
+  color: var(--theme-text);
+  border-color: var(--theme-control-border);
+}
+html[data-theme] .sa-bpmn .djs-direct-editing-content {
+  background: var(--theme-input);
+  color: var(--theme-text);
+  border: 1px solid var(--theme-control-border);
+  caret-color: var(--theme-text);
+}
+html[data-theme] .sa-bpmn .bjs-crumb { background: var(--theme-panel); color: var(--theme-text); }
+html[data-theme] .sa-bpmn .bjs-crumb a { color: var(--theme-accent); }
+html[data-theme] :is(iframe, .lesson-media-card object, .lesson-media-card embed) {
+  background-color: var(--theme-panel);
+  border-color: var(--theme-border);
+}
+
+/* CSS affects only the on-screen ER preview. Exported SVG keeps portable fills;
+   exact default-color matching preserves domain/custom semantic colors. */
+html[data-theme] :is(.diagram-canvas, .sql-er-canvas) {
+  background-color: var(--theme-diagram-bg);
+  background-image: radial-gradient(var(--theme-diagram-dot) 1px, transparent 1px);
+}
+html[data-theme] .canvas-top-note { background: var(--theme-diagram-bg); color: var(--theme-muted); }
+html[data-theme] :is(#zoomValue, #sqlErZoomValue) { color: var(--theme-muted); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) [fill="#fff"] { fill: var(--theme-panel); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) [fill="#fcfbfe"] { fill: var(--theme-panel-alt); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) :is([fill="#34234e"], [fill="#473953"]) { fill: var(--theme-text); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) :is([fill="#8b819b"], [fill="#a197ae"]) { fill: var(--theme-muted); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) :is([stroke="#ddd7e8"], [stroke="#e8e2ef"]) { stroke: var(--theme-border); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) .er-line { stroke: var(--theme-diagram-line); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) .er-cardinality { fill: var(--theme-muted); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) .er-focus-ring { stroke: transparent; }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) .er-header:focus .er-focus-ring { stroke: var(--theme-focus); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) .er-relation:hover .er-line { stroke: var(--theme-accent); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) [fill="#fcfaff"] { fill: var(--theme-diagram-bg); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) [fill="#ede4ff"] { fill: var(--theme-accent-soft); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) [fill="#7c3aed"] { fill: var(--theme-accent); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) [fill="#dff4ef"] { fill: var(--theme-success-bg); }
+html[data-theme="dark"] :is(#diagramMount, #sqlErMount) [fill="#0f8175"] { fill: var(--theme-success); }
+@media print {
+  /* Paper and PDF must be readable even when the device currently uses dark. */
+  html[data-theme] {
+    --theme-page: #ffffff;
+    --theme-panel: #ffffff;
+    --theme-panel-alt: #f0f3f9;
+    --theme-input: #ffffff;
+    --theme-text: #202b42;
+    --theme-muted: #56647b;
+    --theme-border: #b8bfcc;
+    --theme-control-border: #7a879d;
+    --theme-accent: #5842ce;
+    --theme-accent-hover: #4934b6;
+    --theme-accent-soft: #eeebff;
+    --theme-on-accent: #ffffff;
+    --theme-focus: #6650d8;
+    --theme-success: #216447;
+    --theme-success-bg: #e7f4ed;
+    --theme-warning: #79500e;
+    --theme-warning-bg: #fff3d7;
+    --theme-danger: #a13437;
+    --theme-danger-bg: #fff0ed;
+    --theme-code-bg: #f6f7fc;
+    --theme-code-toolbar: #eceff7;
+    --theme-code-text: #28374e;
+    --theme-code-muted: #5c6a82;
+    --theme-code-border: #cbd3e1;
+    --theme-code-keyword: #6b32b1;
+    --theme-code-type: #245ba8;
+    --theme-code-string: #15654e;
+    --theme-code-number: #965212;
+    --theme-diagram-bg: #ffffff;
+    --theme-diagram-dot: #d3daea;
+    --theme-diagram-line: #75688f;
+    color-scheme: light !important;
+    background: white;
+    color: var(--theme-text);
+  }
+  html[data-theme] body { background: white; color: var(--theme-text); }
+  html[data-theme] .theme-control { display: none !important; }
+  html[data-theme] :is(.sa-print-document, .report-stage, .report-stage pre, .report-stage td, .report-stage th) { background: white; color: #172033; border-color: #b8bfcc; }
+}

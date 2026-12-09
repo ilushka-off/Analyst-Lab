@@ -1,0 +1,43 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+title Analyst Lab · сквозная трассировка и безопасные логи
+participant "Браузер\nservice=frontend" as Browser
+participant nginx as Nginx
+participant "FastAPI\nservice=api" as API
+database PostgreSQL as PG
+participant "Alloy\nOTLP + log pipeline" as Alloy
+database Loki
+database Tempo
+participant Grafana
+Browser -> Nginx : same-origin API\ntraceparent = trace T / client C
+Nginx -> API : traceparent + отдельный request_id
+activate API
+API -> API : SERVER span S, parent=C
+API -> PG : bound application_name trace=T\nSQL CLIENT span D, parent=S
+PG --> API : результат / SQLSTATE
+API --> Browser : ответ + X-Trace-ID / traceparent
+deactivate API
+API -> Alloy : SDK OTLP HTTP protobuf\nS + D (bounded queue)
+Browser -> API : POST /api/telemetry/traces\nC + безопасные timings
+API -> API : Origin / schema / quota / timestamps\nБез body, query, PII, tokens в логах
+API -> Alloy : проверенный OTLP HTTP JSON\nservice=frontend, span C
+Nginx -> Alloy : JSON access log\nroute / status / request_id / trace_id
+PG -> Alloy : duration-only log\napp=analyst_api trace=T
+API -> Alloy : JSON API / DB operation logs
+Alloy -> Loki : только безопасные поля\nID не являются labels
+Alloy -> Tempo : реальные spans C / S / D
+Grafana -> Loki : поиск логов
+Grafana -> Tempo : trace_id → дерево spans
+note over Browser,PG
+  Trace context не является identity.
+  Авторизация: account Bearer / guest capability независимо.
+  PostgreSQL CLIENT span создаётся SDK в API;
+  native duration log подтверждает выполнение на сервере.
+end note
+note over API,Tempo
+  Фиксированный exporter endpoint, no ambient headers/proxy/cert/resource.
+  Нет raw SQL, bind values, DSN, stack, editor text или replay.
+  Collector outage → bounded drop; пользовательское действие не повторяется.
+end note
+@enduml

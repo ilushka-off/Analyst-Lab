@@ -1,0 +1,48 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+skinparam defaultFontName Arial
+skinparam shadowing false
+title Analyst Lab · C2 · Контейнеры\nNative localhost · 07.12.2026 · FastAPI · PostgreSQL · Redis · MinIO · ClamAV · HLS · Ollama
+System_Ext(cdn, "ClamAV CDN", "FreshClam; подписанные определения.\nСохранённый cooldown, без обхода")
+System_Ext(registry, "Официальный Docker Registry", "clamav/clamav-debian:1.4 LTS.\nТолько CVD; без запуска образа")
+System_Boundary(system, "Analyst Lab · native localhost") {
+  Container(web, "Браузерное приложение", "HTML · CSS · ES modules · hls.js", "Уроки и 16 лабораторий, 328 заданий.\nДокументы и HLS-плеер; локальные черновики")
+  Container(proxy, "Web-сервер и reverse proxy", "nginx · localhost:8080", "Статика и cookie-gate HTML.\nПриватная доставка оригинала / HLS через ACL API")
+  Container(api, "Backend API", "Python · FastAPI · localhost:3001", "Модульный монолит: api → services → repositories.\nАккаунты, уроки, работы и материалы")
+  Container(llm, "Локальная модель-заказчик", "Ollama 0.40.21 · 127.0.0.1:11434", "Qwen3 4B Instruct; облако отключено.\nОдин запрос; контекст 8192; до 25 секунд")
+  ContainerDb(weights, "Установленные веса / runtime", "Постоянный каталог ollama", "bin и models в Application Support.\nОколо 2,5 ГБ; старт не скачивает веса")
+  ContainerDb(db, "Постоянные данные", "PostgreSQL · localhost:55432", "Аккаунты, курсы, темы, группы и назначения.\nПрогресс, история, media jobs, AV и HLS mapping")
+  ContainerDb(cache, "Восстанавливаемый кэш", "Redis · localhost:56379", "Каталог / рубрики, fingerprint + TTL.\nНе хранит очередь или подтверждённый прогресс")
+  ContainerDb(media, "Приватные файлы", "MinIO · localhost:9000", "Версии карантина, проверенных оригиналов,\nmaster / variant плейлистов и TS-сегментов")
+  Container(worker, "Media worker", "Python · FFmpeg · ffprobe · pypdf", "Обязательный AV; формат; HLS H.264/AAC.\nPG jobs, heartbeat, fencing и атомарная публикация")
+  Container(av, "Антивирус", "ClamAV 1.5.5 / clamd", "INSTREAM; закрытый Unix socket.\nСвежий loaded VERSION обязателен")
+  Container(updater, "AV updater supervisor", "Python · user LaunchAgent", "Постоянный code bundle; singleton / writer locks.\nFreshClam, cooldown / backoff, registry fallback")
+  ContainerDb(definitions, "Определения и состояние AV", "Постоянный каталог clamav", "FreshClam workspace; updater-state.json.\nСтабильный definitions → атомарное поколение")
+}
+Rel(web, proxy, "UI / API / документы / HLS", "Один origin + cookie")
+Rel(proxy, api, "Проверяет вход и каждый media request", "HTTP + private relay token")
+Rel(api, llm, "Только Customer: публичные факты и краткая история", "Loopback HTTP; без tools / cloud")
+Rel(llm, weights, "Загружает установленные веса с диска")
+Rel(api, db, "Читает / пишет через repository", "psycopg / транзакции")
+Rel(api, cache, "Читает / заполняет кэш", "Redis protocol")
+Rel(api, media, "POST-policy, HEAD, внутренние подписи", "S3")
+Rel(proxy, media, "Передаёт конкретную версию после ACL", "Внутренний SigV4 GET / HEAD")
+Rel(web, media, "Только staff: ограниченный upload", "POST-policy, credentials: omit")
+Rel(worker, db, "Берёт lease; обновляет heartbeat; публикует", "psycopg")
+Rel(worker, media, "Читает вход; пишет оригинал и все HLS-артефакты", "S3")
+Rel(worker, av, "AV до парсеров; продвижение fresh VERSION\nбудит ожидающие AV-повтора jobs", "INSTREAM + VERSION")
+Rel(updater, cdn, "FreshClam по расписанию", "HTTPS; cooldown сохраняется")
+Rel(updater, registry, "Fallback: только официальные CVD", "HTTPS / OCI SHA-256 + подписи")
+Rel(updater, definitions, "Проверяет все каналы; атомарно публикует", "Свежесть ≤ 7 дней; anti-rollback")
+Rel(av, definitions, "Читает стабильное проверенное поколение")
+Rel(updater, av, "RELOAD → точные VERSION + дата")
+skinparam legendFontColor #333333
+legend bottom right
+  C4-контейнер — приложение или хранилище
+  БД и Ollama не открываются браузеру
+  Права / этап / срок проверяются до и после LLM
+  LaunchAgent — native; Docker runtime не подтверждён
+  Материалы — docs/media-storage.md; модель — docs/local-model.md
+endlegend
+@enduml

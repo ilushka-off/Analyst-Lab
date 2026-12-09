@@ -1,0 +1,66 @@
+logging {
+  level = "warn"
+  format = "json"
+}
+
+loki.source.file "application" {
+  targets = [
+    {__path__ = "/logs/app/api.log", service = "api", env = "local", profile = "uat"},
+    {__path__ = "/logs/app/nginx.log", service = "nginx", env = "local", profile = "uat"},
+    {__path__ = "/logs/app/worker.log", service = "worker", env = "local", profile = "uat"},
+    {__path__ = "/logs/app/postgres.log", service = "postgres", env = "local", profile = "uat"},
+  ]
+  tail_from_end = true
+  on_positions_file_error = "restart_from_end"
+  forward_to = [loki.process.application.receiver]
+}
+
+loki.process "application" {
+  stage.json {
+    expressions = { timestamp = "timestamp", service = "service", level = "level", event = "event", method = "method", path = "path", status = "status", duration_ms = "duration_ms", trace_id = "trace_id", span_id = "span_id", request_id = "request_id", error_type = "error_type", error_code = "error_code" }
+    drop_malformed = true
+  }
+  stage.regex {
+    source = "service"
+    expression = "^(?P<safe_service>frontend|api|nginx|worker|postgres)$"
+  }
+  stage.template {
+    source = "safe_level"
+    template = "{{ if eq (ToLower (printf \"%v\" .level)) \"error\" }}error{{ else if eq (ToLower (printf \"%v\" .level)) \"warn\" }}warn{{ else }}info{{ end }}"
+  }
+  stage.labels { values = { service = "safe_service", level = "safe_level" } }
+  stage.template {
+    source = "safe_line"
+    template = "{{ printf \"{\\\"service\\\":%q,\\\"level\\\":%q,\\\"event\\\":%q,\\\"method\\\":%q,\\\"path\\\":%q,\\\"status\\\":%q,\\\"duration_ms\\\":%q,\\\"trace_id\\\":%q,\\\"span_id\\\":%q,\\\"request_id\\\":%q,\\\"error_type\\\":%q,\\\"error_code\\\":%q}\" (printf \"%v\" .safe_service) (printf \"%v\" .safe_level) (printf \"%v\" .event) (printf \"%v\" .method) (printf \"%v\" .path) (printf \"%v\" .status) (printf \"%v\" .duration_ms) (printf \"%v\" .trace_id) (printf \"%v\" .span_id) (printf \"%v\" .request_id) (printf \"%v\" .error_type) (printf \"%v\" .error_code) }}"
+  }
+  stage.output { source = "safe_line" }
+  stage.timestamp {
+    source = "timestamp"
+    format = "RFC3339Nano"
+    action_on_failure = "skip"
+  }
+  stage.structured_metadata { values = { trace_id = "trace_id", span_id = "span_id", request_id = "request_id" } }
+  stage.label_keep { values = ["service", "env", "profile", "level"] }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint { url = "http://loki:3100/loki/api/v1/push" }
+}
+
+otelcol.receiver.otlp "application" {
+  http { endpoint = "0.0.0.0:4318" }
+  output { traces = [otelcol.processor.batch.local.input] }
+}
+otelcol.processor.batch "local" {
+  timeout = "1s"
+  send_batch_size = 128
+  send_batch_max_size = 256
+  output { traces = [otelcol.exporter.otlp.tempo.input] }
+}
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    tls { insecure = true }
+  }
+}

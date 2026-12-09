@@ -1,0 +1,72 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+skinparam defaultFontName Arial
+skinparam shadowing false
+title Analyst Lab · C3 · Слои Backend API\nСлои API, проверка и статистика · 08.12.2026
+Container(proxy, "nginx", "HTTP / X-Accel", "Единый origin и защищённая доставка")
+Container_Boundary(backend, "Backend API · backend/app") {
+  Component(boundary, "ASGI-граница", "main.py · core/http.py", "Origin, verified IP, размер / время,\nотмена запроса и lifecycle")
+  Component(api, "Тонкие HTTP-маршруты", "api/router.py · api/v1/*", "account / learning / interviews / live / media / labs.\nDepends создаёт request-scoped service")
+  Component(dto, "Транспортные DTO", "schemas/* · Pydantic", "Проверка входных полей.\nПубличные условия labs без закрытых критериев")
+  Component(services, "Бизнес-сервисы", "services/* · классы", "Роли, владение, зачисления и назначения.\nКвоты, CAS, deadline и актуальная сессия.\nВидимость заданий; сдача / возврат / зачёт.\nWorkflow CAS, неизменяемые снимки")
+  Component(statistics, "Статистика домашних работ", "services/statistics.py · repositories/statistics.py", "Fresh role + expectedActorId; read-only snapshot.\nstudent + homework; текущие статусы,\nпериод открытия, фильтры и пагинация")
+  Component(customer, "Диалог с заказчиком", "services/customer.py", "Cookie / candidate role, этап, попытка и срок.\nПроверки до и после генерации; PG-квоты")
+  Component(model, "Локальный LLM-адаптер", "services/customer_model.py", "Loopback only; один слот; 25 секунд.\nОшибки 429 / 503 / 504, без готового fallback")
+  Component(facts, "Публичные факты сценария", "data/customer-scenarios.json", "Синтетические бизнес-факты.\nБез рубрик, решений и закрытых критериев")
+  Component(repos, "Именованные repository", "db/repositories/*", "Только параметризованные SQL.\nFOR SHARE / UPDATE, advisory locks, история")
+  Component(models, "Контракты строк", "db/models/*", "Типизированные PostgreSQL-строки.\nБез неявного commit")
+  Component(session, "Сессия БД / unit of work", "db/session.py · psycopg 3", "Ограниченный пул, транзакции,\ndeadline и lease-safe отмена")
+  Component(s3, "S3-адаптер", "storages/s3.py", "Приватные версии, POST-policy,\nвнутренние GET / HEAD и очистка")
+  Component(catalog, "Каталог / кэш", "storages/catalog.py", "Fingerprint + Redis TTL.\nОграниченный локальный fallback")
+}
+Container(llm, "Локальная Ollama", "127.0.0.1:11434", "qwen3:4b-instruct; NO_CLOUD=1.\nУстановленные постоянные веса")
+ContainerDb(pg, "PostgreSQL", "Постоянные данные", "Курсы, группы, зачисления, назначения.\nАккаунты, прогресс, jobs и media_renditions.\nВидимость упражнений, submissions / workflow / review events")
+ContainerDb(redis, "Redis", "Восстанавливаемый кэш", "Упражнения и рубрики")
+ContainerDb(objects, "MinIO", "Versioned S3", "Карантин, оригиналы и HLS")
+Container(worker, "Media worker", "workers/media.py", "Своя DB-сессия; общие repository/storage.\nAV → формат → FFmpeg → atomic ready")
+Container(av, "clamd", "ClamAV 1.5.5", "Обязательный INSTREAM + свежий loaded VERSION")
+Container_Boundary(avops, "Native AV operations · отдельные процессы") {
+  Component(supervisor, "AV updater supervisor", "antivirus_updater.py · user LaunchAgent", "Постоянный bundle; singleton lock.\nFreshClam, CDN cooldown, backoff и state")
+  Component(publisher, "Проверка и публикация баз", "antivirus_services.py · bootstrap_av_database.py", "Writer lock; OCI SHA-256; 3 CVD-подписи.\nСвежесть, anti-rollback, native load-test")
+}
+ContainerDb(definitions, "AV definitions / state", "Постоянный каталог clamav", "database: workspace / freshclam.dat.\ndefinitions → целое immutable-поколение; updater-state.json")
+System_Ext(cdn, "ClamAV CDN", "FreshClam; cooldown не сбрасывается")
+System_Ext(registry, "Официальный Docker Registry", "Debian LTS 1.4: CVD only.\nEngine и бинарные файлы не заменяются")
+Rel(proxy, boundary, "Передаёт HTTP")
+Rel(boundary, api, "Маршрутизирует")
+Rel(api, dto, "Проверяет транспортный запрос")
+Rel(api, services, "Внедряет зависимости; вызывает метод")
+Rel(api, statistics, "GET /learning/statistics, options, student detail")
+Rel(statistics, repos, "Параметризованные агрегаты; без ответов и rubric")
+Rel(api, customer, "POST /api/labs/customer/conversation")
+Rel(customer, repos, "Проверяет доступ и берёт квоту")
+Rel(customer, facts, "Читает согласованные факты")
+Rel(customer, model, "Передаёт факты, вопрос и ограниченную историю")
+Rel(model, llm, "POST /api/chat", "HTTP literal loopback; без proxy / redirect")
+Rel(services, repos, "Читает / изменяет с явной транзакцией")
+Rel(repos, models, "Возвращает типизированные строки")
+Rel(repos, session, "Использует соединение / unit of work")
+Rel(session, pg, "Выполняет параметры SQL", "psycopg")
+Rel(services, s3, "Оркестрирует upload и защищённое чтение")
+Rel(s3, objects, "Обращается к конкретным версиям", "S3")
+Rel(services, catalog, "Выбирает 328 заданий / закрытые критерии")
+Rel(catalog, redis, "Читает / заполняет")
+Rel(worker, pg, "SKIP LOCKED, heartbeat, fencing", "Repository + psycopg")
+Rel(worker, objects, "Проверяет вход; сохраняет готовое поколение", "S3 adapter")
+Rel(worker, av, "Сканирует; fresh VERSION advance\nбудит только held AV-retry jobs", "INSTREAM + VERSION")
+Rel(supervisor, cdn, "Контролируемый FreshClam one-shot", "HTTPS; cooldown / jitter")
+Rel(supervisor, publisher, "Один writer; проверка и fallback")
+Rel(publisher, registry, "Получает только официальные CVD", "HTTPS / verified OCI digests")
+Rel(publisher, definitions, "Полный проверенный набор → atomic link")
+Rel(supervisor, definitions, "Сохраняет state; блокировки и сроки")
+Rel(av, definitions, "Читает стабильное поколение")
+Rel(supervisor, av, "RELOAD → совпадение VERSION + даты")
+skinparam legendFontColor #333333
+legend bottom right
+  Внутри API — слои одного Python-процесса
+  Старые импорты — compatibility aliases, не копия логики
+  Драйвер psycopg сохранён; ORM автоматически не переносился
+  AV updater не входит в HTTP-процесс; engine остаётся 1.5.5
+endlegend
+@enduml

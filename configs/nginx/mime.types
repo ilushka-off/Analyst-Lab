@@ -1,0 +1,20 @@
+types {
+    text/html html htm;
+    text/css css;
+    text/plain txt md license puml;
+    application/javascript js mjs;
+    application/json json map;
+    application/wasm wasm;
+    application/xml xml bpmn;
+    application/octet-stream data;
+    image/svg+xml svg;
+    image/png png;
+    image/jpeg jpg jpeg;
+    image/gif gif;
+    image/webp webp;
+    image/x-icon ico;
+    font/woff woff;
+    font/woff2 woff2;
+    font/ttf ttf;
+    application/vnd.ms-fontobject eot;
+}

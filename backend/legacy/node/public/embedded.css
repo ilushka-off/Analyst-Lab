@@ -1,0 +1,159 @@
+/* In a shared interview the outer page owns navigation, task choice and clocks. */
+html.interview-embedded body {
+  min-width: 0;
+  background: #f6f7fb;
+}
+
+html.interview-embedded .topbar,
+html.interview-embedded .live-session-panel,
+html.interview-embedded .lab-global-nav,
+html.interview-embedded .session-bar,
+html.interview-embedded .session-card,
+html.interview-embedded .api-session-bar,
+html.interview-embedded .sql-topline,
+html.interview-embedded .api-brief,
+html.interview-embedded .exercise-card,
+html.interview-embedded .domain-picker,
+html.interview-embedded #sqlShareTaskBtn,
+html.interview-embedded #shareTaskBtn {
+  display: none !important;
+}
+
+/* ER: remove the brief column but retain the candidate's assumptions below it. */
+html.interview-embedded .workspace {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 100dvh;
+  padding: 12px;
+  gap: 14px;
+}
+html.interview-embedded .workspace > .brief-panel {
+  display: contents !important;
+}
+html.interview-embedded .brief-panel > :not(.notes-section) {
+  display: none !important;
+}
+html.interview-embedded .brief-panel > .notes-section {
+  order: 2;
+  margin: 0;
+  padding: 12px 0 0;
+}
+html.interview-embedded .notes-section textarea {
+  font-size: 15px;
+}
+html.interview-embedded .work-area {
+  order: 1;
+  flex: none;
+  width: 100%;
+  height: calc(100dvh - 24px);
+  min-height: 570px;
+  padding: 0;
+}
+html.interview-embedded .editor-diagram {
+  flex-direction: row;
+  min-height: 500px;
+}
+html.interview-embedded .editor-panel {
+  width: 43%;
+  min-width: 280px;
+  max-width: none;
+}
+html.interview-embedded .diagram-panel {
+  min-width: 0;
+}
+
+/* API: keep editor and preview together while allowing notes to scroll below. */
+html.interview-embedded .api-workspace {
+  height: auto;
+  min-height: 100dvh;
+}
+html.interview-embedded .api-work-area {
+  width: 100%;
+  padding: 12px;
+  overflow: visible;
+}
+html.interview-embedded .api-editor-preview {
+  height: calc(100dvh - 100px);
+  min-height: 600px;
+}
+
+/* SQL: the schema and ER button remain accessible at every screen width. */
+html.interview-embedded .sql-workspace {
+  display: flex;
+  min-height: 100dvh;
+}
+html.interview-embedded .database-panel {
+  position: static;
+  display: block;
+  flex: 0 0 230px;
+  width: 230px;
+  padding: 18px 14px;
+  transform: none;
+  box-shadow: none;
+  overflow: visible;
+}
+html.interview-embedded .sql-main {
+  padding: 12px;
+}
+html.interview-embedded .sql-mode-banner,
+html.interview-embedded .api-mode-banner,
+html.interview-embedded #modeBanner {
+  font-size: 14px;
+}
+
+@media (max-width: 780px) {
+  html.interview-embedded .workspace {
+    padding: 10px;
+  }
+  html.interview-embedded .work-area {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  html.interview-embedded .editor-diagram {
+    flex-direction: column;
+    overflow: visible;
+  }
+  html.interview-embedded .editor-panel,
+  html.interview-embedded .diagram-panel {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 530px;
+    overflow: hidden;
+  }
+  html.interview-embedded .editor-panel {
+    border-right: 0;
+    border-bottom: 1px solid #dfe1e8;
+  }
+  html.interview-embedded .diagram-panel.expanded {
+    width: auto;
+    height: auto;
+  }
+  html.interview-embedded .api-editor-preview {
+    height: auto;
+    min-height: 0;
+  }
+  html.interview-embedded .sql-workspace {
+    flex-direction: column;
+  }
+  html.interview-embedded .database-panel {
+    flex: none;
+    align-self: stretch;
+    width: 100%;
+    max-height: 350px;
+    padding: 14px;
+    border-right: 0;
+    border-bottom: 1px solid #e0e4ef;
+    overflow: auto;
+  }
+  html.interview-embedded .database-panel h1 {
+    margin: 12px 0 7px;
+  }
+  html.interview-embedded .sql-main {
+    width: 100%;
+    padding: 10px;
+  }
+}

@@ -1,0 +1,120 @@
+/* ER workspace: navigation in the header, task actions beside the workspace,
+   and equal room for source and result. Embedded interview editors keep their
+   existing outer session controls. Colors come from the shared theme. */
+.er-body .topbar{padding:12px 24px;min-height:76px;gap:24px;flex-wrap:nowrap}
+.er-body .topbar .brand{flex-shrink:0;font-size:23px}
+.er-body .lab-navigation{margin:0;gap:2px;flex-wrap:nowrap;min-width:0;background:transparent;border:0;padding:0}
+.er-body .lab-navigation a{padding:9px 11px;font-size:13px;white-space:nowrap}
+.er-body .topbar .top-actions{width:auto;margin-left:auto;gap:12px;flex-shrink:0;flex-wrap:nowrap;align-items:center}
+.er-body .theme-control-label{display:none}
+.er-body .theme-control select{min-width:110px;max-width:125px}
+.er-body>.workspace{min-height:0;flex:1;overflow:visible}
+.er-body .brief-panel{width:292px;padding:24px 20px;gap:0;scrollbar-width:thin}
+.er-body .brief-heading{margin-bottom:20px}
+.er-body .brief-heading .eyebrow{font-size:10px;letter-spacing:1.1px}
+.er-body .domain-picker{margin-bottom:16px}
+.er-body .domain-picker .field-label{font-size:12px;font-weight:650;margin-bottom:6px;color:var(--theme-muted)}
+.er-body .domain-select{font-size:13px;min-height:40px;padding-block:9px}
+.er-body .domain-description{font-size:13px;line-height:1.6;margin:10px 0 0}
+.er-body #taskTitle{font-size:21px;line-height:1.35;letter-spacing:-.4px;margin:6px 0 12px;color:var(--theme-text);overflow-wrap:anywhere}
+.er-body .task-tags{margin-top:0;gap:5px}
+.er-body .task-tags span{font-size:11px}
+.er-body .brief-divider{margin:20px 0}
+.er-body .task-description,.er-body .task-checklist,.er-body .brief-bottom p{font-size:13px;line-height:1.65}
+.er-body .section-label{font-size:13px;margin:0 0 10px}
+.er-body .task-checklist{padding-left:18px;margin-top:0}
+.er-body .notes-section{margin-top:18px}
+.er-body .notes-section summary{font-size:13px;line-height:1.5}
+.er-body .work-area{padding:22px;gap:12px;min-width:0;min-height:0;overflow:auto}
+.er-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-shrink:0;min-width:0}
+.er-workspace-heading>div:first-child{min-width:0}
+.er-workspace-heading h1{font-size:25px;line-height:1.3;letter-spacing:-.6px;margin:0;color:var(--theme-text)}
+.er-workspace-heading p{font-size:13px;color:var(--theme-muted);line-height:1.5;margin:5px 0 0;overflow-wrap:anywhere}
+.er-workspace-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.er-workspace-actions .button{font-size:13px;min-height:38px;padding:8px 11px}
+.er-action-menu{position:relative}
+.er-action-menu>summary{list-style:none;cursor:pointer;gap:12px}
+.er-action-menu>summary::-webkit-details-marker{display:none}
+.er-action-menu[open]>summary{background:var(--theme-accent-soft);color:var(--theme-accent)}
+.er-action-menu-content{position:absolute;z-index:90;right:0;top:calc(100% + 8px);width:245px;padding:6px;display:grid;gap:3px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-panel);box-shadow:0 12px 36px var(--theme-shadow)}
+.er-action-menu:not([open]) .er-action-menu-content{display:none}
+.er-action-menu-content .button{width:100%;margin:0;justify-content:flex-start;white-space:normal;text-align:left;text-decoration:none;box-shadow:none;background:transparent;border-color:transparent;color:var(--theme-text)}
+.er-action-menu-content .button:hover{background:var(--theme-panel-alt)}
+.er-body .session-bar{height:auto;min-height:48px;gap:12px;padding:0;flex-shrink:0;border:0;background:transparent;flex-wrap:nowrap}
+.er-body .session-status{gap:9px;min-width:0}
+.er-body .timer{font-size:24px;line-height:1.4;letter-spacing:-.6px}
+.er-body .timer-label{font-size:12px}
+.er-body .session-buttons{gap:7px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.er-body .session-buttons .button{font-size:13px;padding:8px 12px;min-height:38px}
+.er-body .mode-banner{margin:0;padding:10px 12px;font-size:13px;flex-shrink:0}
+.er-body .editor-diagram{min-height:420px;flex:1;box-shadow:0 5px 24px var(--theme-shadow);border-radius:12px}
+.er-body .editor-panel{width:50%;max-width:none;min-width:0;flex:1 1 50%}
+.er-body .diagram-panel:not(.expanded){width:50%;min-width:0;flex:1 1 50%}
+.er-body .editor-toolbar{min-height:48px;padding:10px 14px;gap:7px;align-items:center}
+.er-body .editor-tools{gap:3px;margin-left:auto;flex-wrap:nowrap}
+.er-body .editor-tools .button{font-size:12px;padding:6px 7px}
+.er-body .editor-tools .icon-button{width:29px;height:30px;font-size:18px}
+.er-body .file-name{font-size:12px;gap:8px}
+.er-body .editor-footer{padding:9px 13px;gap:4px 10px;font-size:10px}
+.er-body .editor-keyboard-help{font-size:11px}
+.er-body .diagram-toolbar{padding-inline:14px;min-height:48px}
+.er-body .diagram-title{gap:7px}
+.er-body .diagram-title strong{font-size:13px}
+.er-body .diagram-title>span{font-size:11px}
+.er-body .diagram-footer{padding-inline:13px;font-size:11px;gap:10px;flex-wrap:wrap;height:auto;min-height:42px}
+.er-body .cardinality-legend{font-size:11px}
+.er-body .diagram-empty h2{font-size:18px}
+.er-body .diagram-empty p{font-size:13px}
+html.interview-embedded .er-workspace-heading{display:none}
+html.interview-embedded .er-body .work-area{padding:12px}
+html.interview-embedded .er-body .editor-diagram{min-height:420px}
+@media(min-width:1061px){
+ .er-body .brief-panel{position:static;height:auto;max-height:none}
+ .er-body .work-area{overflow:auto}
+}
+@media(max-width:1060px){
+ .er-body .topbar{padding:12px 18px;gap:14px;flex-wrap:wrap}
+ .er-body .topbar .lab-navigation{order:3;flex:1 0 100%;justify-content:flex-start}
+ .er-body .brief-panel{top:var(--lab-header-bottom,124px);bottom:0;height:auto;max-height:calc(100dvh - var(--lab-header-bottom,124px));width:min(360px,calc(100dvw - 32px));padding:22px}
+ .er-body .work-area{padding:18px;width:100%}
+ .er-body .mobile-brief{display:inline-flex!important;border:1px solid var(--theme-control-border);background:var(--theme-panel);color:var(--theme-text);padding:8px 11px}
+}
+@media(max-width:680px){
+ .er-body .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:10px 14px;min-height:0}
+ .er-body .topbar .brand{font-size:21px;gap:0}
+ .er-body .brand-icon,.er-body .brand small{display:none}
+ .er-body .topbar .top-actions{grid-column:2;grid-row:1;gap:7px;margin:0}
+ .er-body .theme-control select{min-width:106px;max-width:110px;min-height:36px;font-size:12px;padding-block:6px}
+ .er-body .account-logout{font-size:12px;padding:7px 10px;min-height:36px}
+ .er-body .topbar .lab-navigation{grid-column:1/-1;order:initial;flex-wrap:nowrap;gap:2px;overflow-x:auto;scrollbar-width:thin;max-width:100%;width:100%;padding:0}
+ .er-body .lab-navigation a[aria-current=page]{display:none}
+ .er-body .lab-navigation a{padding:7px 8px;font-size:12px;min-height:34px;flex-shrink:0}
+ .er-body>.workspace{height:auto;min-height:0;display:block}
+ .er-body .work-area{height:auto;overflow:visible;padding:16px 12px;gap:12px}
+ .er-workspace-heading{align-items:flex-start;gap:10px}
+ .er-workspace-heading h1{font-size:21px;letter-spacing:-.5px}
+ .er-workspace-heading p{font-size:12px;line-height:1.5;margin-top:6px}
+ .er-workspace-actions{gap:4px}
+ .er-workspace-actions .button{padding:7px 9px;min-height:34px;font-size:12px}
+ .er-help-label{display:none}
+ .er-body #helpBtn{width:35px;padding:6px}
+ .er-body #helpBtn .code-icon{display:inline}
+ .er-body .session-bar{min-height:42px;gap:8px;align-items:flex-start;flex-wrap:wrap}
+ .er-body .timer{font-size:22px}
+ .er-body .timer-label{display:none}
+ .er-body .session-buttons{margin-left:auto;gap:5px;max-width:calc(100% - 78px);justify-content:flex-end}
+ .er-body .session-buttons .button{min-height:35px;font-size:12px;padding:7px 9px}
+ .er-body .editor-diagram{display:flex;flex-direction:column;flex:none;min-height:0;overflow:visible}
+ .er-body .editor-panel{width:100%;flex:none;height:auto;overflow:hidden}
+ .er-body .editor-toolbar{padding:9px 10px;min-height:44px;gap:6px}
+ .er-body .editor-toolbar .file-name{width:100%;font-size:12px}
+ .er-body .editor-tools{width:100%;margin:0;justify-content:space-between}
+ .er-body .editor-tools .button{font-size:12px;padding:6px 5px}
+ .er-body .editor-tools .icon-button{height:30px;width:30px}
+ .er-body .editor-panel .code-editor{flex:none;height:310px;min-height:310px}
+ .er-body .diagram-panel:not(.expanded){width:100%;flex:none;height:480px;min-height:480px}
+ .er-body .diagram-footer .cardinality-legend{display:none}
+ .er-body .diagram-title>span{display:none}
+ .er-body .mode-banner{font-size:12px;padding:9px 10px}
+}
+@media print{.er-workspace-actions,.er-body .account-actions{display:none!important}.er-body .work-area{overflow:visible}}

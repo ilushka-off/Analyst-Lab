@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: stage
+    orgId: 1
+    folder: Analyst Lab Stage
+    type: file
+    disableDeletion: true
+    editable: false
+    options:
+      path: /etc/grafana/dashboards

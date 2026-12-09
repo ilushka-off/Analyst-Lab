@@ -1,0 +1,8 @@
+{
+  "version": "1.22.0",
+  "url": "https://github.com/grafana/alloy/releases/download/v1.22.0/alloy-darwin-arm64.zip",
+  "checksumUrl": "https://github.com/grafana/alloy/releases/download/v1.22.0/SHA256SUMS",
+  "archiveSha256": "f7d758226b3c6d3dc05623c2f805ae1c7910b8caa5ab6790c9234d663161b071",
+  "binarySha256": "b0c3c0c2b10da90ef0746a81578f5a57d9aab64fead48226f45feda9eab82b7f",
+  "bytes": 97559304
+}

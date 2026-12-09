@@ -1,0 +1,7 @@
+# Opt-in only: the API namespace needs Docker Desktop's local host gateway.
+# No host port is added. The bridge itself listens on 127.0.0.1 only and has a
+# fixed upstream/path allowlist; API's literal-loopback SSRF policy is unchanged.
+services:
+  api:
+    networks:
+      frontplane: {}

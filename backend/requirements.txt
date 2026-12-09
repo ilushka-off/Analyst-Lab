@@ -1,0 +1,2 @@
+# Compatibility export (includes dev group). Canonical install: uv sync --project backend --locked.
+-r requirements.lock

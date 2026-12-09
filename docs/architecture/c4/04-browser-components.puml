@@ -1,0 +1,91 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+skinparam defaultFontName Arial
+skinparam shadowing false
+title Analyst Lab · C3 · Браузерные компоненты\nСтатистика, сдача и неизменяемые версии · 08.12.2026
+Person(user, "Пользователь")
+System_Ext(os, "Оформление ОС", "prefers-color-scheme")
+Container_Boundary(browser, "Браузер · frontend/src") {
+  Component(navigation, "Навигация до модулей", "navigation-bootstrap.js", "file HTML → localhost:8080 с query / fragment.\nHTTP(S): текущий origin и whitelist страниц")
+  Component(theme, "Цветовая тема", "theme-bootstrap.js · theme.js · theme.css", "Bootstrap перед CSS; system / light / dark.\nОбщая палитра и контроллер родителя / iframe")
+  Component(preference, "Предпочтение темы", "localStorage · analyst.theme.v1", "Только в этом браузере; storage events.\nПри запрете storage — память страницы")
+  Component(affordances, "Общее взаимодействие", "ui-affordances.js · HTML / обработчики страниц", "Клавиатура, вкладки, диалоги и skip links.\nФокус условия; Escape из iframe / fullscreen")
+  Component(learning, "Учебный раздел", "learning-app.js", "Вход, уроки, домашние задания и роли")
+  Component(statistics, "Статистика обучения", "learning-statistics.js · statistics.css", "Фильтры и текущие метрики назначений / работ.\nПериод открытия по Москве, пагинация и работы курсанта")
+  Component(media, "Материалы урока", "lesson-media.js · media-utils.js", "Staff: upload, AV / HLS статусы, удаление.\nКурсант: готовые документы и видео")
+  Component(player, "HLS-плеер", "media-player.js · local hls.js / native HLS", "Один origin + cookie на каждый запрос.\nAuto / доступные качества; безопасные URI")
+  Component(workspace, "Каталог и работа", "interview-app.js · interview-client.js", "Интервью, личная практика, история и таймер")
+  Component(queue, "Очередь домашних работ", "learning-reviews.js", "Собственные / назначенные работы, фильтр состояния.\nСерверная пагинация по 50; без полной копии артефактов")
+  Component(review, "Сдача и публичная проверка", "work-review.js · work-review-state.js", "Зафиксированный actor / submission / CAS version.\nКомментарий, доработка с минутами, повторная сдача и зачёт")
+  Component(snapshot, "Просмотр сданной версии", "submission-client.js", "Только immutable endpoint и readonly iframe.\nБез presence, current polling или mutations")
+  Component(editors, "Редакторы 16 лабораторий", "app.js · sql-app.js · api-app.js · lab-app.js", "328 заданий: ER, SQL, API, процессы и анализ")
+  Component(p2, "Учебные движки P2", "p2-labs.js · p2-engines.js", "Observability: свидетельства; Data Flow: JSON-граф.\nCustomer v1: совместимость прежнего журнала")
+  Component(chat, "Диалог / журнал v2", "customer-chat.js · customer-transcript.js", "Ожидание / ошибка / отмена; полные реплики.\n40 пар, 100000 байт; окно модели ограничено")
+  Component(bridge, "Мост родителя интервью", "installCustomerChatBridge", "Проверяет origin / source / stage / attempt.\nBearer остаётся в памяти родителя")
+  Component(account, "Общий аккаунт", "account-menu.js", "Кнопка выхода в шапке; ожидание сохранения.\nНе монтируется внутри iframe")
+  Component(sql, "Учебные SQL-движки", "Web Worker / WASM", "PGlite / PostgreSQL или sql.js / SQLite.\nВременная база вкладки, отдельно от аккаунтов")
+  Component(uml, "Рендер PlantUML", "Web Worker / локальный движок", "Sequence, Architecture, State, Data Flow и C4")
+  Component(drafts, "Черновики / outbox", "localStorage · sessionStorage", "Локальные решения и неподтверждённые изменения")
+}
+Container(proxy, "nginx / API", "localhost:8080", "Общая HttpOnly cookie и актуальные ACL")
+ContainerDb(s3, "Карантин MinIO", "S3 POST", "Точный ключ / тип / размер; только staff")
+System_Ext(video, "Прежняя внешняя запись", "Дополнительная HTTPS-ссылка урока")
+Rel(user, navigation, "Переходит между обучением / каталогом / интервью")
+Rel(navigation, learning, "Восстанавливает серверный маршрут")
+Rel(navigation, editors, "SQL / API и другие лаборатории")
+Rel(editors, chat, "Задаёт вопрос заказчику")
+Rel(chat, bridge, "Встроенная работа", "postMessage same-origin; без токена в iframe")
+Rel(bridge, proxy, "Авторизованный вопрос текущей попытки", "POST /api/labs/customer/conversation")
+Rel(chat, proxy, "Самостоятельная лаборатория", "POST conversation + account cookie")
+Rel(chat, drafts, "Сохраняет полные ответы, экспорт и печать")
+Rel(user, learning, "Изучает уроки")
+Rel(user, workspace, "Проходит задания")
+Rel(user, theme, "Выбирает тему")
+Rel(os, theme, "Меняет системную палитру")
+Rel(theme, preference, "Читает / сохраняет предпочтение")
+Rel(theme, learning, "Оформляет обучение")
+Rel(theme, workspace, "Оформляет работу")
+Rel(theme, editors, "Согласует палитру", "Same-origin parent / iframe subscription")
+Rel(affordances, learning, "Навигация / фокус")
+Rel(affordances, workspace, "Навигация / fullscreen")
+Rel(affordances, editors, "Общие клавиатурные правила")
+Rel(learning, media, "Показывает материалы")
+Rel(media, player, "Подключает готовое HLS-видео")
+Rel(media, proxy, "Upload init / complete, статусы и документы", "HTTP + cookie")
+Rel(player, proxy, "Master / variant / TS-сегменты", "Авторизованные HLS-запросы")
+Rel(media, s3, "Передаёт файл без cookie приложения", "Короткая POST-policy")
+Rel(learning, workspace, "Открывает сохранённую работу")
+Rel(learning, queue, "Показывает очередь проверки")
+Rel(learning, statistics, "Открывает отчёт с проверкой текущего аккаунта")
+Rel(statistics, proxy, "Авторизованные агрегаты, варианты и детали", "GET /api/learning/statistics · options · students/{id}")
+Rel(statistics, workspace, "Открывает доступную сохранённую работу")
+Rel(queue, review, "Открывает сдачи и обратную связь")
+Rel(queue, proxy, "Авторизованная очередь с фильтрами", "GET /api/learning/review-queue")
+Rel(workspace, review, "Собирает ввод и ждёт save ACK до submit")
+Rel(review, proxy, "Сдаёт, комментирует и проверяет", "POST /api/learning/works/{id}/submit · reviews\nCookie + expectedActorId + CAS + mutationId")
+Rel(review, snapshot, "Открывает конкретную сданную версию")
+Rel(snapshot, proxy, "Повторно проверяет ACL того же снимка", "GET /api/learning/works/{id}/submissions/{id}")
+Rel(snapshot, editors, "Передаёт зафиксированный артефакт", "Readonly same-origin iframe")
+Rel(workspace, editors, "Встраивает редактор", "Same-origin iframe + postMessage")
+Rel(editors, p2, "Вопросы / факты, подсказки, ссылки и lineage")
+Rel(editors, proxy, "Публичный каталог упражнений", "GET /api/labs/{lab}/exercises\nlab-catalog-client.js · cookie · no-store")
+Rel(account, proxy, "Завершает аккаунтную сессию", "POST /api/account/logout")
+Rel(editors, sql, "Выполняет учебный SQL")
+Rel(editors, uml, "Строит диаграмму")
+Rel(workspace, drafts, "Хранит очередь синхронизации")
+Rel(editors, drafts, "Хранит локальный черновик")
+Rel(learning, proxy, "Уроки / аккаунты / задания", "HTTP / JSON")
+Rel(workspace, proxy, "Ответ / история / присутствие", "HTTP / JSON polling")
+Rel(learning, video, "Открывает внешнюю запись", "HTTPS")
+skinparam legendFontColor #333333
+legend bottom right
+  hls.js поставляется локально; CDN не нужен
+  Плеер не получает S3 GET URL или credentials
+  Браузер не подключается к PostgreSQL / Redis / Ollama
+  Предпочтение темы не передаётся в аккаунт или API
+  P2: структурные проверки; оценку выставляет преподаватель
+  Публичный зачёт и комментарии отделены от приватной оценки
+  Смена аккаунта очищает контекст; новый снимок не перепривязывает набранный текст
+endlegend
+@enduml

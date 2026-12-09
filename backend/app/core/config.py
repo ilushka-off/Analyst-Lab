@@ -1,0 +1,60 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import ipaddress
+import os
+from pathlib import Path
+from urllib.parse import urlsplit
+
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+
+
+@dataclass(frozen=True)
+class Settings:
+    database_url: str = field(repr=False)
+    redis_url: str = field(repr=False)
+    public_origin: str = "http://localhost:8080"
+    trust_proxy: str = ""
+    registration_enabled: bool = True
+    catalog_path: Path = BACKEND_ROOT / "data" / "catalog.json"
+    redis_prefix: str = "analyst:catalog:v1:"
+    pool_min_size: int = 1
+    pool_max_size: int = 10
+    database_timeout_ms: int = 15000
+    request_timeout_seconds: float = 30
+    body_timeout_seconds: float = 15
+    cache_ttl_seconds: int = 600
+    cache_max_entries: int = 384
+
+    def __post_init__(self):
+        value = urlsplit(self.public_origin)
+        if value.scheme not in {"http", "https"} or not value.hostname or value.username or value.password or value.path not in {"", "/"} or value.query or value.fragment:
+            raise ValueError("PUBLIC_ORIGIN must be an http(s) origin")
+        object.__setattr__(self, "public_origin", self.public_origin.rstrip("/"))
+        if not self.database_url.startswith(("postgresql://", "postgres://")):
+            raise ValueError("DATABASE_URL must reference PostgreSQL")
+        if not self.redis_url.startswith(("redis://", "rediss://")):
+            raise ValueError("REDIS_URL must reference Redis")
+        for peer in filter(None, map(str.strip, self.trust_proxy.split(","))):
+            if peer != "loopback":
+                ipaddress.ip_address(peer)
+        if type(self.registration_enabled) is not bool:
+            raise ValueError("REGISTRATION_ENABLED must be 0 or 1")
+        if not 1 <= self.pool_min_size <= self.pool_max_size <= 100:
+            raise ValueError("Invalid database pool size")
+
+    @classmethod
+    def from_env(cls):
+        registration = os.environ.get("REGISTRATION_ENABLED", "1")
+        if registration not in {"0", "1"}:
+            raise ValueError("REGISTRATION_ENABLED must be 0 or 1")
+        return cls(
+            database_url=os.environ.get("DATABASE_URL", ""),
+            redis_url=os.environ.get("REDIS_URL", ""),
+            public_origin=os.environ.get("PUBLIC_ORIGIN", "http://localhost:8080"),
+            trust_proxy=os.environ.get("TRUST_PROXY", ""),
+            registration_enabled=registration == "1",
+            catalog_path=Path(os.environ.get("CATALOG_PATH", str(BACKEND_ROOT / "data" / "catalog.json"))),
+            pool_min_size=int(os.environ.get("DB_POOL_MIN", "1")),
+            pool_max_size=int(os.environ.get("DB_POOL_MAX", "10")),
+        )

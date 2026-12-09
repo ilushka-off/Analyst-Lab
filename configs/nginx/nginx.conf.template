@@ -1,0 +1,268 @@
+worker_processes auto;
+pid runtime/nginx.pid;
+error_log stderr warn;
+
+events { worker_connections 1024; }
+
+http {
+    include mime.types;
+    default_type application/octet-stream;
+    server_tokens off;
+    # Strict W3C propagation; no baggage, query, credentials or body in logs.
+    map $http_traceparent $analyst_traceparent {
+        default "";
+        "~^00-(?!0{32}-)[0-9a-f]{32}-(?!0{16}-)[0-9a-f]{16}-(00|01)$" $http_traceparent;
+    }
+    map $analyst_traceparent $analyst_incoming_trace {
+        default "";
+        "~^00-([0-9a-f]{32})-" $1;
+    }
+    map $upstream_http_x_trace_id $analyst_trace_id {
+        default $analyst_incoming_trace;
+        "~^(?!0{32}$)[0-9a-f]{32}$" $upstream_http_x_trace_id;
+    }
+    map $request_time $analyst_duration_ms {
+        default "0";
+        "~^(?<obs_seconds>[0-9]+)\.(?<obs_milliseconds>[0-9]{3})$" "$obs_seconds$obs_milliseconds";
+    }
+    map $status $analyst_log_level {
+        ~^5 error;
+        ~^4 warn;
+        default info;
+    }
+    map $uri $analyst_log_path {
+        default "/other";
+        / "/";
+        /learning "/learning";
+        /learning.html "/learning";
+        /interview "/interview";
+        /interview.html "/interview";
+        /healthz "/healthz";
+        "~^/assets/" "/assets/{asset}";
+        "~^/_media/" "/media/{object}";
+        "~^/guest-(lab|live)/" "/guest/{room}/{lab}";
+        "~^/api/account/(me|login|register|logout|refresh|lab-access)$" "/api/account/$1";
+        /api/learning/statistics "/api/learning/statistics";
+        /api/learning/statistics/options "/api/learning/statistics/options";
+        "~^/api/learning/statistics/students/" "/api/learning/statistics/students/{id}";
+        "~^/api/learning/" "/api/learning/{resource}";
+        "~^/api/interviews/" "/api/interviews/{resource}";
+        "~^/api/live/" "/api/live/{resource}";
+        "~^/api/labs/" "/api/labs/{resource}";
+        "~^/api/media/" "/api/media/{resource}";
+        "~^/api/telemetry/" "/api/telemetry/{resource}";
+    }
+    log_format analyst_json escape=json '{"timestamp":"$time_iso8601","service":"nginx","level":"$analyst_log_level","event":"http_request","method":"$request_method","path":"$analyst_log_path","status":$status,"duration_ms":"$analyst_duration_ms","trace_id":"$analyst_trace_id","request_id":"$request_id"}';
+    access_log /dev/stdout analyst_json;
+    sendfile on;
+    tcp_nopush on;
+    keepalive_timeout 65;
+    client_header_timeout 15s;
+    client_body_timeout 30s;
+    send_timeout 60s;
+    client_max_body_size 1100k;
+    client_body_temp_path runtime/client_body;
+    proxy_temp_path runtime/proxy;
+    fastcgi_temp_path runtime/fastcgi;
+    uwsgi_temp_path runtime/uwsgi;
+    scgi_temp_path runtime/scgi;
+    etag on;
+    if_modified_since exact;
+    open_file_cache max=1024 inactive=30s;
+    open_file_cache_valid 2s;
+    open_file_cache_min_uses 2;
+    open_file_cache_errors off;
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_min_length 512;
+    gzip_comp_level 5;
+    gzip_types text/plain text/css text/javascript application/javascript application/json application/wasm application/xml image/svg+xml;
+
+    map $uri $response_cache_control {
+        ~^/api/ "private, no-store";
+        ~\.html$ "no-store";
+        "~^/assets/[a-f0-9]{24}/" "public, max-age=31536000, immutable";
+        / "no-store";
+        /sql "no-store";
+        /api "no-store";
+        /lab "no-store";
+        /interview "no-store";
+        /learning "no-store";
+        /healthz "no-store";
+        default "no-cache, must-revalidate";
+    }
+    map $guest_kind $guest_shell_api {
+        guest-lab /api/interviews;
+        guest-live /api/live/rooms;
+        default /api/interviews;
+    }
+    map $guest_lab $guest_lab_file {
+        er /index.html;
+        sql /sql.html;
+        api /api.html;
+        default /lab.html;
+    }
+    # With no public validators, an If-Range request cannot prove a match.
+    map $http_if_range $media_range {
+        "" $http_range;
+        default "";
+    }
+    # This coarse flood limit is deliberately generous for a shared classroom IP.
+    # Durable account/IP limits remain authoritative in the backend.
+    limit_req_zone $binary_remote_addr zone=account_flood:10m rate=10r/s;
+    limit_req_status 429;
+
+    upstream analyst_api {
+        server __UPSTREAM__;
+        keepalive 16;
+    }
+
+    server {
+        listen __HOST__:__PORT__;
+        root __STATIC_ROOT__;
+        autoindex off;
+        absolute_redirect off;
+        add_header Cache-Control $response_cache_control always;
+        include security-headers.conf;
+        error_page 413 = @api_too_large;
+
+        # /api is the existing API Lab page. Only the four namespaces below
+        # are backend endpoints, and an API 404 must never become HTML.
+        location = / { include lab-access.conf; try_files /index.html =404; }
+        location = /sql { include lab-access.conf; try_files /sql.html =404; }
+        location = /api { include lab-access.conf; try_files /api.html =404; }
+        location = /lab { include lab-access.conf; try_files /lab.html =404; }
+        location = /interview { try_files /interview.html =404; }
+        location = /interview.html { try_files /interview.html =404; }
+        location = /live { try_files /live.html =404; }
+        location = /live.html { try_files /live.html =404; }
+        location = /learning { try_files /learning.html =404; }
+        location ~ ^/(sql|api|lab|interview|learning)/$ { return 308 /$1$is_args$args; }
+        location ~ ^/(index|sql|api|lab)\.html$ { include lab-access.conf; try_files $uri =404; }
+        location = /learning.html { try_files /learning.html =404; }
+        location = /healthz { default_type text/plain; return 200 "ok\n"; }
+
+        # Only the main HTML request may invoke this cookie check. Never expose
+        # a public bypass location or cache an authentication decision.
+        # Public shell contains no account data; iframe HTML needs a scoped grant.
+        location ~ "^/(?<guest_kind>guest-lab|guest-live)/(?<guest_room>[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})/(?<guest_lab>[a-z][a-z0-9-]{0,40})$" {
+            auth_request /_guest_shell_auth;
+            try_files $guest_lab_file =404;
+        }
+        # The recovery bootstrap is relative in file-compatible HTML. These
+        # versioned assets are already public at their canonical /assets path.
+        location ~ "^/guest-(?:lab|live)/[a-f0-9-]{36}/(?<guest_asset>assets/[a-f0-9]{24}/.+)$" {
+            try_files /$guest_asset =404;
+        }
+        location = /_guest_shell_auth {
+            internal;
+            include guest-shell-auth-proxy.conf;
+        }
+
+        location = /_lab_auth {
+            internal;
+            include lab-auth-proxy.conf;
+        }
+        location @lab_login {
+            include security-headers.conf;
+            add_header Cache-Control "no-store" always;
+            return 302 $lab_login;
+        }
+
+
+        location ~ ^/api/account/(login|register)$ {
+            limit_req zone=account_flood burst=30 nodelay;
+            error_page 429 = @api_rate_limited;
+            include proxy-api.conf;
+        }
+        location ~ ^/api/(account|learning|interviews|media|labs|telemetry)(/|$) { include proxy-api.conf; }
+        location ~ ^/api/live/rooms(/|$) { include proxy-api.conf; }
+        location /api/ { default_type application/json; return 404 '{"error":"API-маршрут не найден."}'; }
+        # Only a successfully authorized API response can enter this location.
+        # The signed URL never leaves nginx. Query strings are excluded from logs.
+        location ^~ /_media/ {
+            internal;
+            # Upstream error diagnostics can contain signed query parameters.
+            error_log /dev/null crit;
+            rewrite ^/_media/(.*)$ /$1 break;
+            proxy_pass __MEDIA_ENDPOINT__;
+            proxy_http_version 1.1;
+            proxy_set_header Host __MEDIA_HOST__;
+            proxy_set_header Connection "";
+            proxy_set_header Cookie "";
+            proxy_set_header Authorization "";
+            proxy_set_header Origin "";
+            proxy_set_header Referer "";
+            proxy_set_header Range $media_range;
+            proxy_set_header If-Range "";
+            proxy_set_header If-None-Match "";
+            proxy_set_header If-Modified-Since "";
+            proxy_ssl_server_name on;
+            proxy_ssl_name __MEDIA_TLS_NAME__;
+            proxy_ssl_verify on;
+            proxy_ssl_trusted_certificate /etc/ssl/cert.pem;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout 60s;
+            proxy_buffering off;
+            proxy_cache off;
+            proxy_intercept_errors on;
+            error_page 400 403 404 500 502 503 504 = @media_unavailable;
+            proxy_hide_header ETag;
+            proxy_hide_header Last-Modified;
+            proxy_hide_header Cache-Control;
+            # Keep the API's verified filename; avoid duplicate disposition
+            # headers when the signed S3 response includes its own override.
+            proxy_hide_header Content-Disposition;
+            proxy_hide_header Expires;
+            proxy_hide_header x-amz-request-id;
+            proxy_hide_header x-amz-id-2;
+            proxy_hide_header x-amz-version-id;
+            proxy_hide_header x-minio-deployment-id;
+            proxy_hide_header x-ratelimit-limit;
+            proxy_hide_header x-ratelimit-remaining;
+            gzip off;
+            add_header Cache-Control "private, no-store" always;
+            include security-headers.conf;
+            add_header Content-Security-Policy "sandbox; default-src 'none'; base-uri 'none'; frame-ancestors 'self'" always;
+        }
+        location @media_unavailable {
+            default_type application/json;
+            include security-headers.conf;
+            add_header Cache-Control "private, no-store" always;
+            return 404 '{"error":"Материал недоступен. Обновите урок или повторите позже."}';
+        }
+        location @api_rate_limited {
+            default_type application/json;
+            include security-headers.conf;
+            add_header Cache-Control "private, no-store" always;
+            add_header Retry-After 1 always;
+            return 429 '{"error":"Слишком много запросов. Повторите попытку через секунду."}';
+        }
+        location @api_too_large {
+            default_type application/json;
+            include security-headers.conf;
+            add_header Cache-Control "private, no-store" always;
+            return 413 '{"error":"Слишком большой запрос."}';
+        }
+        location @api_bad_gateway {
+            default_type application/json;
+            include security-headers.conf;
+            add_header Cache-Control "private, no-store" always;
+            return 502 '{"error":"Сервис временно недоступен. Повторите попытку позже."}';
+        }
+        location @api_gateway_timeout {
+            default_type application/json;
+            include security-headers.conf;
+            add_header Cache-Control "private, no-store" always;
+            return 504 '{"error":"Сервис не ответил вовремя. Повторите попытку позже."}';
+        }
+
+        # Hidden files are never part of the static build. Keep the explicit
+        # denial ahead of the generic resource extension handler as well.
+        location ~ (^|/)\. { return 404; }
+        location ^~ /assets/ { try_files $uri =404; }
+        location ~* \.(js|mjs|css|wasm|data|woff2?|ttf|eot|svg|png|jpe?g|gif|ico|webp|json|xml|bpmn|puml|txt|license|md|map)$ { try_files $uri =404; }
+        location / { return 404; }
+    }
+}

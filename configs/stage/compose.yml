@@ -1,0 +1,1208 @@
+{
+  "name": "${STAGE_PROJECT}",
+  "services": {
+    "postgres": {
+      "user": "0:0",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "SETUID",
+        "SETGID"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "analyst-stage-postgres:${STAGE_RELEASE}",
+      "build": {
+        "context": "../..",
+        "dockerfile": "configs/stage/Dockerfile",
+        "target": "postgres",
+        "args": {
+          "BACKEND_BASE": "${BACKEND_BASE}",
+          "FRONTEND_BASE": "${FRONTEND_BASE}",
+          "MINIO_BASE": "${MINIO_BASE}",
+          "STORAGE_CLIENT_BASE": "${STORAGE_CLIENT_BASE}",
+          "GRAFANA_BASE": "${GRAFANA_BASE}"
+        }
+      },
+      "environment": {
+        "POSTGRES_DB": "analyst",
+        "POSTGRES_USER": "analyst_owner",
+        "PGDATA": "/var/lib/postgresql/18/docker"
+      },
+      "secrets": [
+        "PG_OWNER_PASSWORD",
+        "PG_APP_PASSWORD"
+      ],
+      "volumes": [
+        "postgres-data:/var/lib/postgresql",
+        "../postgres/01-init.sh:/docker-entrypoint-initdb.d/01-analyst.sh:ro",
+        "../../backend/migrations:/opt/analyst/migrations:ro",
+        "postgres-logs:/var/log/analyst"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=32m,mode=1777",
+        "/var/run/postgresql:rw,noexec,nosuid,size=8m,mode=1777"
+      ],
+      "networks": {
+        "database": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.20"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -U analyst_owner -d analyst"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "start_period": "10s",
+        "retries": 12
+      },
+      "mem_limit": "1g",
+      "cpus": 2,
+      "stop_grace_period": "30s"
+    },
+    "redis": {
+      "user": "0:0",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "SETUID",
+        "SETGID"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "analyst-stage-redis:${STAGE_RELEASE}",
+      "build": {
+        "context": "../..",
+        "dockerfile": "configs/stage/Dockerfile",
+        "target": "redis",
+        "args": {
+          "BACKEND_BASE": "${BACKEND_BASE}",
+          "FRONTEND_BASE": "${FRONTEND_BASE}",
+          "MINIO_BASE": "${MINIO_BASE}",
+          "STORAGE_CLIENT_BASE": "${STORAGE_CLIENT_BASE}",
+          "GRAFANA_BASE": "${GRAFANA_BASE}"
+        }
+      },
+      "secrets": [
+        "REDIS_PASSWORD"
+      ],
+      "volumes": [
+        "redis-logs:/var/log/analyst"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=8m,mode=1777",
+        "/data:rw,noexec,nosuid,size=8m,mode=1777"
+      ],
+      "networks": {
+        "cache": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.36"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "python3 -c \"import os,pathlib,subprocess; raise SystemExit(subprocess.run(['redis-cli','--user','analyst_cache','-h','127.0.0.1','ping'],env=dict(os.environ,REDISCLI_AUTH=pathlib.Path('/run/secrets/REDIS_PASSWORD').read_text().strip()),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode)\""
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "start_period": "10s",
+        "retries": 12
+      },
+      "mem_limit": "128m"
+    },
+    "api": {
+      "user": "0:0",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "SETUID",
+        "SETGID"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "analyst-stage-backend:${STAGE_RELEASE}",
+      "build": {
+        "context": "../..",
+        "dockerfile": "configs/stage/Dockerfile",
+        "target": "backend",
+        "args": {
+          "BACKEND_BASE": "${BACKEND_BASE}",
+          "FRONTEND_BASE": "${FRONTEND_BASE}",
+          "MINIO_BASE": "${MINIO_BASE}",
+          "STORAGE_CLIENT_BASE": "${STORAGE_CLIENT_BASE}",
+          "GRAFANA_BASE": "${GRAFANA_BASE}"
+        }
+      },
+      "command": [
+        "api"
+      ],
+      "environment": {
+        "PUBLIC_ORIGIN": "${PUBLIC_ORIGIN}",
+        "REGISTRATION_ENABLED": "0",
+        "TRUST_PROXY": "${STAGE_NETWORK_PREFIX}.2",
+        "ANALYST_ENV": "stage",
+        "ANALYST_TELEMETRY_ENABLED": "1",
+        "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT": "http://alloy:4318/v1/traces",
+        "CATALOG_PATH": "/app/backend/data/catalog.json",
+        "DB_POOL_MIN": "1",
+        "DB_POOL_MAX": "10",
+        "CUSTOMER_MODEL_ENDPOINT": "http://127.0.0.1:11434",
+        "MEDIA_ENABLED": "1",
+        "S3_ENDPOINT_INTERNAL": "http://minio:9000",
+        "S3_UPLOAD_ENDPOINT_PUBLIC": "${S3_UPLOAD_ENDPOINT_PUBLIC}",
+        "S3_REGION": "us-east-1",
+        "S3_BUCKET_QUARANTINE": "analyst-quarantine",
+        "S3_BUCKET_MEDIA": "analyst-media",
+        "MEDIA_FFPROBE_BINARY": "/usr/bin/ffprobe",
+        "MEDIA_FFMPEG_BINARY": "/usr/local/bin/analyst-ffmpeg",
+        "MEDIA_HLS_ENABLED": "1",
+        "MEDIA_CLAMD_HOST": "clamav",
+        "MEDIA_CLAMD_PORT": "3310",
+        "MEDIA_AV_MAX_DB_AGE_SECONDS": "604800"
+      },
+      "secrets": [
+        "PG_APP_PASSWORD",
+        "REDIS_PASSWORD",
+        "S3_ACCESS_KEY",
+        "S3_SECRET_KEY",
+        "MEDIA_RELAY_TOKEN"
+      ],
+      "volumes": [
+        "api-logs:/var/log/analyst"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=32m,mode=1777"
+      ],
+      "depends_on": {
+        "postgres": {
+          "condition": "service_healthy"
+        },
+        "redis": {
+          "condition": "service_healthy"
+        },
+        "storage-init": {
+          "condition": "service_completed_successfully"
+        },
+        "alloy": {
+          "condition": "service_started"
+        }
+      },
+      "networks": {
+        "web": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.3"
+        },
+        "database": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.18"
+        },
+        "cache": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.34"
+        },
+        "objects": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.51"
+        },
+        "inference": {},
+        "ingest": {}
+      },
+      "mem_limit": "768m",
+      "cpus": 2,
+      "stop_grace_period": "30s"
+    },
+    "minio": {
+      "user": "0:0",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "SETUID",
+        "SETGID"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "analyst-stage-minio:${STAGE_RELEASE}",
+      "build": {
+        "context": "../..",
+        "dockerfile": "configs/stage/Dockerfile",
+        "target": "minio",
+        "args": {
+          "BACKEND_BASE": "${BACKEND_BASE}",
+          "FRONTEND_BASE": "${FRONTEND_BASE}",
+          "MINIO_BASE": "${MINIO_BASE}",
+          "STORAGE_CLIENT_BASE": "${STORAGE_CLIENT_BASE}",
+          "GRAFANA_BASE": "${GRAFANA_BASE}"
+        }
+      },
+      "environment": {
+        "MINIO_REGION_NAME": "us-east-1",
+        "MINIO_API_CORS_ALLOW_ORIGIN": "${PUBLIC_ORIGIN}",
+        "MINIO_BROWSER_REDIRECT_URL": "${STAGE_MINIO_ORIGIN}",
+        "STAGE_S3_BIND": "${STAGE_NETWORK_PREFIX}.53",
+        "STAGE_CONSOLE_BIND": "${STAGE_NETWORK_PREFIX}.131"
+      },
+      "secrets": [
+        "MINIO_ROOT_USER",
+        "MINIO_ROOT_PASSWORD"
+      ],
+      "volumes": [
+        "minio-data:/data",
+        "minio-logs:/var/log/analyst"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=32m,mode=1777"
+      ],
+      "networks": {
+        "objects": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.53"
+        },
+        "storage-admin": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.131"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "curl --fail --silent http://$$STAGE_S3_BIND:9000/minio/health/live"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 12
+      },
+      "mem_limit": "768m",
+      "cpus": 2,
+      "stop_grace_period": "30s"
+    },
+    "storage-init": {
+      "user": "0:0",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "SETUID",
+        "SETGID"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "no",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "analyst-stage-storage-init:${STAGE_RELEASE}",
+      "build": {
+        "context": "../..",
+        "dockerfile": "configs/stage/Dockerfile",
+        "target": "storage-init",
+        "args": {
+          "BACKEND_BASE": "${BACKEND_BASE}",
+          "FRONTEND_BASE": "${FRONTEND_BASE}",
+          "MINIO_BASE": "${MINIO_BASE}",
+          "STORAGE_CLIENT_BASE": "${STORAGE_CLIENT_BASE}",
+          "GRAFANA_BASE": "${GRAFANA_BASE}"
+        }
+      },
+      "secrets": [
+        "MINIO_ROOT_USER",
+        "MINIO_ROOT_PASSWORD",
+        "S3_ACCESS_KEY",
+        "S3_SECRET_KEY"
+      ],
+      "volumes": [
+        "storage-init-logs:/var/log/analyst"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=16m,mode=1777"
+      ],
+      "networks": {
+        "objects": {}
+      },
+      "depends_on": {
+        "minio": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "clamav": {
+      "image": "clamav/clamav-debian:1.5.5",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "environment": {
+        "TZ": "UTC"
+      },
+      "volumes": [
+        "clamav-data:/var/lib/clamav",
+        "../clamav/clamd.conf:/etc/clamav/clamd.conf:ro"
+      ],
+      "networks": {
+        "scan": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.68"
+        },
+        "av-updates": {}
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "clamdcheck.sh"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "start_period": "120s",
+        "retries": 30
+      },
+      "mem_limit": "4g",
+      "cpus": 2,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "SETUID",
+        "SETGID",
+        "KILL"
+      ]
+    },
+    "media-worker": {
+      "user": "0:0",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "SETUID",
+        "SETGID"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "analyst-stage-backend:${STAGE_RELEASE}",
+      "command": [
+        "worker"
+      ],
+      "environment": {
+        "PUBLIC_ORIGIN": "${PUBLIC_ORIGIN}",
+        "ANALYST_ENV": "stage",
+        "ANALYST_TELEMETRY_ENABLED": "1",
+        "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT": "http://alloy:4318/v1/traces",
+        "CATALOG_PATH": "/app/backend/data/catalog.json",
+        "DB_POOL_MIN": "1",
+        "DB_POOL_MAX": "10",
+        "MEDIA_ENABLED": "1",
+        "S3_ENDPOINT_INTERNAL": "http://minio:9000",
+        "S3_UPLOAD_ENDPOINT_PUBLIC": "${S3_UPLOAD_ENDPOINT_PUBLIC}",
+        "S3_REGION": "us-east-1",
+        "S3_BUCKET_QUARANTINE": "analyst-quarantine",
+        "S3_BUCKET_MEDIA": "analyst-media",
+        "MEDIA_FFPROBE_BINARY": "/usr/bin/ffprobe",
+        "MEDIA_FFMPEG_BINARY": "/usr/local/bin/analyst-ffmpeg",
+        "MEDIA_HLS_ENABLED": "1",
+        "MEDIA_CLAMD_HOST": "clamav",
+        "MEDIA_CLAMD_PORT": "3310",
+        "MEDIA_AV_MAX_DB_AGE_SECONDS": "604800",
+        "ANALYST_WORKER_HEARTBEAT_PATH": "/run/analyst/worker-heartbeat.json"
+      },
+      "secrets": [
+        "PG_APP_PASSWORD",
+        "S3_ACCESS_KEY",
+        "S3_SECRET_KEY"
+      ],
+      "volumes": [
+        "worker-logs:/var/log/analyst"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=2560m,uid=10001,gid=10001,mode=0700",
+        "/run/analyst:rw,noexec,nosuid,size=1m,uid=10001,gid=10001,mode=0700"
+      ],
+      "networks": {
+        "database": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.19"
+        },
+        "objects": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.52"
+        },
+        "scan": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.67"
+        },
+        "ingest": {}
+      },
+      "depends_on": {
+        "postgres": {
+          "condition": "service_healthy"
+        },
+        "storage-init": {
+          "condition": "service_completed_successfully"
+        },
+        "clamav": {
+          "condition": "service_healthy"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/app/backend/.venv/bin/python",
+          "-m",
+          "app.workers.heartbeat",
+          "--path",
+          "/run/analyst/worker-heartbeat.json",
+          "--max-age",
+          "90"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "start_period": "30s",
+        "retries": 3
+      },
+      "mem_limit": "2g",
+      "cpus": 2,
+      "stop_grace_period": "30s"
+    },
+    "nginx": {
+      "user": "0:0",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "SETUID",
+        "SETGID"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "analyst-stage-frontend:${STAGE_RELEASE}",
+      "build": {
+        "context": "../..",
+        "dockerfile": "configs/stage/Dockerfile",
+        "target": "frontend",
+        "args": {
+          "BACKEND_BASE": "${BACKEND_BASE}",
+          "FRONTEND_BASE": "${FRONTEND_BASE}",
+          "MINIO_BASE": "${MINIO_BASE}",
+          "STORAGE_CLIENT_BASE": "${STORAGE_CLIENT_BASE}",
+          "GRAFANA_BASE": "${GRAFANA_BASE}"
+        }
+      },
+      "command": [
+        "frontend"
+      ],
+      "environment": {
+        "PUBLIC_ORIGIN": "${PUBLIC_ORIGIN}",
+        "STAGE_APP_HOST": "stage.localhost",
+        "STAGE_UPLOAD_HOST": "upload.stage.localhost"
+      },
+      "secrets": [
+        "MEDIA_RELAY_TOKEN"
+      ],
+      "volumes": [
+        "nginx-logs:/var/log/analyst",
+        "${STAGE_PRIVATE_DIR}/pki/stage.crt:/run/pki/stage.crt:ro",
+        "${STAGE_PRIVATE_DIR}/pki/stage.key:/run/pki/stage.key:ro"
+      ],
+      "tmpfs": [
+        "/srv/analyst/nginx/runtime:rw,noexec,nosuid,size=32m,uid=101,gid=101,mode=0700"
+      ],
+      "ports": [
+        "127.0.0.1:${STAGE_HTTP_PORT}:8080",
+        "127.0.0.1:${STAGE_HTTPS_PORT}:8443",
+        "127.0.0.1:${STAGE_UPLOAD_PORT}:8444"
+      ],
+      "networks": {
+        "edge": {},
+        "web": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.2"
+        },
+        "objects": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.50"
+        }
+      },
+      "depends_on": {
+        "api": {
+          "condition": "service_healthy"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "wget -q -O /dev/null http://127.0.0.1:8081/healthz"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "start_period": "10s",
+        "retries": 12
+      },
+      "mem_limit": "256m",
+      "cpus": 1
+    },
+    "init-observe": {
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "no",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "${BACKEND_BASE}",
+      "user": "0:0",
+      "entrypoint": [
+        "/app/backend/.venv/bin/python",
+        "-c"
+      ],
+      "command": [
+        "import os; [(os.chown(p,u,u),os.chmod(p,0o700)) for p,u in [('/loki',10001),('/tempo',10001),('/alloy',10001)]]"
+      ],
+      "network_mode": "none",
+      "cap_add": [
+        "CHOWN",
+        "FOWNER",
+        "DAC_OVERRIDE"
+      ],
+      "volumes": [
+        "loki-data:/loki",
+        "tempo-data:/tempo",
+        "alloy-data:/alloy"
+      ]
+    },
+    "loki": {
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "${LOKI_IMAGE}",
+      "user": "10001:10001",
+      "command": [
+        "-config.file=/etc/loki/config.yaml"
+      ],
+      "volumes": [
+        "../observability/loki.yaml:/etc/loki/config.yaml:ro",
+        "loki-data:/loki"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=32m,mode=1777"
+      ],
+      "networks": {
+        "observe": {}
+      },
+      "depends_on": {
+        "init-observe": {
+          "condition": "service_completed_successfully"
+        }
+      },
+      "mem_limit": "384m",
+      "cpus": 1
+    },
+    "tempo": {
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "${TEMPO_IMAGE}",
+      "user": "10001:10001",
+      "command": [
+        "-config.file=/etc/tempo/config.yaml"
+      ],
+      "volumes": [
+        "../observability/tempo.yaml:/etc/tempo/config.yaml:ro",
+        "tempo-data:/var/tempo"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=32m,mode=1777"
+      ],
+      "networks": {
+        "observe": {}
+      },
+      "depends_on": {
+        "init-observe": {
+          "condition": "service_completed_successfully"
+        }
+      },
+      "mem_limit": "384m",
+      "cpus": 1,
+      "stop_grace_period": "30s"
+    },
+    "alloy": {
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "${ALLOY_IMAGE}",
+      "user": "10001:10001",
+      "command": [
+        "run",
+        "--server.http.listen-addr=0.0.0.0:12345",
+        "--storage.path=/var/lib/alloy",
+        "/etc/alloy/config.alloy"
+      ],
+      "volumes": [
+        "./alloy.alloy:/etc/alloy/config.alloy:ro",
+        "alloy-data:/var/lib/alloy",
+        "api-logs:/logs/api:ro",
+        "worker-logs:/logs/worker:ro",
+        "nginx-logs:/logs/nginx:ro",
+        "postgres-logs:/logs/postgres:ro",
+        "redis-logs:/logs/redis:ro",
+        "minio-logs:/logs/minio:ro",
+        "storage-init-logs:/logs/storage-init:ro",
+        "grafana-logs:/logs/grafana:ro"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=32m,mode=1777"
+      ],
+      "networks": {
+        "observe": {},
+        "ingest": {}
+      },
+      "depends_on": {
+        "init-observe": {
+          "condition": "service_completed_successfully"
+        },
+        "loki": {
+          "condition": "service_started"
+        },
+        "tempo": {
+          "condition": "service_started"
+        }
+      },
+      "mem_limit": "256m",
+      "cpus": 1
+    },
+    "grafana": {
+      "user": "0:0",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "SETUID",
+        "SETGID"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "analyst-stage-grafana:${STAGE_RELEASE}",
+      "build": {
+        "context": "../..",
+        "dockerfile": "configs/stage/Dockerfile",
+        "target": "grafana",
+        "args": {
+          "BACKEND_BASE": "${BACKEND_BASE}",
+          "FRONTEND_BASE": "${FRONTEND_BASE}",
+          "MINIO_BASE": "${MINIO_BASE}",
+          "STORAGE_CLIENT_BASE": "${STORAGE_CLIENT_BASE}",
+          "GRAFANA_BASE": "${GRAFANA_BASE}"
+        }
+      },
+      "secrets": [
+        "GRAFANA_ADMIN_PASSWORD"
+      ],
+      "environment": {
+        "GF_SECURITY_ADMIN_USER": "stage-admin",
+        "GF_AUTH_ANONYMOUS_ENABLED": "false",
+        "GF_USERS_ALLOW_SIGN_UP": "false",
+        "GF_ANALYTICS_REPORTING_ENABLED": "false",
+        "GF_ANALYTICS_CHECK_FOR_UPDATES": "false",
+        "GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES": "false",
+        "GF_SERVER_ROOT_URL": "${STAGE_GRAFANA_ORIGIN}/",
+        "GF_LOG_MODE": "console",
+        "GF_SECURITY_COOKIE_SAMESITE": "strict",
+        "GF_SECURITY_COOKIE_SECURE": "true"
+      },
+      "volumes": [
+        "grafana-data:/var/lib/grafana",
+        "./grafana/provisioning:/etc/grafana/provisioning:ro",
+        "./grafana/dashboards:/etc/grafana/dashboards:ro",
+        "grafana-logs:/var/log/analyst"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=32m,mode=1777"
+      ],
+      "networks": {
+        "observe": {}
+      },
+      "depends_on": {
+        "loki": {
+          "condition": "service_started"
+        },
+        "tempo": {
+          "condition": "service_started"
+        }
+      },
+      "mem_limit": "512m",
+      "cpus": 1
+    },
+    "admin-proxy": {
+      "user": "0:0",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "SETUID",
+        "SETGID"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "analyst-stage-frontend:${STAGE_RELEASE}",
+      "command": [
+        "admin"
+      ],
+      "environment": {
+        "STAGE_GRAFANA_HOST": "grafana.stage.localhost",
+        "STAGE_MINIO_HOST": "minio.stage.localhost"
+      },
+      "volumes": [
+        "admin-logs:/var/log/analyst",
+        "${STAGE_PRIVATE_DIR}/pki/stage.crt:/run/pki/stage.crt:ro",
+        "${STAGE_PRIVATE_DIR}/pki/stage.key:/run/pki/stage.key:ro"
+      ],
+      "tmpfs": [
+        "/srv/analyst/nginx/runtime:rw,noexec,nosuid,size=32m,uid=101,gid=101,mode=0700"
+      ],
+      "ports": [
+        "127.0.0.1:${STAGE_GRAFANA_PORT}:8445",
+        "127.0.0.1:${STAGE_MINIO_PORT}:8446"
+      ],
+      "networks": {
+        "management": {},
+        "observe": {},
+        "storage-admin": {
+          "ipv4_address": "${STAGE_NETWORK_PREFIX}.130"
+        }
+      },
+      "depends_on": {
+        "grafana": {
+          "condition": "service_started"
+        },
+        "minio": {
+          "condition": "service_healthy"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "wget -q -O /dev/null http://127.0.0.1:8081/healthz"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "start_period": "10s",
+        "retries": 12
+      },
+      "mem_limit": "128m",
+      "cpus": 1
+    },
+    "model-relay": {
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "analyst-stage-backend:${STAGE_RELEASE}",
+      "user": "10001:10001",
+      "entrypoint": [
+        "/app/backend/.venv/bin/python",
+        "/opt/analyst/stage-model-bridge.py"
+      ],
+      "command": [
+        "--mode",
+        "loopback"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=16m,mode=1777"
+      ],
+      "mem_limit": "128m",
+      "cpus": 1,
+      "network_mode": "service:api",
+      "depends_on": {
+        "api": {
+          "condition": "service_healthy",
+          "restart": true
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/app/backend/.venv/bin/python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/api/tags',timeout=3)"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 5
+      }
+    },
+    "model-gateway": {
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "init": true,
+      "restart": "unless-stopped",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "4m",
+          "max-file": "3"
+        }
+      },
+      "image": "analyst-stage-backend:${STAGE_RELEASE}",
+      "user": "10001:10001",
+      "entrypoint": [
+        "/app/backend/.venv/bin/python",
+        "/opt/analyst/stage-model-bridge.py"
+      ],
+      "command": [
+        "--mode",
+        "gateway"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=16m,mode=1777"
+      ],
+      "mem_limit": "128m",
+      "cpus": 1,
+      "networks": {
+        "inference": {},
+        "model-egress": {}
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/app/backend/.venv/bin/python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11435/api/tags',timeout=3)"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 5
+      }
+    }
+  },
+  "volumes": {
+    "admin-logs": {},
+    "alloy-data": {},
+    "api-logs": {},
+    "clamav-data": {},
+    "grafana-data": {},
+    "grafana-logs": {},
+    "loki-data": {},
+    "minio-data": {},
+    "minio-logs": {},
+    "nginx-logs": {},
+    "postgres-data": {},
+    "postgres-logs": {},
+    "redis-logs": {},
+    "storage-init-logs": {},
+    "tempo-data": {},
+    "worker-logs": {}
+  },
+  "networks": {
+    "web": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "${STAGE_NETWORK_PREFIX}.0/28"
+          }
+        ]
+      }
+    },
+    "database": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "${STAGE_NETWORK_PREFIX}.16/28"
+          }
+        ]
+      }
+    },
+    "cache": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "${STAGE_NETWORK_PREFIX}.32/28"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "${STAGE_NETWORK_PREFIX}.48/28"
+          }
+        ]
+      }
+    },
+    "scan": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "${STAGE_NETWORK_PREFIX}.64/28"
+          }
+        ]
+      }
+    },
+    "observe": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "${STAGE_NETWORK_PREFIX}.80/28"
+          }
+        ]
+      }
+    },
+    "inference": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "${STAGE_NETWORK_PREFIX}.96/28"
+          }
+        ]
+      }
+    },
+    "edge": {},
+    "management": {},
+    "av-updates": {},
+    "model-egress": {},
+    "ingest": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "${STAGE_NETWORK_PREFIX}.112/28"
+          }
+        ]
+      }
+    },
+    "storage-admin": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "${STAGE_NETWORK_PREFIX}.128/28"
+          }
+        ]
+      }
+    }
+  },
+  "secrets": {
+    "PG_OWNER_PASSWORD": {
+      "file": "${STAGE_PRIVATE_DIR}/secrets/PG_OWNER_PASSWORD"
+    },
+    "PG_APP_PASSWORD": {
+      "file": "${STAGE_PRIVATE_DIR}/secrets/PG_APP_PASSWORD"
+    },
+    "REDIS_PASSWORD": {
+      "file": "${STAGE_PRIVATE_DIR}/secrets/REDIS_PASSWORD"
+    },
+    "MINIO_ROOT_USER": {
+      "file": "${STAGE_PRIVATE_DIR}/secrets/MINIO_ROOT_USER"
+    },
+    "MINIO_ROOT_PASSWORD": {
+      "file": "${STAGE_PRIVATE_DIR}/secrets/MINIO_ROOT_PASSWORD"
+    },
+    "S3_ACCESS_KEY": {
+      "file": "${STAGE_PRIVATE_DIR}/secrets/S3_ACCESS_KEY"
+    },
+    "S3_SECRET_KEY": {
+      "file": "${STAGE_PRIVATE_DIR}/secrets/S3_SECRET_KEY"
+    },
+    "MEDIA_RELAY_TOKEN": {
+      "file": "${STAGE_PRIVATE_DIR}/secrets/MEDIA_RELAY_TOKEN"
+    },
+    "GRAFANA_ADMIN_PASSWORD": {
+      "file": "${STAGE_PRIVATE_DIR}/secrets/GRAFANA_ADMIN_PASSWORD"
+    }
+  }
+}

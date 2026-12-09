@@ -1,0 +1,264 @@
+{
+  "services": {
+    "init-volumes": {
+      "image": "grafana/grafana@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205",
+      "user": "0:0",
+      "restart": "no",
+      "entrypoint": [
+        "/bin/sh",
+        "-c"
+      ],
+      "command": [
+        "chown ${OBS_UID}:${OBS_GID} /data/grafana /data/alloy && chown 10001:10001 /data/loki /data/tempo"
+      ],
+      "volumes": [
+        "grafana:/data/grafana",
+        "alloy:/data/alloy",
+        "loki:/data/loki",
+        "tempo:/data/tempo"
+      ],
+      "network_mode": "none",
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "labels": {
+        "com.analystlab.installation_id": "${ANALYST_INSTALLATION_ID}",
+        "com.analystlab.scope": "observability"
+      }
+    },
+    "loki": {
+      "restart": "unless-stopped",
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=64m"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "networks": [
+        "observe"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "labels": {
+        "com.analystlab.installation_id": "${ANALYST_INSTALLATION_ID}",
+        "com.analystlab.scope": "observability"
+      },
+      "image": "grafana/loki@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e",
+      "user": "10001:10001",
+      "command": [
+        "-config.file=/etc/loki/config.yaml"
+      ],
+      "ports": [
+        "127.0.0.1:3310:3100"
+      ],
+      "volumes": [
+        "${OBS_CONFIG}/loki.yaml:/etc/loki/config.yaml:ro",
+        "loki:/loki"
+      ],
+      "depends_on": {
+        "init-volumes": {
+          "condition": "service_completed_successfully"
+        }
+      }
+    },
+    "tempo": {
+      "restart": "unless-stopped",
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=64m"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "networks": [
+        "observe"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "labels": {
+        "com.analystlab.installation_id": "${ANALYST_INSTALLATION_ID}",
+        "com.analystlab.scope": "observability"
+      },
+      "image": "grafana/tempo@sha256:f0561deb1c68ec44d6e6e7e4487f30106c4e5e768642077695b37958b105812a",
+      "user": "10001:10001",
+      "command": [
+        "-config.file=/etc/tempo/config.yaml"
+      ],
+      "ports": [
+        "127.0.0.1:3320:3200",
+        "127.0.0.1:14317:4317"
+      ],
+      "volumes": [
+        "${OBS_CONFIG}/tempo.yaml:/etc/tempo/config.yaml:ro",
+        "tempo:/var/tempo"
+      ],
+      "depends_on": {
+        "init-volumes": {
+          "condition": "service_completed_successfully"
+        }
+      },
+      "stop_grace_period": "30s"
+    },
+    "alloy": {
+      "restart": "unless-stopped",
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=64m"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "networks": [
+        "observe"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "labels": {
+        "com.analystlab.installation_id": "${ANALYST_INSTALLATION_ID}",
+        "com.analystlab.scope": "observability"
+      },
+      "image": "grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+      "user": "${OBS_UID}:${OBS_GID}",
+      "command": [
+        "run",
+        "--server.http.listen-addr=0.0.0.0:12345",
+        "--storage.path=/var/lib/alloy",
+        "/etc/alloy/config.alloy"
+      ],
+      "ports": [
+        "127.0.0.1:12345:12345",
+        "127.0.0.1:14318:4318"
+      ],
+      "volumes": [
+        "${OBS_CONFIG}/alloy.alloy:/etc/alloy/config.alloy:ro",
+        "${OBS_APP_LOGS}:/logs/app:ro",
+        "alloy:/var/lib/alloy"
+      ],
+      "depends_on": {
+        "init-volumes": {
+          "condition": "service_completed_successfully"
+        },
+        "loki": {
+          "condition": "service_started"
+        },
+        "tempo": {
+          "condition": "service_started"
+        }
+      },
+      "profiles": [
+        "docker-collector"
+      ]
+    },
+    "grafana": {
+      "restart": "unless-stopped",
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=64m"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "networks": [
+        "observe"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "labels": {
+        "com.analystlab.installation_id": "${ANALYST_INSTALLATION_ID}",
+        "com.analystlab.scope": "observability"
+      },
+      "image": "grafana/grafana@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205",
+      "user": "${OBS_UID}:${OBS_GID}",
+      "ports": [
+        "127.0.0.1:3300:3000"
+      ],
+      "environment": {
+        "GF_SECURITY_ADMIN_USER": "admin",
+        "GF_SECURITY_ADMIN_PASSWORD__FILE": "/run/secrets/grafana_admin_password",
+        "GF_AUTH_ANONYMOUS_ENABLED": "false",
+        "GF_USERS_ALLOW_SIGN_UP": "false",
+        "GF_ANALYTICS_REPORTING_ENABLED": "false",
+        "GF_ANALYTICS_CHECK_FOR_UPDATES": "false",
+        "GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES": "false",
+        "GF_SERVER_ROOT_URL": "http://127.0.0.1:3300/",
+        "GF_LOG_MODE": "console",
+        "GF_SECURITY_COOKIE_SAMESITE": "strict"
+      },
+      "secrets": [
+        "grafana_admin_password"
+      ],
+      "volumes": [
+        "grafana:/var/lib/grafana",
+        "${OBS_CONFIG}/grafana/provisioning:/etc/grafana/provisioning:ro",
+        "${OBS_CONFIG}/grafana/dashboards:/etc/grafana/dashboards:ro"
+      ],
+      "depends_on": {
+        "init-volumes": {
+          "condition": "service_completed_successfully"
+        },
+        "loki": {
+          "condition": "service_started"
+        },
+        "tempo": {
+          "condition": "service_started"
+        }
+      }
+    }
+  },
+  "volumes": {
+    "grafana": {},
+    "loki": {},
+    "tempo": {},
+    "alloy": {}
+  },
+  "networks": {
+    "observe": {
+      "driver": "bridge"
+    }
+  },
+  "secrets": {
+    "grafana_admin_password": {
+      "file": "${OBS_PRIVATE}/grafana-admin-password"
+    }
+  }
+}

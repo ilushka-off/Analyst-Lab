@@ -1,0 +1,48 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+skinparam defaultFontName Arial
+skinparam shadowing false
+title Analyst Lab · C2 · Постоянные материалы и веса модели\nAV / HLS: атомарное поколение; Customer: локальная генерация
+Person(staff, "Преподаватель / администратор", "Загружает файлы своих / любых уроков")
+Person(student, "Курсант", "Смотрит готовые материалы опубликованного урока")
+System_Boundary(system, "Analyst Lab · AV / HLS и локальная модель") {
+  Container(web, "Учебный интерфейс", "Браузер · hls.js / native", "POST-policy upload без cookie.\nДокументы и HLS только через URL приложения")
+  Container(proxy, "Media reverse proxy", "nginx · localhost:8080", "Внутренний X-Accel и private relay token.\nНет S3-подписи в браузере или access log")
+  Container(api, "Media API / service", "api/v1/media · services/media", "Свежая сессия / роль / ACL урока.\nПроверяет каждый playlist / segment и поколение")
+  ContainerDb(pg, "Метаданные / очередь", "PostgreSQL", "assets, jobs, renditions.\nВерсии, SHA-256, AV engine / DB / время.\nLease, heartbeat и fencing token")
+  ContainerDb(s3, "Приватные объекты", "MinIO", "Versioned quarantine и media.\nОригинал, master, variants и TS")
+  Container(worker, "Media worker", "workers/media.py", "Читает закреплённую версию.\nСканирует; проверяет; готовит все результаты.\nТолько затем commit ready")
+  Container(av, "Антивирус", "ClamAV / clamd", "INSTREAM до парсеров.\nОшибка / старая база не дают clean")
+  Container(encoder, "Ограниченные дочерние процессы", "pypdf · ffprobe · FFmpeg", "H.264 / AAC, уровни до 720p.\nCPU / RSS / wall / disk / files budgets.\nБез S3 / DB credentials и сетевого входа")
+  Container(customer, "Customer API", "services/customer.py", "Текущие права / этап / срок до и после ответа.\nЖурнал: прежний канал сохранения работы")
+  Container(ollama, "Локальная Ollama", "127.0.0.1:11434", "Qwen3 4B Instruct; облако отключено")
+  ContainerDb(modeldata, "Runtime и веса", "Application Support / ollama", "bin, models и приватное состояние.\nОколо 2,5 ГБ; вне проекта / tmp")
+  Container(updater, "Обновление базы", "FreshClam", "Официальные подписанные определения.\nVERSION и возраст проверяются перед scan")
+}
+Rel(web, customer, "Вопрос / ответ через nginx", "Cookie или parent bridge")
+Rel(customer, pg, "Читает доступ / этап; фиксирует квоты")
+Rel(customer, ollama, "Публичные факты и краткая история", "Loopback HTTP; без credentials / tools")
+Rel(ollama, modeldata, "Использует установленные веса; без загрузки при старте")
+Rel(staff, web, "Добавляет материал")
+Rel(student, web, "Изучает урок")
+Rel(web, api, "Init / complete через nginx", "Cookie + Origin")
+Rel(web, s3, "Ограниченный POST в карантин", "credentials: omit")
+Rel(api, pg, "Фиксирует upload / job / ACL", "Repository / транзакции")
+Rel(worker, pg, "Берёт / продлевает lease; публикует поколение", "SKIP LOCKED / fencing")
+Rel(worker, s3, "Читает версию; сохраняет все артефакты", "S3")
+Rel(worker, av, "Проверяет исходные байты", "VERSION + INSTREAM")
+Rel(updater, av, "Обновляет подписанную базу")
+Rel(worker, encoder, "Передаёт локальный вход и каталог результата")
+Rel(web, proxy, "Документ / master / variant / TS", "Cookie, один origin")
+Rel(proxy, api, "Повторяет проверку доступа каждого запроса", "Private relay")
+Rel(api, s3, "HEAD версии и внутренняя SigV4-подпись", "S3")
+Rel(proxy, s3, "Передаёт только разрешённую конкретную версию", "Internal GET / HEAD / Range")
+skinparam legendFontColor #333333
+legend bottom right
+  Частичный HLS и неуспешный AV не публикуются
+  Redis не является очередью или владельцем прогресса
+  Веса модели не хранятся в PostgreSQL / MinIO
+  Материалы — docs/media-storage.md; модель — docs/local-model.md
+endlegend
+@enduml

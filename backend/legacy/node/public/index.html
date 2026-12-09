@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <script src="./navigation-bootstrap.js"></script>
+  <meta charset="utf-8">
+  <script src="./theme-bootstrap.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6654e8">
+  <meta name="description" content="Небольшая мастерская ER-диаграмм: напишите схему в коде, посмотрите связи и передайте результат по ссылке.">
+  <title>ER Lab — схема в коде</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236654e8'/%3E%3Cpath d='M14 18h14v12H14zm22 16h14v12H36zM28 24h9v16' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./ui-consistency.css">
+  <link rel="stylesheet" href="./er-layout.css">
+  <link rel="stylesheet" href="./theme.css">
+  <script type="module" src="./theme.js"></script>
+
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./lab-navigation.js"></script>
+</head>
+<body class="er-body">
+  <header class="topbar">
+    <a class="brand" href="/" data-lab-url="/" aria-label="ER Lab, главная">
+      <span class="brand-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 28 28" fill="none"><rect x="3" y="4" width="10" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="15" y="17" width="10" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M13 8h7v9M8 12v8h7" stroke="currentColor" stroke-width="1.8"/></svg></span>
+      <span>ER <strong>Lab</strong><small>СХЕМА В КОДЕ</small></span>
+    </a>
+    <nav class="lab-navigation" aria-label="Лаборатории"><a class="active" href="/" data-lab-url="/" aria-current="page">ER Lab</a><a href="/sql.html" data-lab-url="/sql.html">SQL Lab</a><a href="/api.html" data-lab-url="/api.html">API Lab</a></nav>
+    <div class="top-actions er-header-actions"></div>
+  </header>
+
+  <main class="workspace">
+    <aside class="brief-panel" id="briefPanel">
+      <div class="brief-heading"><span class="eyebrow">ПРАКТИЧЕСКОЕ ЗАДАНИЕ</span><span class="tag">ERD</span></div>
+      <div class="domain-picker"><label class="field-label" for="domainSelect">Предметная область</label><select class="domain-select" id="domainSelect" disabled aria-label="Предметная область"></select><p class="domain-description" id="domainDescription"></p></div>
+      <div class="domain-picker"><label class="field-label" for="erGradeSelect">Грейд</label><select class="domain-select" id="erGradeSelect" disabled></select><label class="field-label" for="erExerciseSelect">Задание</label><select class="domain-select" id="erExerciseSelect" disabled></select></div>
+      <h2 id="taskTitle">Интернет-магазин книг</h2>
+      <div class="task-tags"><span id="erGradeTag">Middle</span><span id="durationTag">20 минут</span><span>PK / FK</span><span>Связи</span></div>
+      <div class="brief-divider"></div>
+      <h2 class="section-label">Условие</h2>
+      <p class="task-description" id="taskDescription"></p>
+      <h2 class="section-label">Что показать</h2>
+      <ul class="task-checklist"><li>Сущности и основные атрибуты</li><li>Первичные и внешние ключи</li><li>Кардинальности связей</li><li>Допущения к модели</li></ul>
+      <details class="notes-section" open><summary>Ваши допущения <span class="optional">необязательно</span></summary><textarea id="notesInput" maxlength="4000" readonly placeholder="Опишите принятые ограничения и спорные случаи…" rows="3" aria-label="Допущения к модели"></textarea></details>
+      <div class="brief-bottom"><div class="lightbulb" aria-hidden="true">✦</div><p>Хорошая модель начинается с вопросов. Уточните неоднозначности и зафиксируйте допущения.</p></div>
+    </aside>
+
+    <section class="work-area">
+      <div class="er-workspace-heading">
+        <div><h1>Модель данных</h1><p id="erTaskContext">ER Lab · схема в коде DBML</p></div>
+        <div class="er-workspace-actions">
+          <button class="button ghost" id="helpBtn" aria-label="Синтаксис DBML"><span class="code-icon" aria-hidden="true">&lt;/&gt;</span><span class="er-help-label">Синтаксис</span></button>
+          <details class="er-action-menu" data-share-action><summary class="button outline">Действия <span aria-hidden="true">⌄</span></summary><div class="er-action-menu-content" data-lab-actions data-live-actions>
+            <button class="button ghost" id="createBtn" data-share-action>Создать своё задание</button>
+            <button class="button ghost" id="quickShareBtn" data-share-action>Ссылка участнику</button>
+          </div></details>
+        </div>
+      </div>
+      <div class="session-bar">
+        <div class="session-status"><span class="session-icon" aria-hidden="true"><svg viewBox="0 0 20 20" width="19" height="19" fill="none"><circle cx="10" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M10 7v4l2.5 1.5M7 1h6M10 1v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span id="timer" role="timer" aria-live="off" class="timer" aria-label="Оставшееся время">20:00</span><span id="timerLabel" class="timer-label">на выполнение</span></div>
+        <div class="session-buttons"><button id="briefToggle" aria-controls="briefPanel" aria-expanded="false" class="button ghost mobile-brief">Условие</button><button id="startBtn" class="button primary" disabled>Начать задание</button><button id="finishBtn" class="button dark" disabled>Завершить</button><button id="resumeBtn" class="button primary" hidden>Продолжить</button><button id="resetTimeBtn" class="button outline" title="Сбросить время, сохранив код и допущения" disabled>Сбросить время</button></div>
+      </div>
+      <div class="mode-banner" id="modeBanner">Нажмите „Начать задание“, чтобы редактировать код</div>
+      <div class="editor-diagram">
+        <section class="editor-panel" aria-label="Редактор схемы">
+          <div class="panel-toolbar editor-toolbar"><div class="file-name"><span class="file-symbol" aria-hidden="true">{ }</span><span>schema.dbml</span></div><div class="editor-tools"><button id="formatCodeBtn" class="button ghost small" title="Форматировать DBML (Shift+Alt+F)" aria-keyshortcuts="Alt+Shift+F" disabled>Форматировать</button><button id="insertBtn" class="icon-button" disabled title="Вставить шаблон таблицы" aria-label="Вставить шаблон таблицы">＋</button><button id="importBtn" class="icon-button" disabled title="Открыть файл DBML или JSON" aria-label="Открыть файл">↥</button><button id="downloadCodeBtn" class="icon-button" title="Скачать код DBML" aria-label="Скачать код">↓</button><button id="erDownloadAnswerBtn" class="button ghost small" title="Скачать собственный ответ вместе с условием и временем">Ответ JSON</button></div></div>
+          <div class="code-editor" id="codeEditor">
+            <div class="line-numbers" id="lineNumbers" aria-hidden="true">1</div>
+            <pre class="highlight-layer" id="highlightLayer" aria-hidden="true"><code id="highlightCode"></code></pre>
+            <textarea id="sourceInput" title="Tab — отступ; Esc, затем Tab — перейти дальше. Shift + Tab с выделением уменьшает отступ." aria-label="Код схемы DBML" aria-describedby="modeBanner erKeyboardHelp" readonly spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" maxlength="100000"></textarea>
+          </div>
+          <div class="validation-panel" id="validationPanel"><div class="validation-heading"><span id="validationIcon" aria-hidden="true">✓</span><span id="validationTitle">Готово к работе</span></div><div id="validationMessages"></div></div>
+          <div class="editor-footer"><span id="saveStatus" role="status" aria-live="polite">Черновик на этом устройстве</span><span>DBML · базовый синтаксис</span><span id="erKeyboardHelp" class="editor-keyboard-help">Tab — отступ; Esc, затем Tab — перейти дальше</span></div>
+        </section>
+
+        <section class="diagram-panel" aria-label="ER-диаграмма">
+          <div class="panel-toolbar diagram-toolbar"><div class="diagram-title">ER-диаграмма <span class="live-label">Живой просмотр</span></div><div class="diagram-actions"><button id="expandDiagramBtn" class="button ghost small" aria-label="Развернуть диаграмму" title="Развернуть диаграмму" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Развернуть</span></button><button id="exportSvgBtn" class="button ghost small" disabled>Скачать SVG</button></div></div>
+          <div class="diagram-canvas" id="diagramCanvas">
+            <div id="diagramMount"></div>
+            <div class="empty-state" id="emptyState"><div class="empty-graphic" aria-hidden="true"><svg viewBox="0 0 208 132" width="208" height="132" fill="none"><path d="M77 42h40v52h26" stroke="#aca3ed" stroke-width="2" stroke-dasharray="5 5"/><rect x="8" y="14" width="77" height="70" rx="9" fill="white" stroke="#d7d2ef" stroke-width="1.5"/><path d="M8 37h77" stroke="#d7d2ef" stroke-width="1.5"/><rect x="21" y="23" width="29" height="5" rx="2.5" fill="#9c8fee"/><rect x="21" y="48" width="48" height="4" rx="2" fill="#e2def3"/><rect x="21" y="61" width="34" height="4" rx="2" fill="#e2def3"/><rect x="133" y="56" width="67" height="70" rx="9" fill="white" stroke="#d7d2ef" stroke-width="1.5"/><path d="M133 79h67" stroke="#d7d2ef" stroke-width="1.5"/><rect x="146" y="65" width="29" height="5" rx="2.5" fill="#9c8fee"/><rect x="146" y="90" width="39" height="4" rx="2" fill="#e2def3"/><rect x="146" y="103" width="29" height="4" rx="2" fill="#e2def3"/><circle cx="117" cy="42" r="5" fill="#f5f3fd" stroke="#aca3ed" stroke-width="1.5"/></svg></div><h2>Здесь появится ваша схема</h2><p>Опишите первую таблицу в коде.<br>Связи и ключи отрисуются автоматически.</p><button id="emptyHelpBtn" class="button outline">Посмотреть синтаксис</button></div>
+            <div class="canvas-top-note" id="canvasNote" hidden>Перетаскивайте таблицы за заголовок</div>
+            <div class="canvas-controls"><button id="zoomOutBtn" title="Уменьшить" aria-label="Уменьшить масштаб">−</button><span id="zoomValue">100%</span><button id="zoomInBtn" title="Увеличить" aria-label="Увеличить масштаб">+</button><span class="control-divider"></span><button id="fitBtn" title="Показать всю схему" aria-label="Показать всю схему"><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button id="layoutBtn" disabled title="Автоматическая расстановка таблиц" aria-label="Расставить таблицы"><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="12" y="3" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="12" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="12" y="12" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+          </div>
+          <div class="diagram-footer"><div class="diagram-stats"><span><b id="tableCount">0</b> таблиц</span><span><b id="refCount">0</b> связей</span></div><span class="cardinality-legend">1 — один <span>·</span> N — много</span><button id="shareTaskBtn" class="text-button" data-share-action>Ссылка на задание</button></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="helpDialog" class="modal help-modal" aria-labelledby="helpDialogHeading"><div class="modal-header"><div><span class="eyebrow">КОРОТКАЯ ПАМЯТКА</span><h2 id="helpDialogHeading">Схема — это текст</h2></div><button class="close-modal" data-close aria-label="Закрыть">×</button></div><p class="modal-description">Добавляйте таблицы и описывайте связи. Диаграмма обновляется по мере ввода. Здесь поддерживается базовая часть DBML.</p><div class="help-example"><pre>Table teams {
+  id uuid [pk]
+  name varchar [not null]
+}
+
+Table members {
+  id uuid [pk]
+  team_id uuid [not null]
+  email varchar [unique]
+}
+
+Ref: members.team_id &gt; teams.id</pre></div><div class="syntax-grid"><span><code>[pk]</code> Первичный ключ</span><span><code>[not null]</code> Обязательное поле</span><span><code>[unique]</code> Уникальное значение</span><span><code>[ref: &gt; teams.id]</code> Внешний ключ в строке</span><span><code>&gt;</code> Многие к одному</span><span><code>-</code> Один к одному</span></div><details class="help-details"><summary>Составные ключи и кардинальности</summary><pre>indexes {
+  (first_id, second_id) [pk]
+}</pre><p>Составной ключ задаётся внутри таблицы. Для составной уникальности используйте <code>[unique]</code>. Все FK одной связи должны ссылаться на существующие поля.</p><p><code>&lt;</code> задаёт один ко многим, <code>&lt;&gt;</code> — многие ко многим на концептуальном уровне. Обязательность ссылки определяется <code>[not null]</code>. Наличие хотя бы одной дочерней записи — отдельное бизнес-правило: опишите его в допущениях.</p><p>Пишите каждое поле на новой строке. Enum, TableGroup, SQL, составные внешние ключи и расширенные настройки DBML в этой версии не поддерживаются.</p></details><div class="modal-footer"><button class="button outline" id="insertExampleBtn" disabled>Вставить этот пример</button><button class="button primary" data-close>Понятно</button></div></dialog>
+
+  <dialog id="createDialog" class="modal" data-share-action aria-labelledby="createDialogHeading"><div class="modal-header"><div><span class="eyebrow">ДЛЯ ИНТЕРВЬЮЕРА</span><h2 id="createDialogHeading">Новое задание</h2></div><button class="close-modal" data-close aria-label="Закрыть">×</button></div><p class="modal-description">Выберите предметную область, настройте условие и отправьте ссылку. У каждого кандидата будет свой черновик и таймер.</p><form id="createForm"><label class="field-label" for="newDomain">Предметная область</label><select class="domain-select" id="newDomain"></select><label class="field-label" for="newLevel">Грейд</label><select class="domain-select" id="newLevel"></select><label class="field-label" for="newExercise">Основа задания</label><select class="domain-select" id="newExercise"></select><label class="field-label" for="newTitle">Название</label><input id="newTitle" required maxlength="100" value="Интернет-магазин книг"><label class="field-label" for="newDescription">Условие</label><textarea id="newDescription" rows="7" required maxlength="6000"></textarea><div class="form-row"><div><label class="field-label" for="newDuration">Время на выполнение</label><select id="newDuration"><option value="10">10 минут</option><option value="15">15 минут</option><option value="20" selected>20 минут</option><option value="30">30 минут</option><option value="45">45 минут</option><option value="60">60 минут</option></select></div><div class="form-note">Редактирование и таймер включаются по кнопке «Начать задание». После истечения времени работа остаётся доступной.</div></div><p class="privacy-note">В ссылку входят предметная область, условие и лимит времени. Код вашего ответа туда не попадёт.</p><div class="modal-footer"><button type="button" class="button outline" data-close>Отмена</button><button class="button primary" type="submit">Создать ссылку</button></div></form></dialog>
+
+  <dialog id="shareDialog" class="modal" data-share-action aria-labelledby="shareTitle"><div class="modal-header"><div><span class="eyebrow" id="shareEyebrow">ПОДЕЛИТЬСЯ</span><h2 id="shareTitle">Ссылка на задание</h2></div><button class="close-modal" data-close aria-label="Закрыть">×</button></div><p class="modal-description" id="shareDescription"></p><label for="shareUrl" class="field-label">Ссылка</label><div class="copy-row"><input id="shareUrl" readonly aria-label="Ссылка для копирования"><button id="copyUrlBtn" class="button primary" data-share-action>Копировать</button></div><div id="shareStats" class="result-stats" hidden></div><p id="shareCopyStatus" class="quick-copy-status" role="status"></p><p class="privacy-note" id="shareNote"></p><div class="modal-footer"><button class="button outline" id="downloadResultBtn" hidden>Скачать ответ JSON</button><button class="button outline" id="openCreatedBtn" hidden data-share-action>Открыть задание</button><button class="button primary" data-close>Готово</button></div></dialog>
+
+  <dialog id="confirmDialog" class="modal compact-modal" aria-labelledby="confirmTitle"><div class="modal-header"><h2 id="confirmTitle">Заменить текущий код?</h2><button class="close-modal" data-close aria-label="Закрыть">×</button></div><p id="confirmMessage" class="modal-description"></p><div class="modal-footer"><button class="button outline" id="cancelConfirmBtn">Отмена</button><button class="button primary" id="acceptConfirmBtn">Заменить</button></div></dialog>
+  <input id="fileInput" type="file" accept=".json,.dbml,.txt" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

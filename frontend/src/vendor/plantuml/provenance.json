@@ -1,0 +1,44 @@
+{
+  "retrieved": "2026-12-05",
+  "engine": {
+    "package": "@plantuml/core",
+    "version": "1.2026.10",
+    "registryTarball": "https://registry.npmjs.org/@plantuml/core/-/core-1.2026.10.tgz",
+    "integrity": "sha512-m67zsiUiJGAUfrk7xM2i3b9Y8HPefXder+v7STblGZgW96GUOnJTCBfJAX1d9ElDzV9d7zrEJO9S7/FHfkaGMg==",
+    "license": "MIT"
+  },
+  "xmlDom": {
+    "package": "@xmldom/xmldom",
+    "version": "0.9.12",
+    "integrity": "sha512-5AXjrcMClTryPe9LgZrygpB1lj7s0S9E0+W+AHaVKAVyHanafK86iPSvG5xHVSp/jC+VH1UXu0TAEmY279xH7A==",
+    "bundler": "esbuild 0.28.0",
+    "license": "MIT"
+  },
+  "c4": {
+    "version": "2.14.0",
+    "download": "https://plantuml.github.io/plantuml/js-plantuml/c4.min.js",
+    "upstream": "https://github.com/plantuml-stdlib/C4-PlantUML/tree/release/v2.14.0",
+    "license": "MIT",
+    "note": "Pinned vendored snapshot. The download URL is mutable: verify the recorded hash before replacement."
+  },
+  "layout": {
+    "wrapper": "Viz.js 3.24.0",
+    "graphviz": "14.1.1",
+    "expat": "2.7.3",
+    "note": "Unmodified viz-global.js as distributed with @plantuml/core 1.2026.10; bundled Wasm, no remote layout service."
+  },
+  "sha256": {
+    "C4.LICENSE": "72b90d259fedc994910705546590d07ab5bc850581f89e5a4d96ee4052e6747f",
+    "LICENSE": "b0475db7325c48eede0eee5e44aea92dad28c755aed4484a6cdde99cedea9446",
+    "c4.min.js": "455ba941efb5b1bed8de33dd2f55db53c7be0de7f86aabe04bcbc3d1024051e7",
+    "expat.LICENSE": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87",
+    "graphviz.LICENSE": "77d36f258d2abcc3b2fd03db32ca0abfeb71226e9160873bed066f05906b82dd",
+    "openiconic.js": "b34a6d7c0315ad4c1d780bcfe92e7bfa89abbd4fa20ae419e3409f1cc4f56c52",
+    "plantuml.js": "c6664799aaa464319b5e1070a69850b93a7ea23ee41a23e920a8f2086e7da21c",
+    "themes.js": "6b6d2ef1590a29dfc24c1462b56dfd3b31757724da3627af5ea15dc1e991bb6d",
+    "viz-global.js": "fc6ca2de83dd4e3fca967d5214122777890a5cd1ab101115a1f716fc84e6dc5e",
+    "viz.LICENSE": "f1fb91bf7cbcb42b2af56949e4fa909e1979d5b57c2826cabacdb4b631457720",
+    "xmldom.LICENSE": "4da724fc305d81606b245b324d4d2586916b9d248b23d82183df753ace0fdf71",
+    "xmldom.js": "2b461421ef324eaa54404e64f44bbcee1543776c5359d1b0d0c1f8eec2940314"
+  }
+}

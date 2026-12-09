@@ -1,0 +1,3 @@
+# Root entry point; service paths are relative to configs/compose.yml.
+include:
+  - path: ./configs/compose.yml

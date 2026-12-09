@@ -1,0 +1,8 @@
+{
+  "name": "hls.js",
+  "version": "1.7.4",
+  "source": "https://registry.npmjs.org/hls.js/-/hls.js-1.7.4.tgz",
+  "integrity": "sha512-3GlxGdPvT2YHvQYOt+yOzT/DEior/qJVNIylHA77kgeoBTdQQqi70GwefNEUmHQeNGyjC8U62+bruqW/Tpm+tg==",
+  "sha256": "547bce2602ab77845366d22593eefaa69fcaefd7d15cc2a9a18d54dbd04e90c5",
+  "license": "Apache-2.0"
+}

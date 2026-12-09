@@ -1,0 +1,18 @@
+/* Curation shares the semantic palette in both themes. */
+.curation-note{border-left:3px solid var(--theme-accent);padding:12px 16px;margin:0 0 22px;background:var(--theme-accent-soft);color:var(--theme-text);font-size:14px;line-height:1.75;border-radius:0 9px 9px 0}
+.curation-filters{display:grid;align-items:end;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:20px}
+.curation-search{grid-column:span 4}
+.curation-summary{color:var(--theme-muted);font-size:14px;line-height:1.6;margin:18px 0}
+.curation-list{display:grid;gap:12px}.curation-list:empty{min-height:100px}
+.curation-card{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 24px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-panel);color:var(--theme-text)}
+.curation-card-body{min-width:0;flex:1}.learning-section .curation-card h3{margin:12px 0;font-size:18px;line-height:1.5;overflow-wrap:anywhere}
+.curation-meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--theme-muted)}
+.curation-badge{font-size:12px;font-weight:600;line-height:1.6;border-radius:6px;padding:3px 9px;background:var(--theme-success-bg);color:var(--theme-success)}
+.curation-badge.is-hidden{background:var(--theme-warning-bg);color:var(--theme-warning)}
+.curation-description summary{font-size:14px;cursor:pointer;color:var(--theme-accent);width:fit-content}
+.curation-description p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.75;color:var(--theme-muted);margin:14px 0 0;max-width:85ch}
+.curation-card>.curation-toggle{flex:0 0 auto;min-width:112px;min-height:44px}
+/* All teaching/admin sections stay discoverable on a desktop at larger zoom. */
+@media(min-width:781px){.learning-tabs{flex-wrap:wrap;overflow:visible}}
+@media(max-width:1100px){.curation-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.curation-search{grid-column:span 2}}
+@media(forced-colors:active){.curation-badge{border:1px solid CanvasText}.curation-note{border-color:Highlight}}

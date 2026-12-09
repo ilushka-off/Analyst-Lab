@@ -1,0 +1,18 @@
+{
+  "grafana": {
+    "tag": "grafana/grafana:13.3.0",
+    "image": "grafana/grafana@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205"
+  },
+  "loki": {
+    "tag": "grafana/loki:3.7.11",
+    "image": "grafana/loki@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e"
+  },
+  "tempo": {
+    "tag": "grafana/tempo:2.10.8",
+    "image": "grafana/tempo@sha256:f0561deb1c68ec44d6e6e7e4487f30106c4e5e768642077695b37958b105812a"
+  },
+  "alloy": {
+    "tag": "grafana/alloy:v1.22.0",
+    "image": "grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189"
+  }
+}

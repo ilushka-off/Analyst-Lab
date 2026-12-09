@@ -1,0 +1,63 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+skinparam defaultFontName Arial
+skinparam shadowing false
+title Analyst Lab · C2 · Изолированный local stage\n08.12.2026 · TLS · модульный монолит · отдельные данные и наблюдаемость
+Person(student, "Курсант", "Уроки, практика, сдача и прогресс")
+Person(staff, "Преподаватель / администратор", "Контент, группы, проверка и роли")
+Person(operator, "Оператор", "Локальная диагностика и обслуживание")
+System_Ext(ollama, "Установленная Ollama на Mac", "127.0.0.1:11434; прежние веса Qwen3; без переноса диалогов")
+System_Ext(cdn, "ClamAV update servers", "Подписанные определения; исходящий доступ updater")
+System_Boundary(stage, "Stage · отдельный Docker Compose project / volumes / credentials") {
+  Container(frontend, "Браузерный frontend", "HTML / CSS / JS / WASM / hls.js", "Сборка frontend; один аккаунт для обучения и лабораторий")
+  Container(edge, "TLS edge и статика", "nginx · 127.0.0.1:8443 / 9443", "stage.localhost: UI/API/media; upload.stage.localhost: только POST/OPTIONS карантина")
+  Container(api, "Backend API", "Python / FastAPI", "api → services → repositories; Bearer + refresh-cookie; регистрация выключена")
+  ContainerDb(pg, "PostgreSQL", "18.7 · private database network", "Три новые роли, далее только stage-данные. Курсы, прогресс, роли, jobs и версии медиа")
+  ContainerDb(redis, "Кэш каталога", "Redis 8.12.1 · private cache network", "Восстанавливаемый кэш; не очередь и не источник прогресса")
+  ContainerDb(s3, "Версии файлов", "MinIO · private objects network", "Приватные quarantine/media buckets; AV до публикации; оригиналы и HLS")
+  Container(worker, "Media worker", "Python / ClamAV client / FFmpeg", "PG leases и fencing; AV/валидация/HLS; heartbeat liveness в tmpfs")
+  Container(av, "Scanner и updater", "ClamAV 1.5.5 / FreshClam", "Только scan + отдельная update-egress сеть; нет доступа к PG/Redis")
+  Container(relay, "Loopback model relay", "Фиксированный bounded HTTP relay", "127.0.0.1:11434 в API netns → model-gateway; без credentials")
+  Container(gateway, "Model gateway", "Фиксированный bounded HTTP relay", "Только tags/chat → host.docker.internal:11434; отдельная egress сеть")
+  Container(collector, "Коллектор логов и трасс", "Grafana Alloy", "Без Docker socket; read-only named log volumes; закрытые поля JSON и OTLP ingest")
+  ContainerDb(loki, "Логи stage", "Grafana Loki", "Отдельный том, profile=stage; ограниченная retention 72 часа")
+  ContainerDb(tempo, "Трассы stage", "Grafana Tempo", "Frontend → API → PostgreSQL client spans; отдельный том, retention 72 часа")
+  Container(grafana, "Панель stage", "Grafana", "Только stage datasources/dashboard; отдельный admin и том")
+  Container(ops, "Admin TLS proxy", "nginx · loopback 7300 / 7301", "grafana.stage.localhost / minio.stage.localhost; отдельная management сеть")
+}
+Rel(student, frontend, "Работает в браузере", "HTTPS")
+Rel(staff, frontend, "Организует обучение и проверку", "HTTPS")
+Rel(frontend, edge, "UI / API / документы / HLS", "TLS; Bearer / HttpOnly refresh")
+Rel(frontend, edge, "Staff upload в upload vhost", "Короткая exact-key/size/type POST policy; без cookie")
+Rel(edge, api, "Проксирует API и проверяет HTML/media ACL", "Private HTTP; exact trusted proxy; private relay")
+Rel(edge, s3, "Staff POST карантина; внутренний signed GET после ACL", "Private S3")
+Rel(api, pg, "Транзакции и проверка актуальных прав", "psycopg")
+Rel(api, redis, "Детерминированный каталог", "Ограниченный Redis ACL")
+Rel(api, s3, "Upload policy, metadata и внутренние подписи", "Scoped S3 credentials")
+Rel(worker, pg, "Очередь / leases / публикация", "psycopg")
+Rel(worker, s3, "Читает карантин; пишет оригинал и HLS", "Scoped S3 credentials")
+Rel(worker, av, "INSTREAM и свежий loaded VERSION", "Private scan network")
+Rel(av, cdn, "Обновляет подписи", "HTTPS; фактический egress шире HTTP allowlist")
+Rel(api, relay, "Customer prompt / краткая история", "Literal loopback HTTP")
+Rel(relay, gateway, "Только /api/tags и /api/chat", "Private inference network")
+Rel(gateway, ollama, "Фиксированная upstream; без redirects/proxy env", "Host egress; лимиты размера/слотов/времени")
+Rel(api, collector, "API и browser traces", "Private ingest OTLP HTTP")
+Rel(worker, collector, "Безопасные stage events", "Named logs volume, collector read-only")
+Rel(edge, collector, "Без query/body/credentials", "Named logs volume, collector read-only")
+Rel(pg, collector, "Только level / duration / SQLSTATE / trace", "Sanitizing capture → named volume")
+Rel(collector, loki, "Отправляет события", "Private observe network")
+Rel(collector, tempo, "Отправляет traces", "Private observe network")
+Rel(grafana, loki, "Запрашивает логи", "Private observe network")
+Rel(grafana, tempo, "Запрашивает traces", "Private observe network")
+Rel(operator, ops, "Доступ к админке только с Mac", "TLS; отдельные hostnames/credentials")
+Rel(ops, grafana, "Admin UI", "Private HTTP")
+Rel(ops, s3, "MinIO console UI", "Private HTTP 9001")
+legend bottom right
+  Публичных Internet endpoints нет: host binds только 127.0.0.1
+  PG / Redis / S3 / clamd / OTLP / Loki / Tempo не публикуются
+  API не подключён к внешним edge/update/model-egress сетям
+  Docker bridge определяет L3-зоны; это не firewall с ACL каждого порта
+  Прежние native 8088 / UAT 8180 / copy 8181 / Grafana 3300 независимы
+endlegend
+@enduml

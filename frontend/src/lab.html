@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <script src="./navigation-bootstrap.js"></script>
+  <meta charset="utf-8">
+  <script src="./theme-bootstrap.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6654e8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Практические лаборатории системного аналитика: требования, диаграммы, диагностика инцидентов, тест-дизайн и анализ изменений.">
+  <title>SA Lab — практика системного анализа</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236654e8'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='sans-serif' font-size='24' fill='white'%3ESA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./lab.css">
+  <link rel="stylesheet" href="./p2-labs.css">
+  <link rel="stylesheet" href="./vendor/bpmn/assets/diagram-js.css">
+  <link rel="stylesheet" href="./vendor/bpmn/assets/bpmn-font/css/bpmn.css">
+  <link rel="stylesheet" href="./ui-consistency.css">
+  <link rel="stylesheet" href="./theme.css">
+  <script type="module" src="./theme.js"></script>
+
+  <script type="module" src="./lab-app.js"></script>
+  <script type="module" src="telemetry.js"></script>
+</head>
+<body class="sa-lab-body">
+  <header class="topbar sa-topbar">
+    <a class="brand" href="./interview.html"><span class="brand-icon">SA</span><span>Analyst <strong>Lab</strong><small>ПРАКТИКА СИСТЕМНОГО АНАЛИЗА</small></span></a>
+    <nav class="sa-nav" aria-label="Разделы"><a href="./interview.html">Все лаборатории</a><a href="/learning">Обучение</a><a href="./">ER</a><a href="./sql.html">SQL</a><a href="./api.html">API</a><span id="labNavCurrent" class="lab-current-label" aria-current="page">SA Lab</span></nav>
+    <div class="top-actions"><button class="button outline" id="labHelp">Синтаксис и помощь</button><button class="button primary" id="labShare" data-share-action>Ссылка на задание</button></div>
+  </header>
+
+  <main class="sa-workspace">
+    <aside class="sa-brief">
+      <div class="sa-pickers">
+        <label for="labModule">Лаборатория</label><select id="labModule"></select>
+        <label for="labDomain">Предметная область</label><select id="labDomain"></select>
+        <label for="labLevel">Грейд</label><select id="labLevel"></select><p id="labGradeDescription" class="sa-brief-note"></p>
+        <label for="labExercise">Задание</label><select id="labExercise"></select>
+      </div>
+      <div class="sa-task-meta"><span id="labKind">SEQUENCE LAB</span><span id="labDuration">20 минут</span></div>
+      <h1 id="labTitle">Взаимодействия системы</h1>
+      <p class="sa-description" id="labDescription"></p>
+      <details class="sa-context"><summary>Контекст предметной области</summary><p id="labDomainDescription"></p><ul id="labDomainRules"></ul></details>
+      <h2 class="sa-small-heading">Что подготовить</h2><ul class="sa-checklist" id="labChecklist"></ul>
+      <details class="sa-context sa-extension"><summary>Дополнительное условие для практики</summary><p id="labChangeRequest"></p></details>
+      <p class="sa-brief-note">Формальные проверки помогают найти ошибки в записи. Полноту и обоснованность решения обсуждайте с интервьюером.</p>
+    </aside>
+
+    <section class="sa-main">
+      <details class="sa-embedded-context" id="labEmbeddedContext"><summary>Контекст области и что подготовить</summary><div class="sa-embedded-context-grid"><section><h2 id="labEmbeddedDomainTitle">Предметная область</h2><p id="labEmbeddedDomainDescription"></p><ul id="labEmbeddedDomainRules"></ul></section><section><h2>Что подготовить</h2><ul id="labEmbeddedChecklist"></ul></section></div></details>
+      <div class="sa-session">
+        <div><span class="sa-session-label" id="labSessionLabel">Самостоятельная практика</span><span id="labTimer" role="timer" aria-live="off" class="sa-timer">20:00</span></div>
+        <div class="sa-session-actions"><button class="button primary" id="labStart">Начать задание</button><button class="button ghost" id="labReset" disabled>Сбросить время</button><button class="button dark" id="labFinish" disabled>Завершить</button><button class="button outline" id="labResume" hidden>Продолжить</button></div>
+      </div>
+      <p id="labMode" class="sa-mode" role="status">Изучите условие. Редактор откроется после нажатия «Начать задание».</p>
+      <section id="labCustomerTools" class="p2-customer" aria-labelledby="labCustomerTitle" hidden>
+        <div class="p2-customer-heading"><div><h2 id="labCustomerTitle">Разговор с заказчиком</h2><p id="labCustomerModel">Локальная нейросеть · диалог сохраняется вместе с решением</p></div><span id="labCustomerCount" role="status">0 / 40 вопросов</span></div>
+        <p id="labCustomerIntroduction"></p>
+        <div class="p2-customer-grid">
+          <div class="p2-customer-questions"><h3>Темы для уточнения</h3><div id="labCustomerTopics" class="p2-customer-topics"></div><label for="labCustomerQuestion">Ваш вопрос</label><textarea id="labCustomerQuestion" rows="3" maxlength="1200" readonly placeholder="Спросите о цели, правилах, ограничениях, повторе, старых клиентах или выпуске…"></textarea><button id="labCustomerAsk" class="button primary" disabled>Задать вопрос</button><p class="sa-secondary">Обсуждайте условие своими словами. Кнопки тем предлагают вопросы; ответы формирует локальная модель в роли заказчика. Ctrl/⌘ + Enter отправляет вопрос.</p><p id="labCustomerStatus" class="p2-customer-status" role="status" aria-live="polite"></p></div>
+          <div><h3>Журнал разговора</h3><ol id="labCustomerTranscript" class="p2-customer-transcript" aria-label="Журнал вопросов и ответов"></ol><details class="p2-customer-facts"><summary id="labCustomerFactsCount">Раскрытые факты: 0</summary><ul id="labCustomerFacts"></ul></details></div>
+        </div>
+      </section>
+
+      <section id="labCaseMaterials" class="sa-case-materials" aria-labelledby="labCaseMaterialsTitle" hidden>
+        <div class="sa-case-heading"><h2 id="labCaseMaterialsTitle">Исходные материалы</h2><p>Ссылайтесь на идентификаторы материалов в ответе. Эти данные доступны для анализа; команды из них не выполняются.</p></div>
+        <div id="labCaseMaterialsList" class="sa-case-materials-list"></div>
+      </section>
+      <div class="sa-document-toolbar"><div class="sa-document-name" id="labFileName">sequence.puml</div><div class="sa-document-actions"><label class="sa-autoformat"><input id="labAutoformat" type="checkbox" checked> Автоформат</label><button class="button ghost" id="labFormat" aria-keyshortcuts="Alt+Shift+F" disabled>Форматировать</button><button class="button ghost" id="labImport" disabled>Открыть файл</button><button class="button outline" id="labExport">Скачать ответ</button><button class="button outline" id="labExportSource">Скачать код</button></div></div>
+      <div class="sa-editors" id="labEditors">
+        <section class="sa-source-panel" id="labSourcePanel" aria-label="Редактор решения">
+          <div class="sa-panel-title"><span id="labEditorTitle">Код диаграммы</span><button class="sa-inline-button" id="labSection" hidden disabled>Добавить раздел</button></div>
+          <div class="sa-code-wrap"><div id="labLineNumbers" aria-hidden="true">1</div><textarea id="labSource" aria-labelledby="labEditorTitle" aria-describedby="labKeyboardHelp" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" readonly maxlength="150000" wrap="off"></textarea></div>
+          <div class="sa-code-footer"><span id="labSaveState" role="status" aria-live="polite">Черновик на этом устройстве</span><span id="labKeyboardHelp">Tab — отступ; Esc, затем Tab — перейти дальше</span><span id="labCodeInfo">0 строк</span></div>
+        </section>
+        <section class="sa-preview-panel" aria-label="Предпросмотр решения">
+          <div class="sa-panel-title"><span id="labPreviewTitle">Диаграмма</span><div class="sa-preview-actions"><button class="button ghost" id="labFit" hidden>Вписать процесс</button><button class="button ghost" id="labExportSvg" hidden>Скачать SVG</button><button class="button ghost" id="labRefresh">Обновить</button></div></div>
+          <div id="labPreview" class="sa-preview" tabindex="0" role="region" aria-label="Диаграмма или документ решения"><div class="sa-empty">Загрузка редактора…</div></div>
+          <div id="labBpmn" class="sa-bpmn" role="region" aria-label="Визуальный редактор BPMN" hidden></div>
+          <div id="labValidation" class="sa-validation" role="status" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <section id="labFlowTools" class="sa-tool-card p2-flow" aria-labelledby="labFlowTitle" hidden><h2 id="labFlowTitle">Схема потока данных</h2><p>JSON связывает узлы, владельцев, ключи, поля и контракты с aliases диаграммы PlantUML. Укажите nodes, edges, quality и freshnessSeconds. Пример формата есть в памятке.</p><label for="labFlowSchema">JSON-схема</label><textarea id="labFlowSchema" rows="14" maxlength="60000" spellcheck="false" readonly placeholder='{"nodes": [], "edges": [], "quality": [], "freshnessSeconds": 60}'></textarea><div class="p2-flow-actions"><button id="labFlowValidate" class="button primary" disabled>Проверить структуру</button><button id="labFlowFormat" class="button outline" disabled>Форматировать JSON</button></div><div id="labFlowResult" role="status" aria-live="polite"></div><p class="sa-secondary">Проверка ссылок и путей не доказывает правильность бизнес-правил. Объясните зерно, версии, время и восстановление в комментарии к решению.</p></section>
+
+      <section id="labIntegrationTools" class="sa-tools" hidden>
+        <div class="sa-tool-card"><h2>Проверка сообщения</h2><p>Проверьте JSON по выбранной схеме payload. Проверяются типы, обязательные поля, ссылки и основные ограничения.</p><label for="labMessageSchema">Сообщение</label><select id="labMessageSchema"></select><label for="labMessage">Пример JSON</label><textarea id="labMessage" rows="8" maxlength="30000" readonly spellcheck="false" placeholder="{}"></textarea><button class="button primary" id="labValidateMessage" disabled>Проверить пример</button><div id="labMessageResult" role="status"></div></div>
+        <div class="sa-tool-card"><h2>Отказы и восстановление</h2><p>Опишите поведение при повторной доставке, нарушении порядка и недоступности получателя.</p><label for="labScenarios">Сбой → поведение → восстановление</label><textarea id="labScenarios" rows="12" maxlength="20000" readonly placeholder="Повтор сообщения → …\nУстаревшее событие → …\nСбой после записи в БД → …"></textarea></div>
+      </section>
+
+      <section id="labStateTools" class="sa-tools" hidden>
+        <div class="sa-tool-card"><h2>Симулятор переходов</h2><p id="labStateCurrent">Начальное состояние</p><div id="labGuardOptions" class="sa-guards"></div><div id="labStateEvents" class="sa-event-buttons"></div><button class="button outline" id="labSimulationReset">Вернуться в initial</button><p class="sa-secondary">Условия guard — текстовые правила. Для симуляции явно отметьте выполненные условия; код условий не исполняется.</p></div>
+        <div class="sa-tool-card"><h2>Журнал симуляции</h2><ol id="labStateLog" class="sa-state-log"></ol><p id="labStateResult" role="status"></p></div>
+      </section>
+
+      <section id="labReviewTools" class="sa-tool-card sa-review-patch" hidden><h2>Исправленный фрагмент</h2><p>Исправьте выбранную часть контракта, модели или требования. В основном редакторе объясните проблему, последствия и приоритет.</p><textarea id="labPatch" rows="10" maxlength="50000" spellcheck="false" readonly aria-label="Исправленный фрагмент решения"></textarea></section>
+
+      <details class="sa-additional"><summary>Допущения, NFR и права доступа</summary><div class="sa-additional-grid"><div><label for="labNotes">Допущения и объяснение решений</label><textarea id="labNotes" rows="5" maxlength="12000" readonly placeholder="Что принято за рамками условия, почему выбран такой подход…"></textarea></div><div><label for="labNfr">Нефункциональные требования</label><textarea id="labNfr" rows="5" maxlength="12000" readonly placeholder="Операция · нагрузка · объём данных · показатель · условия проверки"></textarea></div><div><label for="labAccess">Права доступа</label><textarea id="labAccess" rows="5" maxlength="12000" readonly placeholder="Действие · роль · принадлежность объекта · допустимый статус"></textarea></div></div></details>
+      <footer class="sa-footer"><span>Учебная среда · данные сохраняются в браузере</span><button class="button ghost" id="labPrint">Печать решения</button></footer>
+    </section>
+  </main>
+
+  <dialog id="labHelpDialog" class="modal sa-help" aria-labelledby="labHelpTitle"><div class="modal-header"><h2 id="labHelpTitle">Синтаксис</h2><button class="close-modal" data-lab-close aria-label="Закрыть">×</button></div><p id="labHelpText" class="modal-description"></p><pre id="labHelpCode" class="sa-help-code"></pre><p class="privacy-note">Пример показывает синтаксис на отдельной учебной ситуации. Используйте Ctrl/⌘ + Enter для обновления и Shift + Alt + F для форматирования. Tab добавляет два пробела. Shift + Tab или Esc, затем Tab переводят фокус за пределы редактора.</p><div class="modal-footer"><button class="button primary" data-lab-close>Понятно</button></div></dialog>
+  <dialog id="labShareDialog" class="modal" data-share-action aria-labelledby="labShareDialogHeading"><div class="modal-header"><h2 id="labShareDialogHeading">Задание по ссылке</h2><button class="close-modal" data-lab-close aria-label="Закрыть">×</button></div><p class="modal-description">Эта ссылка открывает выбранное упражнение без вашего решения. Для онлайн-наблюдения и TTL создайте собеседование.</p><label for="labShareUrl" class="field-label">Ссылка</label><div class="copy-row"><input id="labShareUrl" readonly><button id="labCopyLink" class="button primary" data-share-action>Копировать</button></div><p id="labCopyStatus" role="status"></p><div class="modal-footer"><a class="button outline" href="./interview.html">Создать собеседование</a><button class="button primary" data-lab-close>Готово</button></div></dialog>
+  <input id="labFile" type="file" accept=".json,.yaml,.yml,.puml,.plantuml,.mmd,.md,.txt,.bpmn,.xml" hidden>
+  <div id="labToast" class="toast" role="status" hidden></div>
+</body>
+</html>

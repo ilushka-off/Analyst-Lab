@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <script src="./navigation-bootstrap.js"></script>
+  <meta charset="utf-8">
+  <script src="./theme-bootstrap.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6654e8">
+  <meta name="description" content="API Lab: проектируйте REST API в OpenAPI YAML или JSON, смотрите документацию и передавайте задания по ссылке прямо на собеседовании.">
+  <title>API Lab — контракт в коде</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236654e8'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-family='monospace' font-size='22' fill='white'%3EAPI%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./api.css">
+  <link rel="stylesheet" href="./api-preview.css">
+  <link rel="stylesheet" href="./ui-consistency.css">
+  <link rel="stylesheet" href="./theme.css">
+  <script type="module" src="./theme.js"></script>
+
+  <script type="module" src="./api-app.js"></script>
+  <script type="module" src="./lab-navigation.js"></script>
+  <script type="module" src="telemetry.js"></script>
+</head>
+<body class="api-body">
+  <header class="topbar">
+    <a class="brand" href="/api.html" data-lab-url="/api.html" aria-label="API Lab, главная"><span class="brand-icon api-brand-icon" aria-hidden="true">{ }</span><span>API <strong>Lab</strong><small>КОНТРАКТ В КОДЕ</small></span></a>
+    <nav class="lab-navigation" aria-label="Лаборатории"><a href="/" data-lab-url="/">ER Lab</a><a href="/sql.html" data-lab-url="/sql.html">SQL Lab</a><a class="active" href="/api.html" data-lab-url="/api.html" aria-current="page">API Lab</a></nav>
+    <div class="top-actions"><button class="button ghost" id="apiHelpBtn">Памятка</button><button class="button outline" id="apiCreateBtn" disabled data-share-action>Настроить задание</button><button class="button primary quick-task-button" id="apiQuickShareBtn" disabled data-share-action>Ссылка участнику</button></div>
+  </header>
+  <main class="api-workspace">
+    <aside class="api-brief" id="apiBrief">
+      <div class="api-brief-heading"><span class="eyebrow">ПРОЕКТИРОВАНИЕ API</span><span class="api-standard">OpenAPI 3.1</span></div>
+      <div class="domain-picker"><label class="field-label" for="apiDomainSelect">Предметная область</label><select class="domain-select" id="apiDomainSelect" disabled aria-label="Предметная область"></select><p class="domain-description" id="apiDomainDescription"></p></div>
+      <label class="field-label" for="apiGradeSelect">Грейд</label><select class="domain-select" id="apiGradeSelect" disabled></select>
+      <label class="field-label" for="apiTaskSelect">Задание</label><select id="apiTaskSelect" disabled class="api-select" aria-label="Выбрать API-задание"></select>
+      <h1 id="apiTaskTitle">API книжного магазина</h1>
+      <div class="api-task-tags"><span id="apiGradeTag">Middle</span><span id="apiDurationTag">20 минут</span><span>REST</span><span>YAML / JSON</span></div>
+      <h2 class="section-label">Условие</h2><p id="apiTaskDescription" class="api-task-description"></p>
+      <h2 class="section-label">Что продумать</h2><ul class="api-checklist" id="apiChecklist"></ul>
+      <div class="api-interview-tip" data-share-action><strong>Для собеседования</strong><p>«Ссылка участнику» создаёт новую попытку с этим условием. В неё входят задание и время.</p></div>
+    </aside>
+    <section class="api-work-area">
+      <div class="api-session-bar"><div class="api-session-info"><button class="button ghost api-mobile-brief" id="apiBriefToggle" aria-controls="apiBrief" aria-expanded="false">Условие</button><div><span class="api-session-label" id="apiTimerLabel">НА ВЫПОЛНЕНИЕ</span><span id="apiTimer" role="timer" aria-live="off" class="api-timer" aria-label="Оставшееся время">20:00</span></div><span class="api-session-hint" id="apiSessionHint">Начните, когда будете готовы</span></div><div class="api-session-buttons"><button class="button primary" id="apiStartBtn" disabled>Начать задание</button><button class="button dark" id="apiFinishBtn" disabled>Завершить</button><button class="button outline" id="apiResetTimeBtn" disabled title="Сбросить время и сохранить решение">Сбросить время</button><button class="button outline" id="apiResumeBtn" hidden>Продолжить</button></div></div>
+      <div class="api-mode-banner" id="apiModeBanner" role="status" hidden></div>
+      <div class="api-editor-preview" id="apiEditorPreview">
+        <section class="api-editor" aria-label="Редактор OpenAPI">
+          <div class="api-editor-toolbar"><div class="api-file-name"><span aria-hidden="true">{ }</span><span id="apiFileName">openapi.yaml</span></div><select id="apiFormatSelect" disabled class="api-format-select" aria-label="Формат контракта"><option value="yaml">YAML</option><option value="json">JSON</option></select><button class="api-code-button" id="apiFormatBtn" disabled title="Форматировать код · Shift+Alt+F">Форматировать</button></div>
+          <p class="api-edit-hint" id="apiEditHint" role="status">Нажмите «Начать задание», чтобы редактировать код.</p>
+          <div class="api-editor-actions"><button class="api-code-button" id="apiImportBtn" disabled>Открыть файл</button><button class="api-code-button" id="apiDownloadBtn" disabled>Скачать YAML</button><button class="api-code-button" id="apiExportAnswerBtn" title="Скачать собственный ответ вместе с условием и временем">Ответ JSON</button><button class="api-code-button" id="apiInsertBtn" disabled title="Добавить шаблон GET-метода в paths">Шаблон метода</button></div>
+          <div class="api-format-options"><label class="api-auto-format"><input type="checkbox" id="apiAutoFormat" checked disabled> Автоформат</label><span>YAML / JSON · отступ 2 пробела</span></div>
+          <div class="api-format-feedback" id="apiFormatFeedback" data-state="hint"><p id="apiFormatStatus" role="status" aria-live="polite">Автоматически при вставке и выходе из редактора. Shift+Alt+F — вручную.</p><button class="api-code-button" id="apiUndoFormatBtn" disabled hidden>Отменить форматирование</button></div>
+          <div class="api-code-editor"><div class="api-line-numbers" id="apiLineNumbers" aria-hidden="true"></div><pre class="api-highlight-layer" id="apiHighlightLayer" aria-hidden="true"><code id="apiHighlightCode"></code></pre><textarea id="apiSource" title="Tab — отступ; Esc, затем Tab — перейти дальше. Shift + Tab с выделением уменьшает отступ." aria-label="Контракт OpenAPI" aria-describedby="apiEditHint apiFormatStatus apiKeyboardHelp" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" maxlength="100000" readonly></textarea></div>
+          <div class="api-validation" id="apiValidation"><div class="api-validation-top"><span id="apiValidationTitle" role="status">Проверяем контракт…</span><button class="api-code-button" id="apiValidateBtn" disabled>Проверить</button></div><div id="apiMessages" class="api-messages"></div><p class="api-validation-note">Базовая проверка структуры OpenAPI. Бизнес-логику обсуждайте с интервьюером.</p></div>
+          <div class="api-editor-footer"><span id="apiSaveStatus" role="status" aria-live="polite">Черновик на этом устройстве</span><span id="apiLineCount">1 строка</span><span id="apiKeyboardHelp" class="editor-keyboard-help">Tab — отступ; Esc, затем Tab — перейти дальше</span></div>
+        </section>
+        <section class="api-documentation" aria-label="Визуализация API"><div class="api-doc-toolbar"><div><strong>Ваш API</strong><span>Живой просмотр</span></div><button class="button ghost small" id="apiExpandBtn" aria-expanded="false">Развернуть</button></div><div class="api-preview-status" id="apiPreviewStatus" hidden></div><div id="apiPreview" class="api-preview-mount"></div><div class="api-doc-footer"><span id="apiStats">0 методов · 0 моделей</span><span>Обновляется при вводе</span></div></section>
+      </div>
+      <details class="api-notes"><summary>Допущения и комментарий к решению</summary><textarea id="apiNotes" aria-label="Комментарий к API-решению" maxlength="4000" rows="3" placeholder="Опишите авторизацию, идемпотентность, спорные случаи или принятые ограничения…" readonly></textarea></details>
+    </section>
+  </main>
+
+  <dialog id="apiHelpDialog" class="modal help-modal" aria-labelledby="apiHelpDialogHeading"><div class="modal-header"><div><span class="eyebrow">ПАМЯТКА</span><h2 id="apiHelpDialogHeading">API начинается с контракта</h2></div><button class="close-modal" data-api-close aria-label="Закрыть">×</button></div><p class="modal-description">Пишите OpenAPI 3.0 или 3.1 в YAML либо JSON. Слева — описание, справа — методы, параметры, запросы, ответы и модели. YAML удобен для короткого задания: отступы показывают вложенность.</p><div class="api-help-grid"><div><h3>paths</h3><p>Путь и HTTP-метод. Внутри — summary, parameters, requestBody и responses.</p></div><div><h3>components.schemas</h3><p>Общие модели данных. Ссылка на модель: <code>$ref: '#/components/schemas/Task'</code>.</p></div><div><h3>parameters</h3><p>Для <code>/tasks/{id}</code> опишите параметр <code>id</code> с <code>in: path</code> и <code>required: true</code>.</p></div><div><h3>responses</h3><p>Запишите коды в кавычках: <code>'200'</code>, <code>'404'</code>. Добавьте description, content и schema при наличии тела.</p></div></div><div class="help-example"><pre id="apiHelpExample"></pre></div><p class="privacy-note">Визуализация показывает контракт. HTTP-запросы к серверу здесь не выполняются. Внешние $ref не загружаются; используйте модели в этом же документе.</p><div class="modal-footer"><button class="button outline" id="apiUseExampleBtn" disabled>Вставить пример</button><button class="button primary" data-api-close>Понятно</button></div></dialog>
+
+  <dialog id="apiCreateDialog" class="modal" data-share-action aria-labelledby="apiCreateDialogHeading"><div class="modal-header"><div><span class="eyebrow">ДЛЯ ИНТЕРВЬЮЕРА</span><h2 id="apiCreateDialogHeading">Задание прямо на собеседовании</h2></div><button class="close-modal" data-api-close aria-label="Закрыть">×</button></div><p class="modal-description">Выберите предметную область и готовое условие или напишите своё. Ссылка готова сразу; код вашего решения в неё не входит.</p><form id="apiCreateForm"><label class="field-label" for="apiNewDomain">Предметная область</label><select class="domain-select" id="apiNewDomain"></select><label class="field-label" for="apiNewLevel">Грейд</label><select class="domain-select" id="apiNewLevel"></select><label class="field-label" for="apiNewPreset">Основа задания</label><select id="apiNewPreset"><option value="custom">Своё условие</option></select><label class="field-label" for="apiNewTitle">Название</label><input id="apiNewTitle" required maxlength="100"><label class="field-label" for="apiNewDescription">Условие</label><textarea id="apiNewDescription" rows="6" required maxlength="6000"></textarea><label class="field-label" for="apiNewMinutes">Время на выполнение</label><select id="apiNewMinutes"><option value="10">10 минут</option><option value="15">15 минут</option><option value="20" selected>20 минут</option><option value="30">30 минут</option><option value="45">45 минут</option><option value="60">60 минут</option></select><p class="privacy-note">У участника откроется пустой редактор для выбранного задания. Таймер начнётся только после нажатия «Начать задание».</p><div class="modal-footer"><button type="button" class="button outline" data-api-close>Отмена</button><button type="submit" class="button primary">Создать и скопировать ссылку</button></div></form></dialog>
+
+  <dialog id="apiShareDialog" class="modal" data-share-action aria-labelledby="apiShareTitle"><div class="modal-header"><div><span class="eyebrow" id="apiShareEyebrow">ДЛЯ УЧАСТНИКА</span><h2 id="apiShareTitle">Ссылка на задание</h2></div><button class="close-modal" data-api-close aria-label="Закрыть">×</button></div><p class="modal-description" id="apiShareDescription"></p><label class="field-label" for="apiShareUrl">Ссылка</label><div class="copy-row"><input id="apiShareUrl" readonly aria-label="Ссылка API Lab"><button class="button primary" id="apiCopyBtn" data-share-action>Копировать</button></div><p class="api-copy-status" id="apiCopyStatus" role="status"></p><p class="privacy-note" id="apiShareNote"></p><div class="modal-footer"><button class="button outline" id="apiDownloadAnswerBtn" hidden>Скачать ответ JSON</button><button class="button outline" id="apiOpenTaskBtn" hidden data-share-action>Открыть задание</button><button class="button primary" data-api-close>Готово</button></div></dialog>
+
+  <dialog id="apiConfirmDialog" class="modal compact-modal" aria-labelledby="apiConfirmTitle"><div class="modal-header"><h2 id="apiConfirmTitle">Продолжить?</h2><button class="close-modal" data-api-close aria-label="Закрыть">×</button></div><p id="apiConfirmMessage" class="modal-description"></p><div class="modal-footer"><button class="button outline" id="apiCancelConfirm">Отмена</button><button class="button primary" id="apiAcceptConfirm">Продолжить</button></div></dialog>
+  <input id="apiFileInput" type="file" accept=".yaml,.yml,.json,.txt" hidden>
+  <div id="apiToast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -1,0 +1,324 @@
+/* Shared web editor affordances. Module layouts and mobile flows stay local. */
+:root {
+  --ui-focus: #a99afa;
+  --ui-secondary: #646d82;
+}
+.account-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.api-brand-icon{white-space:nowrap;flex-shrink:0}
+.account-logout{font-size:13px;min-height:38px;padding:8px 12px}
+.account-action-status:empty{display:none}
+.account-action-status{max-width:240px;font-size:12px;line-height:1.5;color:var(--theme-danger,#a13437)}
+@media(max-width:680px){.account-action-status{position:absolute;z-index:100;right:12px;top:100%;background:var(--theme-panel,#fff);padding:12px;border:1px solid var(--theme-border,#cbd3e1);border-radius:8px}}
+
+/* Syntax layers make textarea text transparent; use an inset ring on the
+   surrounding editor so keyboard focus remains visible without shifting it. */
+.code-editor:has(textarea:focus-visible),
+.api-code-editor:has(textarea:focus-visible),
+.sa-code-wrap:has(textarea:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--ui-focus);
+}
+.sa-preview:focus-visible,
+.results-content:focus-visible {
+  outline: 2px solid #7864d6;
+  outline-offset: -3px;
+}
+
+/* Long file names, task labels and actions wrap inside their own toolbar. */
+.panel-toolbar,
+.api-editor-toolbar,
+.sa-panel-title,
+.results-toolbar {
+  min-width: 0;
+}
+.file-name,
+.api-file-name,
+.sa-document-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sa-panel-title > span,
+.api-doc-toolbar > div {
+  min-width: 0;
+}
+.sa-panel-title,
+.sa-preview-actions,
+.editor-tools,
+.api-editor-actions,
+.results-actions {
+  flex-wrap: wrap;
+}
+.modal,
+.live-dialog {
+  overflow: auto;
+}
+.modal-header > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.close-modal {
+  flex-shrink: 0;
+}
+
+/* Preserve diagram text size. Large diagrams scroll rather than compressing
+   every label to fit a narrow preview; small diagrams remain centered. */
+.sa-preview.has-diagram {
+  display: block;
+  overflow: auto;
+}
+.sa-preview.has-diagram > svg {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  margin-inline: auto;
+}
+.sa-validation {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 901px) {
+  /* The live-session action can wrap even on a laptop. Let the header size
+     itself and give the remaining height to the editor instead of clipping
+     the first button row above a fixed 76px header. */
+  .topbar:not(.sa-topbar) {
+    height: auto;
+    min-height: 76px;
+    padding-block: 12px;
+    flex-shrink: 0;
+  }
+  .topbar .brand {
+    flex-shrink: 0;
+  }
+  html:not(.interview-embedded) body:has(> .workspace),
+  html:not(.interview-embedded) body:has(> .api-workspace) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  html:not(.interview-embedded) body > .workspace,
+  html:not(.interview-embedded) body > .api-workspace {
+    height: auto;
+    min-height: 640px;
+    flex: 1;
+  }
+  .live-status-bar {
+    flex-shrink: 0;
+  }
+  .button.small,
+  .text-button,
+  .sql-code-action,
+  .api-code-button,
+  .sa-document-actions .button,
+  .sa-preview-actions .button,
+  .sa-inline-button,
+  .row-controls button {
+    font-size: .875rem;
+  }
+  .validation-panel,
+  .validation-message,
+  .api-validation-top,
+  .sa-validation,
+  .sql-error pre,
+  .sql-error p,
+  .sa-review-material pre,
+  .sa-document pre,
+  .sql-result-table th,
+  .sql-result-table td.numeric {
+    font-size: .875rem;
+  }
+  .sa-secondary {
+    font-size: .875rem !important;
+    color: var(--ui-secondary) !important;
+  }
+  .sa-validation .sa-warning {
+    color: #7b5919;
+  }
+  .sql-editor-panel .panel-toolbar,
+  .api-editor-toolbar,
+  .results-toolbar {
+    height: auto;
+    min-height: 48px;
+    padding-block: 8px;
+    flex-wrap: wrap;
+  }
+  .sa-source-panel .sa-inline-button {
+    min-height: 32px;
+  }
+  .section-heading > :first-child {
+    min-width: 0;
+  }
+}
+
+@media print {
+  .sa-preview.has-diagram > svg {
+    max-width: 100%;
+  }
+}
+/* Account permission starts closed and also wins over editor mode updates. */
+html:not([data-can-share="true"]) [data-share-action] { display: none !important; }
+
+/* Readable secondary text at every viewport, including the tablet layout. */
+.sa-secondary,.sa-preview .sa-empty,.sql-empty p,.result-tab,.modal-description,.sa-brief-note,.sa-task-meta,.sa-case-heading p,.sa-footer{color:#646d82}
+.sa-secondary{color:#646d82!important}
+.sa-validation .sa-warning{color:#7b5919}
+#labMessageResult .sa-error{color:#a5363c}
+#labMessageResult .sa-valid{color:#286447}
+#labMessageResult .sa-warning{color:#7b5919}
+@media(max-width:950px){.sql-body .database-panel{top:var(--sql-header-bottom,136px);bottom:0;max-height:calc(100dvh - var(--sql-header-bottom,136px))}}
+@media(max-width:900px){
+ .sql-editor-panel .panel-toolbar{height:auto;min-height:48px;flex-wrap:wrap;padding-block:8px}
+ .sa-pickers #labExercise{grid-column:2;grid-row:2}
+ .sa-pickers #labGradeDescription{grid-column:1/-1}
+}
+@media(max-width:1050px){
+ .brief-panel,.api-brief{top:var(--lab-header-bottom,124px);bottom:0;height:auto;max-height:calc(100dvh - var(--lab-header-bottom,124px));overflow:auto}
+}
+@media(max-width:600px){.sa-pickers #labExercise{grid-column:auto;grid-row:auto}}
+
+.sa-code-footer{flex-wrap:wrap}
+#labKeyboardHelp{color:#b4bfd7;font-size:12px;line-height:1.5}
+
+/* AL-011: the same affordances apply to the learning area, interviews and all
+   thirteen labs. Layout changes stay independent from theme preferences. */
+.skip-link{position:fixed;inset:8px auto auto 12px;z-index:3000;transform:translateY(-160%);padding:12px 18px;border:2px solid var(--theme-focus,#7864d6);border-radius:8px;background:var(--theme-panel,#fff);color:var(--theme-text,#30354a);font-weight:650;text-decoration:none}
+.skip-link:focus{transform:translateY(0)}
+.topbar,.interview-header,.learning-header{height:auto;min-height:78px;flex-wrap:wrap;row-gap:12px;padding-block:14px}
+.topbar .top-actions,.topbar nav,.interview-header nav,.learning-header nav{min-width:0;flex-wrap:wrap}
+.topbar .top-actions{justify-content:flex-end}
+.lab-navigation{flex-shrink:1;flex-wrap:wrap}
+.lab-navigation a,.sa-nav a,.interview-header nav a,.learning-header nav a{min-height:36px;display:inline-flex;align-items:center;line-height:1.4}
+.sa-nav a[aria-current],.interview-header nav a[aria-current]{color:var(--theme-accent,#6654e8);font-weight:650;text-decoration:underline;text-underline-offset:5px}
+.lab-current-label{font-size:14px;font-weight:650;color:var(--theme-accent,#6654e8);line-height:1.5;padding:6px 10px;border-left:1px solid var(--theme-border,#dfe1e9)}
+.learning-tabs{flex-wrap:wrap;overflow:visible;gap:6px;padding:4px 2px 12px}
+.learning-tabs button{white-space:normal;text-align:left;min-height:42px;max-width:100%;overflow-wrap:anywhere}
+.learning-tabs button[aria-current]{box-shadow:inset 0 -2px 0 var(--theme-accent,#6654e8)}
+.learning-section-heading,.learning-heading,.section-heading,.room-heading,.stage-top,.session-buttons,.api-session-buttons,.sa-session-actions,.sa-document-toolbar,.sa-session,.sa-panel-title,.api-doc-toolbar,.diagram-toolbar,.diagram-actions,.sql-execute-bar,.sql-run-actions,.detail-tabs,.results-tabs{flex-wrap:wrap;min-width:0}
+.learning-heading>:first-child,.learning-section-heading>:first-child,.room-heading>:first-child,.stage-top>:first-child,.stage-work,.stage-sidebar,.learning-section,.lesson-detail,.learning-card,.program-detail,.sa-source-panel,.sa-preview-panel,.sa-tool-card{min-width:0}
+.learning-section h1,.learning-section h2,.learning-section h3,.room-heading h1,.stage-top h2,.stage-item,.lab-card h3,.program-list-card,.program-topic h4{overflow-wrap:anywhere}
+.learning-body fieldset,.builder-settings fieldset{min-inline-size:0}
+.learning-user-card select,.program-relation-form select,.program-editor input,.program-editor select,.sa-pickers select,.copy-row input{min-width:0;max-width:100%}
+.learning-empty,.sql-empty,.sa-empty{color:var(--theme-muted,#646d82);line-height:1.65}
+.learning-card>label+label,.modal form>.field-label:not(:first-child){margin-top:16px}
+.modal,.live-dialog{max-width:calc(100dvw - 32px);max-height:calc(100dvh - 32px);overscroll-behavior:contain}
+.modal-footer,.report-actions,.copy-row,.recovery-banner,.candidate-choices{flex-wrap:wrap}
+.modal :is(p,pre),.live-dialog :is(p,pre),.learning-error,.status-message,.room-error{overflow-wrap:anywhere}
+.modal-header h2{line-height:1.3}
+.modal-footer .button,.report-actions .button{white-space:normal}
+.detail-tabs [role=tab],.results-tabs [role=tab]{min-height:42px}
+[role=tabpanel]:focus-visible{outline:2px solid var(--theme-focus,#7864d6);outline-offset:-3px}
+.editor-footer,.api-editor-footer,.sa-code-footer{gap:7px 16px;flex-wrap:wrap;line-height:1.5}
+.editor-panel>.panel-toolbar,.editor-panel>.editor-footer{flex-shrink:0}
+.editor-panel>.validation-panel{min-height:44px}
+.editor-keyboard-help{font-size:12px;line-height:1.5}
+.sql-keyboard-help{margin:0;padding:9px 16px;border-top:1px solid var(--theme-border,#dfe1e9);font-size:12px;line-height:1.5;color:var(--theme-muted,#646d82);background:var(--theme-panel-alt,#f8f8fc)}
+.code-editor textarea[readonly],.api-code-editor textarea[readonly],.sa-code-wrap textarea[readonly]{cursor:default}
+.sa-preview[aria-busy=true]{cursor:progress}
+#reportContent{min-width:0;overflow-x:auto;overflow-wrap:anywhere}
+#reportContent pre,#historyCode{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+#reportContent table{min-width:0;table-layout:fixed;width:100%}
+#reportContent :is(th,td){overflow-wrap:anywhere}
+/* BPMN palette changes are preview-only. Match the renderer's default colors
+   exactly so user-specified semantic fills remain intact in the canvas/XML. */
+html[data-theme=dark] #labBpmn :is([fill=white],[fill="#ffffff"],[style*="fill: white"],[style*="fill:white"]){fill:var(--theme-panel,#202b40)!important}
+html[data-theme=dark] #labBpmn :is([stroke="hsl(225, 10%, 15%)"],[stroke="rgb(34, 36, 42)"],[style*="stroke: hsl(225, 10%, 15%)"],[style*="stroke: rgb(34, 36, 42)"],[style*="stroke:rgb(34,36,42)"],[style*="stroke: rgb(34,36,42)"]){stroke:var(--theme-diagram-line,#b3bdd1)!important}
+html[data-theme=dark] #labBpmn :is([fill="hsl(225, 10%, 15%)"],[fill="rgb(34, 36, 42)"],[style*="fill: hsl(225, 10%, 15%)"],[style*="fill: rgb(34, 36, 42)"],[style*="fill:rgb(34,36,42)"],[style*="fill: rgb(34,36,42)"]){fill:var(--theme-text,#e5eaf5)!important}
+.editor-workspace>.editor-toolbar{flex-wrap:wrap;gap:9px 12px;min-width:0}
+.editor-workspace>.editor-toolbar .connection-status{max-width:100%;overflow-wrap:anywhere}
+.editor-workspace.expanded>.editor-toolbar,.editor-workspace:fullscreen>.editor-toolbar{padding-top:max(10px,env(safe-area-inset-top));padding-inline:max(12px,env(safe-area-inset-left))}
+.editor-time,.stage-clock span,.timer,.api-timer,.sa-timer{font-variant-numeric:tabular-nums}
+@media(max-width:1100px){.topbar .top-actions{margin-left:auto;max-width:100%}.interview-header nav{margin-left:0}.learning-account{max-width:100%;margin-left:auto}.sa-nav{flex-wrap:wrap}}
+@media(max-width:900px){
+ .sa-pickers{grid-template-columns:minmax(90px,130px) minmax(0,1fr);align-items:center;gap:9px 14px}
+ .sa-pickers label{display:block;margin:0;line-height:1.5}
+ .sa-pickers #labExercise{grid-column:2;grid-row:auto}
+ .sa-pickers #labGradeDescription{grid-column:1/-1;margin:0}
+ .api-session-bar{height:auto;min-height:88px;padding-block:12px;flex-wrap:wrap}
+ .api-session-buttons{margin-left:auto;justify-content:flex-end}
+ .editor-diagram,.api-editor-preview{min-width:0}
+ .sql-execute-bar{height:auto;padding-block:12px}
+ .results-toolbar{height:auto;min-height:52px;padding-block:8px;flex-wrap:wrap}
+}
+@media(max-width:620px){
+ .topbar .top-actions,.interview-header nav,.learning-header nav{width:100%;justify-content:flex-start}
+ .lab-navigation{width:100%;margin-left:0;justify-content:flex-start;gap:2px}
+ .lab-navigation a{padding:7px 9px}
+ .sa-topbar .top-actions{justify-content:flex-start}
+ .sa-pickers #labExercise{grid-column:2;grid-row:auto}
+ .learning-heading,.learning-section-heading,.room-heading{align-items:flex-start}
+ .learning-heading h1{font-size:29px;letter-spacing:-.6px}
+ .learning-tabs button{padding:10px 12px;font-size:14px}
+ .learning-section-heading>.button{flex-shrink:1;white-space:normal}
+ .learning-card,.lesson-detail{padding:18px}
+ .modal,.live-dialog{max-width:calc(100dvw - 20px);max-height:calc(100dvh - 20px);padding:20px}
+ .modal-header{align-items:flex-start;gap:12px}
+ .copy-row input{width:100%}
+ .sa-document-toolbar{gap:10px;padding-block:10px}
+ .sa-document-actions,.sa-preview-actions{gap:5px}
+ .api-doc-toolbar{height:auto;min-height:50px;padding-block:8px}
+ .diagram-toolbar{height:auto;min-height:50px;padding-block:8px}
+ .diagram-footer{flex-wrap:wrap;gap:9px;height:auto;min-height:44px;padding-block:9px}
+ .editor-keyboard-help{width:100%}
+ .room-header-actions{flex-wrap:wrap}
+ .recovery-banner .button{white-space:normal}
+}
+@media(max-width:680px){
+ /* The ER toolbar can occupy three rows. Keep status and keyboard help at
+    their natural height instead of squeezing them below a fixed 430px panel. */
+ html:not(.interview-embedded) body>.workspace{height:auto;min-height:calc(100dvh - var(--lab-header-bottom,124px))}
+ .editor-diagram{flex:none}
+ .editor-panel{flex:none;height:auto;min-height:0}
+ .editor-panel .code-editor{flex:none;height:320px;min-height:320px}
+ .editor-panel>.panel-toolbar,.editor-panel>.validation-panel,.editor-panel>.editor-footer{flex-shrink:0}
+ .editor-diagram>.diagram-panel:not(.expanded){flex:none;height:520px}
+}
+@media(max-width:780px){
+ html.interview-embedded .editor-diagram{flex:none}
+ html.interview-embedded .editor-panel{height:auto;min-height:0}
+ html.interview-embedded .editor-panel .code-editor{flex:none;height:320px;min-height:320px}
+ html.interview-embedded .editor-panel>.panel-toolbar,html.interview-embedded .editor-panel>.validation-panel,html.interview-embedded .editor-panel>.editor-footer{flex-shrink:0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important}}
+@media(forced-colors:active){
+ .highlight-layer,.api-highlight-layer{visibility:hidden}
+ #sourceInput,#sqlInput,#apiSource{color:CanvasText!important;caret-color:CanvasText!important}
+ .code-editor:has(textarea:focus-visible),.api-code-editor:has(textarea:focus-visible),.sa-code-wrap:has(textarea:focus-visible){outline:2px solid Highlight;outline-offset:-2px}
+}
+@media print{.skip-link,.editor-keyboard-help,.sql-keyboard-help{display:none!important}}
+
+/* Compact navigation across the remaining laboratory pages. */
+.compact-lab-header.topbar{gap:22px;padding:12px 24px;min-height:76px}
+.compact-lab-header .brand{flex-shrink:0}
+.compact-lab-header .lab-navigation,.compact-lab-header .sa-nav{flex-wrap:nowrap;gap:3px;min-width:0}
+.compact-lab-header .lab-navigation a,.compact-lab-header .sa-nav a{white-space:nowrap;font-size:13px;padding:8px 10px}
+.compact-lab-header.topbar .top-actions{gap:9px;align-items:center;flex-wrap:nowrap;width:auto;margin-left:auto}
+.compact-lab-header .theme-control-label{display:none}
+.compact-lab-header .theme-control select{min-width:110px;max-width:125px}
+.lab-actions-menu{position:relative}
+.lab-actions-menu>summary{list-style:none;cursor:pointer;min-height:38px;gap:7px}
+.lab-actions-menu>summary::-webkit-details-marker{display:none}
+.lab-actions-menu[open]>summary{background:var(--theme-accent-soft);color:var(--theme-accent)}
+.lab-actions-icon{font-size:20px;line-height:1}
+.lab-actions-content{position:absolute;top:calc(100% + 8px);right:0;z-index:90;width:248px;max-width:calc(100dvw - 24px);padding:6px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-panel);box-shadow:0 12px 36px var(--theme-shadow);display:grid;gap:3px}
+.lab-actions-menu:not([open]) .lab-actions-content{display:none}
+.lab-actions-content :is(.button,a){width:100%;margin:0!important;justify-content:flex-start;white-space:normal;text-align:left;text-decoration:none;box-shadow:none;background:transparent!important;color:var(--theme-text)!important;border-color:transparent!important;font-size:13px;padding:10px 12px}
+.lab-actions-content :is(.button,a):hover{background:var(--theme-panel-alt)!important}
+@media(max-width:1100px){
+ .compact-lab-header.topbar{gap:10px 18px}
+ .compact-lab-header .lab-navigation,.compact-lab-header .sa-nav{order:3;flex:1 0 100%;width:100%;margin-left:0}
+}
+@media(max-width:680px){
+ .compact-lab-header.topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:10px 14px;min-height:0}
+ .compact-lab-header .brand{font-size:20px;gap:0;white-space:nowrap}
+ .compact-lab-header .brand small,.compact-lab-header .brand-icon{display:none}
+ .compact-lab-header.topbar .top-actions{grid-column:2;grid-row:1;gap:6px;margin:0}
+ .compact-lab-header .theme-control select{min-width:106px;max-width:108px;min-height:36px;font-size:12px;padding-block:6px}
+ .compact-lab-header .account-logout{font-size:12px;padding:7px 10px;min-height:36px}
+ .compact-lab-header .lab-actions-label{display:none}
+ .compact-lab-header .lab-actions-menu>summary{width:34px;min-height:36px;padding:7px;justify-content:center}
+ .compact-lab-header .lab-navigation,.compact-lab-header .sa-nav{grid-column:1/-1;order:initial;flex-wrap:nowrap;max-width:100%;width:100%;gap:2px;overflow-x:auto;scrollbar-width:thin;margin:0;padding:0;justify-content:flex-start}
+ .compact-lab-header .lab-navigation a[aria-current=page],.compact-lab-header #labNavCurrent{display:none}
+ .compact-lab-header .lab-navigation a,.compact-lab-header .sa-nav a{font-size:12px;padding:7px 8px;flex-shrink:0;min-height:34px}
+}
+@media print{.lab-actions-menu,.account-actions{display:none!important}}

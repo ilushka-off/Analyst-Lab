@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <script src="./navigation-bootstrap.js"></script>
+  <meta charset="utf-8">
+  <script src="./theme-bootstrap.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6654e8">
+  <meta name="description" content="SQL Lab: практика PostgreSQL и SQLite на пяти предметных областях. Изучайте ER-модели, выполняйте запросы и делитесь заданиями.">
+  <title>SQL Lab — запросы на практике</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236654e8'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-family='monospace' font-size='22' fill='white'%3ESQL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./sql.css">
+  <link rel="stylesheet" href="./ui-consistency.css">
+  <link rel="stylesheet" href="./theme.css">
+  <script type="module" src="./theme.js"></script>
+
+  <script defer src="./vendor/sql-formatter/sql-formatter.min.js"></script>
+  <script type="module" src="./sql-app.js"></script>
+  <script type="module" src="./lab-navigation.js"></script>
+  <script type="module" src="telemetry.js"></script>
+</head>
+<body class="sql-body">
+  <header class="topbar">
+    <a class="brand" href="/sql.html" aria-label="SQL Lab, главная"><span class="brand-icon sql-brand-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 28 28" fill="none"><ellipse cx="14" cy="6" rx="9" ry="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M5 6v8c0 2 4 3.5 9 3.5s9-1.5 9-3.5V6M5 14v8c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-8" stroke="currentColor" stroke-width="1.7"/></svg></span><span>SQL <strong>Lab</strong><small>ЗАПРОСЫ НА ПРАКТИКЕ</small></span></a>
+    <nav class="lab-navigation" aria-label="Лаборатории"><a href="/">ER Lab</a><a class="active" href="/sql.html" aria-current="page">SQL Lab</a><a href="/api.html">API Lab</a></nav>
+    <div class="top-actions"><button class="button ghost" id="sqlHelpBtn"><span class="code-icon" aria-hidden="true">&lt;/&gt;</span> Справка SQL</button><button class="button outline" id="sqlCreateBtn" data-share-action>Создать задание</button><button class="button primary quick-task-button" id="sqlQuickShareBtn" data-share-action>Ссылка участнику</button></div>
+  </header>
+
+  <main class="sql-workspace">
+    <aside class="database-panel" id="databasePanel">
+      <div class="database-heading"><span class="eyebrow">УЧЕБНАЯ БАЗА</span><span class="database-badge" id="databaseDialect">PostgreSQL</span></div>
+      <div class="domain-picker sql-domain-picker"><label for="sqlDomainSelect" class="domain-caption">Предметная область</label><select class="domain-select" id="sqlDomainSelect" aria-label="Предметная область SQL"></select></div>
+      <h1 id="databaseTitle">Книжный магазин</h1><p class="domain-description database-lead" id="databaseDescription"></p>
+      <details class="sql-domain-context"><summary>Правила предметной области</summary><ul id="sqlDomainRules"></ul></details>
+      <div class="database-summary"><span class="database-mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M2 6h12M6 6v8" stroke="currentColor" stroke-width="1.4"/></svg></span><span id="dbSummary">6 таблиц</span><span class="db-state" id="dbState">загрузка</span></div>
+      <button class="button outline sql-er-open" id="sqlErBtn">ER-модель</button>
+      <div class="table-list" id="tableList"></div>
+      <div class="database-bottom"><button class="button outline" id="resetDbBtn">Восстановить базу</button><p>Данные учебные. Изменения действуют в этой вкладке до перезагрузки, смены предметной области, диалекта или восстановления базы.</p></div>
+    </aside>
+
+    <section class="sql-main">
+      <div class="sql-topline"><div><span class="eyebrow">ПРАКТИКА SQL</span><h2>От вопроса к данным</h2></div><div class="sql-session"><button class="button ghost db-toggle" id="dbToggleBtn" aria-controls="databasePanel" aria-expanded="false">База</button><span class="sql-timer" id="sqlTimer" aria-label="Оставшееся время">20:00</span><button class="button outline" id="sqlStartBtn">Начать задание</button><button class="button ghost" id="sqlResetTimeBtn" disabled>Сбросить время</button><button class="button dark" id="sqlFinishBtn" disabled>Завершить</button><button class="button outline" id="sqlResumeBtn" hidden>Продолжить</button></div></div>
+      <section class="exercise-card">
+        <div class="exercise-selector-row"><label for="sqlGradeSelect" class="exercise-label">Грейд</label><select id="sqlGradeSelect" aria-label="Грейд SQL-задания"><option value="all">Все уровни</option></select><label for="exerciseSelect" class="exercise-label">Задание</label><select id="exerciseSelect" aria-label="Выбрать SQL-задание"><option value="free">Свободная практика</option></select><span class="exercise-level" id="exerciseLevel">Песочница</span><button class="text-button" id="sqlShareTaskBtn" data-share-action>Ссылка на задание</button></div>
+        <div class="exercise-body"><h3 id="exerciseTitle">Исследуйте книжный магазин</h3><p id="exerciseDescription">Выбирайте данные, соединяйте таблицы и считайте показатели. Состав таблиц находится слева.</p><details class="exercise-hint" id="exerciseHint"><summary>Подсказка</summary><p id="exerciseHintText"></p></details></div>
+      </section>
+      <p class="sql-live-database-note" id="sqlLiveDatabaseNote" hidden></p>
+      <div class="sql-mode-banner" id="sqlModeBanner" role="status">Изучите условие, таблицы и ER-модель. Нажмите «Начать задание», чтобы писать SQL, добавлять комментарий и выполнять запросы. Таймер запустится после нажатия.</div>
+
+      <section class="sql-editor-panel" aria-label="Редактор SQL">
+        <div class="panel-toolbar editor-toolbar"><div class="file-name"><span class="file-symbol" aria-hidden="true">{ }</span><span class="sql-file-label">query.sql</span><select id="sqlDialectSelect" class="sql-dialect-select" aria-label="Диалект SQL" title="Смена диалекта восстанавливает исходную базу. Черновики сохраняются отдельно."><option value="postgres">PostgreSQL</option><option value="sqlite">SQLite</option></select></div><div class="editor-tools"><button class="sql-code-action" id="sqlFormatBtn" title="Форматировать SQL (Shift + Alt + F)" aria-keyshortcuts="Alt+Shift+F" disabled>Форматировать</button><button class="sql-code-action" id="sqlImportBtn" title="Открыть файл SQL или ответ JSON" disabled>Открыть</button><button class="sql-code-action" id="sqlDownloadBtn" title="Скачать SQL-запрос">Скачать SQL</button><button class="sql-code-action" id="sqlExportAnswerBtn" title="Скачать собственный ответ вместе с условием и временем">Ответ JSON</button></div></div>
+        <div class="code-editor sql-code-editor"><div class="line-numbers" id="sqlLineNumbers" aria-hidden="true">1</div><pre class="highlight-layer" id="sqlHighlightLayer" aria-hidden="true"><code id="sqlHighlightCode"></code></pre><textarea id="sqlInput" aria-label="SQL-запрос" aria-describedby="sqlModeBanner sqlKeyboardHelp" readonly spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" maxlength="100000"></textarea></div>
+        <p id="sqlKeyboardHelp" class="sql-keyboard-help">Ctrl / ⌘ + Enter — выполнить; Tab — отступ; Esc, затем Tab — перейти дальше</p><div class="sql-execute-bar"><span id="sqlSaveStatus" role="status" aria-live="polite">Черновик на этом устройстве</span><div class="sql-run-actions"><span class="shortcut">Ctrl / ⌘ + Enter</span><button class="button sql-check-button" id="sqlCheckBtn" hidden disabled>Проверить ответ</button><button class="button sql-stop-button" id="sqlStopBtn" hidden>Остановить</button><button class="button primary" id="sqlRunBtn" disabled><svg aria-hidden="true" width="12" height="13" viewBox="0 0 12 13" fill="currentColor"><path d="M2 1.5v10l8-5z"/></svg>Выполнить</button></div></div>
+      </section>
+
+      <section class="results-panel" aria-label="Результат SQL-запроса">
+        <div class="results-toolbar"><div class="results-tabs" role="tablist" aria-label="Результаты и история"><button class="result-tab active" role="tab" aria-selected="true" id="resultsTab" aria-controls="resultsContent">Результат <span id="resultCount"></span></button><button class="result-tab" role="tab" aria-selected="false" id="historyTab" aria-controls="historyContent">История <span id="historyCount"></span></button></div><div class="results-actions"><span id="resultMeta"></span><button class="text-button" id="csvBtn" disabled>Скачать CSV</button></div></div>
+        <details id="sqlLastRun" class="sql-last-run" hidden><summary id="sqlLastRunTitle">Последний запуск SQL</summary><p id="sqlLastRunNote"></p><pre id="sqlLastRunCode"></pre></details>
+        <div id="checkMessage" class="check-message" role="status" hidden></div>
+        <div id="resultSetTabs" class="result-set-tabs" hidden></div>
+        <div class="results-content" id="resultsContent" role="tabpanel" aria-labelledby="resultsTab" tabindex="0"><div class="sql-empty"><span class="sql-empty-icon" aria-hidden="true"><svg width="42" height="42" viewBox="0 0 44 44" fill="none"><rect x="5" y="7" width="34" height="30" rx="5" stroke="#b2a7e8" stroke-width="1.7"/><path d="M5 17h34M16 17v20M5 27h34" stroke="#d6d0ef" stroke-width="1.7"/><path d="M12 12h7" stroke="#9987e3" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Здесь появится результат</h3><p>Нажмите «Начать задание», напишите SQL и выполните запрос.<br>Данные таблиц слева можно изучить до старта.</p></div></div>
+        <div class="history-content" id="historyContent" role="tabpanel" aria-labelledby="historyTab" tabindex="0" hidden></div>
+        <div class="results-footer"><span id="resultFooter">Запросы выполняются локально в вашем браузере</span><span id="sqlResultLimit">До 500 строк · выполнение до 6 с</span></div>
+      </section>
+      <details class="sql-notes"><summary>Комментарий к решению <span>необязательно</span></summary><textarea id="sqlNotes" aria-label="Комментарий к SQL-решению" readonly maxlength="4000" rows="3" placeholder="Объясните логику запроса или допущения…"></textarea></details>
+    </section>
+  </main>
+
+  <dialog id="sqlHelpDialog" class="modal help-modal" aria-labelledby="sqlHelpTitle"><div class="modal-header"><div><span class="eyebrow">КОРОТКАЯ ПАМЯТКА</span><h2 id="sqlHelpTitle">SQL на практике</h2></div><button class="close-modal" data-sql-close aria-label="Закрыть">×</button></div><p class="modal-description" id="sqlHelpDescription">В лаборатории работает PostgreSQL. Доступны выборки, соединения, группировки, подзапросы, CTE и оконные функции. Запрос выполняется на учебных данных.</p><div class="help-example"><pre id="sqlHelpExample"></pre></div><div class="sql-help-grid"><div><h3>Выполнение</h3><p>Сначала нажмите «Начать задание»: редактор откроется, а таймер запустится. Кнопка «Выполнить» или <code>Ctrl/⌘ + Enter</code>. Если выделен фрагмент кода, выполняется только он. Несколько запросов разделяйте точкой с запятой. «Форматировать» или <code>Shift + Alt + F</code> выравнивает весь SQL с учётом выбранного диалекта.</p></div><div><h3>Самопроверка</h3><p>Кнопка «Проверить ответ» сравнивает результат с ожидаемым на исходной учебной базе. Учитываются названия столбцов, строки и указанный в условии порядок.</p></div><div><h3>Изменения данных</h3><p>Можно пробовать <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> и DDL. «Восстановить базу» возвращает исходные таблицы и данные.</p></div><div><h3>Диалект</h3><p id="sqlHelpDialect"></p></div></div><div id="postgresExamples" class="postgres-examples"><h3>Примеры PostgreSQL</h3><div class="help-example"><pre>-- Поиск без учёта регистра
+SELECT 'PostgreSQL' ILIKE 'postgresql' AS matches;
+
+-- Приведение к дате и начало месяца
+SELECT DATE_TRUNC('month',
+       TIMESTAMP '2026-03-19 10:00:00')::date AS month;
+
+-- Лучший результат в каждой группе
+SELECT DISTINCT ON (group_id) group_id, score
+FROM (VALUES (1, 10), (1, 20), (2, 15))
+     AS results(group_id, score)
+ORDER BY group_id, score DESC;</pre></div></div><p class="privacy-note">Таймер учебный. Ссылка ответа передаёт SQL и комментарий; изменения самой базы и результаты выполнения в неё не входят.</p><div class="modal-footer"><button class="button primary" data-sql-close>Понятно</button></div></dialog>
+
+  <dialog id="sqlCreateDialog" class="modal" data-share-action aria-labelledby="sqlCreateDialogHeading"><div class="modal-header"><div><span class="eyebrow">ДЛЯ ПРЕПОДАВАТЕЛЯ</span><h2 id="sqlCreateDialogHeading">SQL-задание по ссылке</h2></div><button class="close-modal" data-sql-close aria-label="Закрыть">×</button></div><form id="sqlCreateForm"><p class="sql-create-domain" id="sqlNewDomainInfo"></p><label class="field-label" for="sqlNewDialect">Диалект SQL</label><select id="sqlNewDialect"><option value="postgres">PostgreSQL</option><option value="sqlite">SQLite</option></select><label class="field-label" for="sqlNewPreset">Основа задания</label><select id="sqlNewPreset"><option value="custom">Своё условие</option></select><label class="field-label" for="sqlNewTitle">Название</label><input id="sqlNewTitle" required maxlength="100"><label class="field-label" for="sqlNewDescription">Условие</label><textarea id="sqlNewDescription" rows="6" required maxlength="6000"></textarea><label class="field-label" for="sqlNewMinutes">Время на выполнение</label><select id="sqlNewMinutes"><option value="10">10 минут</option><option value="15">15 минут</option><option value="20" selected>20 минут</option><option value="30">30 минут</option><option value="45">45 минут</option></select><p class="privacy-note" id="sqlCreateDatasetNote">Самопроверка доступна для готовых условий выбранной предметной области без изменений.</p><div class="modal-footer"><button type="button" class="button outline" data-sql-close>Отмена</button><button class="button primary" type="submit">Создать ссылку</button></div></form></dialog>
+
+  <dialog id="sqlShareDialog" class="modal" data-share-action aria-labelledby="sqlShareTitle"><div class="modal-header"><div><span class="eyebrow" id="sqlShareEyebrow">ПОДЕЛИТЬСЯ</span><h2 id="sqlShareTitle">Ссылка на задание</h2></div><button class="close-modal" data-sql-close aria-label="Закрыть">×</button></div><p class="modal-description" id="sqlShareDescription"></p><label for="sqlShareUrl" class="field-label">Ссылка</label><div class="copy-row"><input id="sqlShareUrl" readonly aria-label="Ссылка SQL Lab"><button id="sqlCopyLinkBtn" class="button primary" data-share-action>Копировать</button></div><p id="sqlShareCopyStatus" class="quick-copy-status" role="status"></p><p class="privacy-note" id="sqlShareNote"></p><div class="modal-footer"><button class="button outline" id="sqlDownloadAnswerBtn" hidden>Скачать ответ JSON</button><button class="button outline" id="sqlOpenTaskBtn" hidden data-share-action>Открыть задание</button><button class="button primary" data-sql-close>Готово</button></div></dialog>
+
+  <dialog id="sqlErDialog" class="modal sql-er-modal" aria-labelledby="sqlErTitle">
+    <div class="sql-er-header"><div><span class="eyebrow">СВЯЗИ И ПОЛЯ</span><h2 id="sqlErTitle">ER-модель</h2><p id="sqlErDescription"></p></div><button class="close-modal" data-sql-close aria-label="Закрыть ER-модель">×</button></div>
+    <div class="sql-er-toolbar"><span id="sqlErStats"></span><div class="sql-er-actions"><button class="button ghost small" id="sqlErLayoutBtn">Расставить таблицы</button><button class="button outline small" id="sqlErExportBtn">Скачать SVG</button></div></div>
+    <div class="sql-er-body">
+      <div class="sql-er-canvas"><div id="sqlErMount"></div><div class="canvas-controls"><button id="sqlErZoomOutBtn" aria-label="Уменьшить ER-модель">−</button><span id="sqlErZoomValue">100%</span><button id="sqlErZoomInBtn" aria-label="Увеличить ER-модель">+</button><span class="control-divider"></span><button id="sqlErFitBtn" title="Показать всю ER-модель" aria-label="Показать всю ER-модель"><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
+      <aside class="sql-er-reference" aria-labelledby="sqlErReferenceTitle"><div class="sql-er-reference-heading"><h3 id="sqlErReferenceTitle">Таблицы и связи</h3><p>Назначение и поля исходной учебной схемы. Раскройте таблицу, чтобы увидеть ключи и связи.</p></div><div id="sqlErReference"></div></aside>
+    </div>
+    <details class="sql-er-compound" id="sqlErCompound" hidden><summary id="sqlErCompoundSummary">Составные внешние ключи</summary><p>Каждая группа колонок образует одно ограничение связи.</p><ul id="sqlErCompoundList"></ul></details>
+    <div class="sql-er-footer"><span><b>PK</b> — первичный ключ <b>FK</b> — внешний ключ</span><span>Перетаскивайте таблицы · колёсико меняет масштаб</span></div>
+  </dialog>
+
+  <dialog id="sqlConfirmDialog" class="modal compact-modal" aria-labelledby="sqlConfirmTitle"><div class="modal-header"><h2 id="sqlConfirmTitle">Продолжить?</h2><button class="close-modal" data-sql-close aria-label="Закрыть">×</button></div><p id="sqlConfirmMessage" class="modal-description"></p><div class="modal-footer"><button class="button outline" id="sqlCancelConfirm">Отмена</button><button class="button primary" id="sqlAcceptConfirm">Продолжить</button></div></dialog>
+  <input id="sqlFileInput" type="file" accept=".sql,.txt,.json" hidden>
+  <div id="sqlToast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
