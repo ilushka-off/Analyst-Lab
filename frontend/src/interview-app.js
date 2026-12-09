@@ -958,7 +958,7 @@ try {
   const nav = document.querySelector('.interview-header nav');
   if (nav && user) {
     const learningLink = nav.querySelector('a[href="/learning"]');
-    if (learningLink) { learningLink.textContent = 'Обучение'; learningLink.title = user.name + ' · Учебный раздел'; }
+    if (learningLink) { learningLink.textContent = 'Тренировки'; learningLink.title = user.name + ' · Тренировки'; }
   }
   if (room && !client.snapshot && !room.accountBound && room.role === 'candidate' && user?.role === 'student') {
     const claim = el('button', { class: 'button outline', text: 'Сохранить в мою учётную запись', onclick: safely(async () => {

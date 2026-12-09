@@ -2,6 +2,7 @@
 import { MODULES, DOMAINS } from './assessment-catalog.js';
 import { GRADES, gradeTitle } from './grades.js';
 import { apiRequest } from './interview-client.js';
+import { trainingExercisePreview } from './training-preview.js';
 
 const $ = id => document.getElementById(id);
 function element(tag, className, text) {
@@ -48,7 +49,26 @@ export function mountLabCuration({ getUser }) {
       button.disabled = pending.has(key) || busy;
       if (pending.has(key)) { button.textContent = 'Сохраняем…'; button.setAttribute('aria-busy', 'true'); }
       button.addEventListener('click', () => void toggle(row));
-      card.append(body, button);
+      const actions = element('div', 'curation-actions');
+      const previewPath = trainingExercisePreview(row, getUser());
+      const previewBusy = pending.has(key) || busy;
+      if (previewPath && !previewBusy) {
+        const preview = element('a', 'button outline curation-preview', 'Открыть упражнение');
+        preview.href = previewPath; preview.target = '_blank'; preview.rel = 'noopener noreferrer';
+        preview.dataset.curationPreview = '';
+        preview.setAttribute('aria-label', `Открыть упражнение «${row.title}»: предпросмотр в новой вкладке`);
+        actions.append(preview);
+      } else {
+        const preview = element('button', 'button outline curation-preview', 'Открыть упражнение');
+        preview.type = 'button'; preview.disabled = true;
+        preview.dataset.curationPreview = '';
+        preview.setAttribute('aria-label', `Открыть упражнение «${row.title}»: ${previewBusy ? 'дождитесь сохранения' : row.hidden ? 'задание скрыто' : 'адрес недоступен'}`);
+        actions.append(preview);
+        if (!previewBusy) body.append(element('p', 'learning-muted', row.hidden
+          ? 'Условие скрытого задания доступно в карточке. Для открытия упражнения включите задание.'
+          : 'Адрес упражнения недоступен. Обновите список заданий.'));
+      }
+      actions.append(button); card.append(body, actions);
       if (key === focusKey) button.dataset.restoreFocus = '';
       return card;
     });
