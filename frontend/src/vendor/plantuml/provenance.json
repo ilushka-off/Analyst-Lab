@@ -11,7 +11,7 @@
     "package": "@xmldom/xmldom",
     "version": "0.9.12",
     "integrity": "sha512-5AXjrcMClTryPe9LgZrygpB1lj7s0S9E0+W+AHaVKAVyHanafK86iPSvG5xHVSp/jC+VH1UXu0TAEmY279xH7A==",
-    "bundler": "esbuild 0.28.0",
+    "bundler": "esbuild 0.28.1",
     "license": "MIT"
   },
   "c4": {
@@ -22,23 +22,27 @@
     "note": "Pinned vendored snapshot. The download URL is mutable: verify the recorded hash before replacement."
   },
   "layout": {
-    "wrapper": "Viz.js 3.24.0",
-    "graphviz": "14.1.1",
-    "expat": "2.7.3",
-    "note": "Unmodified viz-global.js as distributed with @plantuml/core 1.2026.10; bundled Wasm, no remote layout service."
+    "profile": "analyst-viz-3.31-expat-2.11",
+    "wrapper": "Viz.js 3.31.0",
+    "graphviz": "16.1.0",
+    "expat": "2.11.0",
+    "sourceLockSha256": "c2064b448dab6608238abc88a4609c94ae86656cc565562ff39b580b60ee8d70",
+    "buildProof": "layout-build-proof.json",
+    "note": "Reviewed custom static layout build; original PlantUML parser unchanged. Compiled versions checked by exported C API. Upstream non-public/TBA issue applicability is not certified absent."
   },
   "sha256": {
     "C4.LICENSE": "72b90d259fedc994910705546590d07ab5bc850581f89e5a4d96ee4052e6747f",
     "LICENSE": "b0475db7325c48eede0eee5e44aea92dad28c755aed4484a6cdde99cedea9446",
     "c4.min.js": "455ba941efb5b1bed8de33dd2f55db53c7be0de7f86aabe04bcbc3d1024051e7",
     "expat.LICENSE": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87",
-    "graphviz.LICENSE": "77d36f258d2abcc3b2fd03db32ca0abfeb71226e9160873bed066f05906b82dd",
+    "graphviz.LICENSE": "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303",
     "openiconic.js": "b34a6d7c0315ad4c1d780bcfe92e7bfa89abbd4fa20ae419e3409f1cc4f56c52",
     "plantuml.js": "c6664799aaa464319b5e1070a69850b93a7ea23ee41a23e920a8f2086e7da21c",
     "themes.js": "6b6d2ef1590a29dfc24c1462b56dfd3b31757724da3627af5ea15dc1e991bb6d",
-    "viz-global.js": "fc6ca2de83dd4e3fca967d5214122777890a5cd1ab101115a1f716fc84e6dc5e",
+    "viz-global.js": "f95a01b62fa92df724c84a5daa0a9507c164e2bd165e3b0dbc5debd190449160",
     "viz.LICENSE": "f1fb91bf7cbcb42b2af56949e4fa909e1979d5b57c2826cabacdb4b631457720",
     "xmldom.LICENSE": "4da724fc305d81606b245b324d4d2586916b9d248b23d82183df753ace0fdf71",
-    "xmldom.js": "2b461421ef324eaa54404e64f44bbcee1543776c5359d1b0d0c1f8eec2940314"
+    "xmldom.js": "9a6e4893be2624002cac1cde1f5ad85bbe5f8523bad57256c1d4e7cae7048783",
+    "layout-build-proof.json": "8a589b217a71a141915ea5a3ea7a59ac80466679c89f5e5f54c223a716d6e18a"
   }
 }

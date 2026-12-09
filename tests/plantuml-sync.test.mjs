@@ -16,7 +16,7 @@ function fixture(t) {
   put('package.json', '{"type":"module"}');
   put('scripts/sync-plantuml.mjs', readFileSync(sourceScript));
   put('node_modules/esbuild/package.json', '{"type":"module","exports":"./index.js"}');
-  put('node_modules/esbuild/index.js', 'export async function build() { throw new Error("check must not build"); }');
+  put('node_modules/esbuild/index.js', 'export const version="0.28.1"; export async function build() { throw new Error("check must not build"); }');
   put('node_modules/@plantuml/core/package.json', '{"version":"1.2026.10"}');
   put('node_modules/@xmldom/xmldom/package.json', '{"version":"0.9.12"}');
   const layout = 'fixture layout bytes';
@@ -70,4 +70,40 @@ test('unrecorded vendored layout changes are preserved for review rather than si
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /layout provenance differs/);
   assert.deepEqual(f.snapshot(), before);
+});
+
+function customLayout(f) {
+  const lockBytes=readFileSync(new URL('../scripts/plantuml-layout/sources.lock.json',import.meta.url));
+  const lock=JSON.parse(lockBytes),replacement='reviewed current custom layout bytes';
+  f.put('scripts/plantuml-layout/sources.lock.json',lockBytes);
+  f.put('frontend/src/vendor/plantuml/viz-global.js',replacement);
+  const proof={accepted:true,profile:lock.profile,sourceLockSha256:sha256(lockBytes),assetSha256:sha256(replacement),actualCompiledVersions:{graphviz:'16.1.0',expat:'2.11.0'}};
+  const proofBytes=JSON.stringify(proof);
+  f.put('frontend/src/vendor/plantuml/layout-build-proof.json',proofBytes);
+  f.provenance.layout={profile:lock.profile,wrapper:'Viz.js 3.31.0',graphviz:'16.1.0',expat:'2.11.0',sourceLockSha256:sha256(lockBytes)};
+  f.provenance.sha256['viz-global.js']=sha256(replacement);
+  f.provenance.sha256['layout-build-proof.json']=sha256(proofBytes);
+  f.save();return replacement;
+}
+
+test('current reviewed custom profile verifies without requiring the obsolete npm layout hash',t=>{
+ const f=fixture(t);customLayout(f);const before=f.snapshot(),result=f.run('--check-layout');
+ assert.equal(result.status,0,result.stderr);assert.deepEqual(f.snapshot(),before);
+});
+
+test('normal synchronization preserves the verified custom layout instead of copying npm core layout',t=>{
+ const f=fixture(t),replacement=customLayout(f);
+ for(const name of ['plantuml.js','themes.js','openiconic.js','LICENSE'])f.put('node_modules/@plantuml/core/'+name,'reviewed npm '+name);
+ f.put('node_modules/@xmldom/xmldom/LICENSE','XML DOM license');
+ f.put('node_modules/esbuild/index.js',"import {writeFileSync} from 'node:fs';export const version='0.28.1';export async function build(options){writeFileSync(options.outfile,'fixture XML DOM bundle')}");
+ const result=f.run();assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/verified custom layout preserved/);
+ assert.equal(readFileSync(join(f.root,'frontend/src/vendor/plantuml/viz-global.js'),'utf8'),replacement);
+ assert.equal(readFileSync(join(f.root,'frontend/src/vendor/plantuml/plantuml.js'),'utf8'),'reviewed npm plantuml.js');
+ const resultProvenance=JSON.parse(readFileSync(join(f.root,'frontend/src/vendor/plantuml/provenance.json')));assert.equal(resultProvenance.xmlDom.bundler,'esbuild 0.28.1');assert.equal(resultProvenance.sha256['xmldom.js'],sha256('fixture XML DOM bundle'));assert.equal(resultProvenance.sha256['viz-global.js'],sha256(replacement));
+});
+
+test('custom profile with altered build proof is refused before copying parser assets',t=>{
+ const f=fixture(t);customLayout(f);
+ f.put('frontend/src/vendor/plantuml/layout-build-proof.json','{"accepted":true}');
+ const before=f.snapshot(),result=f.run();assert.notEqual(result.status,0);assert.match(result.stderr,/No PlantUML assets were copied/);assert.deepEqual(f.snapshot(),before);
 });
