@@ -55,6 +55,11 @@ def cleanup(path):
             if data["Config"].get("Labels", {}).get(LABEL) != owner:
                 raise RuntimeError("Container cleanup ownership differs")
             command(["docker", "container", "rm", "--force", value])
+    for value in registry.get("volumes", {}).values():
+        data = inspect("volume", value)
+        if data.get("Labels", {}).get(LABEL) != owner:
+            raise RuntimeError("Volume cleanup ownership differs")
+        command(["docker", "volume", "rm", value])
     if registry.get("networkID"):
         data = inspect("network", registry["networkID"])
         if data.get("Labels", {}).get(LABEL) != owner:
@@ -67,7 +72,7 @@ def cleanup(path):
 def main():
     global ACTIVE_REGISTRY
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "cleanup"])
+    parser.add_argument("action", choices=["prepare", "cleanup", "watch-storage"])
     parser.add_argument("--directory", type=Path, required=True)
     parser.add_argument("--candidate-evidence", type=Path)
     parser.add_argument("--source-av-container")
@@ -80,6 +85,26 @@ def main():
         raise RuntimeError("Explicit --execute and prior resource approval are required")
     directory = args.directory.resolve()
     registry_path = directory / "native-services.json"
+    if args.action == "watch-storage":
+        registry = json.loads(registry_path.read_text())
+        pg = registry["containers"]["postgres"]
+        deadline = time.monotonic() + 1200
+        high_water = 0
+        while time.monotonic() < deadline:
+            data = inspect("container", pg)
+            if data["Config"].get("Labels", {}).get(LABEL) != registry["owner"]:
+                raise RuntimeError("Storage guard container ownership differs")
+            if not data["State"]["Running"]:
+                break
+            kib = int(command(["docker", "exec", pg, "du", "-sk", "/scratch"]).split()[0])
+            high_water = max(high_water, kib)
+            (directory / "pg-storage-guard.json").write_text(json.dumps({"highWaterKiB": high_water, "budgetKiB": 512 * 1024, "observedKiB": kib}) + "\n")
+            if kib > 512 * 1024:
+                command(["docker", "stop", "--time", "15", pg])
+                raise RuntimeError("Owned candidate PG exceeded 512 MiB disk budget; only it was stopped")
+            time.sleep(5)
+        print(json.dumps({"highWaterKiB": high_water, "budgetKiB": 512 * 1024}))
+        return
     if args.action == "cleanup":
         cleanup(registry_path)
         print(json.dumps({"cleaned": True, "directory": str(directory)}))
@@ -105,7 +130,7 @@ def main():
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
     owner = "native-" + uuid.uuid4().hex[:12]
     registry = {"schemaVersion": 1, "owner": owner, "directory": str(directory), "images": images,
-                "network": owner, "containers": {}, "sourceAVContainerID": source["Id"],
+                "network": owner, "containers": {}, "volumes": {}, "sourceAVContainerID": source["Id"],
                 "availableRAMBefore": memory_before, "signatureSourceWritable": False, "accepted": False}
     save(registry_path, registry)
     ACTIVE_REGISTRY = registry_path
@@ -170,6 +195,20 @@ done
     registry["postgresHBA"] = {"subnet": str(subnets[0]), "database": "sameuser",
                                "rolePattern": "^qa_dep_[0-9a-f]{16}$", "method": "scram-sha-256"}
     save(registry_path, registry)
+    volume = owner + "-postgres-data"
+    command(["docker", "volume", "create", "--label", LABEL + "=" + owner, volume])
+    if inspect("volume", volume).get("Labels", {}).get(LABEL) != owner:
+        raise RuntimeError("New volume ownership differs before initialization")
+    registry["volumes"]["postgresData"] = volume
+    registry["postgresStorageBudgetBytes"] = 512 * 1024 ** 2
+    save(registry_path, registry)
+    init = ["docker", "run", "--rm", "--pull=never", "--network=none", "--read-only",
+            "--label", LABEL + "=" + owner, "--label", "com.docker.compose.project=", "--label", "com.docker.compose.service=",
+            "--memory=64m", "--cpus=1", "--pids-limit=32", "--cap-drop=ALL", "--cap-add=CHOWN",
+            "--security-opt=no-new-privileges", "--user", "root", "--mount", f"type=volume,source={volume},target=/qa-pgdata"]
+    for destination in inspect("image", images["postgres"])["Config"].get("Volumes") or {}:
+        init += ["--tmpfs", destination + ":rw,noexec,nosuid,size=1m"]
+    command(init + ["--entrypoint", "/bin/sh", images["postgres"], "-ceu", "chmod 700 /qa-pgdata; chown postgres:postgres /qa-pgdata"])
     for role in ["postgres", "clamav"]:
         image = images[role]
         native = inspect("image", image)["Config"]
@@ -183,9 +222,9 @@ done
             if path != "/var/lib/clamav":
                 cmd += ["--tmpfs", path + ":rw,noexec,nosuid,size=1m,mode=1777"]
         if role == "postgres":
-            cmd += ["--user", "postgres", "--tmpfs", "/scratch:rw,noexec,nosuid,size=256m,mode=1777",
+            cmd += ["--user", "postgres", "--mount", f"type=volume,source={volume},target=/scratch",
                     "--tmpfs", "/var/run/postgresql:rw,noexec,nosuid,size=1m,mode=1777",
-                    "--entrypoint", "/bin/sh", image, "-ceu", f"initdb -D /scratch/pg -A trust >/scratch/init.log; printf '%s\\n' {shlex.quote(hba_rule)} >>/scratch/pg/pg_hba.conf; exec postgres -D /scratch/pg -c listen_addresses=0.0.0.0 -c shared_buffers=32MB -c max_connections=30 -c unix_socket_directories=/var/run/postgresql"]
+                    "--entrypoint", "/bin/sh", image, "-ceu", f"if [ ! -s /scratch/pg/PG_VERSION ]; then initdb -D /scratch/pg -A trust >/scratch/init.log; printf '%s\\n' {shlex.quote(hba_rule)} >>/scratch/pg/pg_hba.conf; fi; exec postgres -D /scratch/pg -c listen_addresses=0.0.0.0 -c shared_buffers=32MB -c max_connections=30 -c unix_socket_directories=/var/run/postgresql -c max_wal_size=64MB -c min_wal_size=32MB -c checkpoint_timeout=60s"]
         else:
             cmd += ["--user", "clamav", "--mount", f"type=bind,source={databases},target=/var/lib/clamav,readonly",
                     "--mount", f"type=bind,source={config},target=/qa-clamd.conf,readonly",

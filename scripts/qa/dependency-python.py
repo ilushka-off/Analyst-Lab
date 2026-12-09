@@ -337,19 +337,25 @@ def cleanup(options):
         command(['docker', 'network', 'rm', registry['network']])
         registry['networkCreated'] = False
         save_run(directory, registry)
+    cleanup_mountpoints(Path(registry['root']), registry)
     if registry.get('databaseCreated'):
         name = registry['database']
-        require(psql(registry, 'postgres', "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname='" + name + "';") == name, 'Database owner changed; refuse drop')
-        require(psql(registry, 'postgres', "SELECT rolsuper::text FROM pg_roles WHERE rolname='" + name + "';") == 'false', 'QA role privileges changed')
-        require(psql(registry, 'postgres', "SELECT count(*) FROM pg_stat_activity WHERE datname='" + name + "';") == '0', 'Owned DB still has active sessions; no global termination')
-        psql(registry, 'postgres', 'DROP DATABASE ' + name + ';')
+        exists = psql(registry, 'postgres', "SELECT count(*) FROM pg_database WHERE datname='" + name + "';")
+        require(exists in ['0', '1'], 'Unexpected owned database count')
+        if exists == '1':
+            require(psql(registry, 'postgres', "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname='" + name + "';") == name, 'Database owner changed; refuse drop')
+            require(psql(registry, 'postgres', "SELECT rolsuper::text FROM pg_roles WHERE rolname='" + name + "';") == 'false', 'QA role privileges changed')
+            require(psql(registry, 'postgres', "SELECT count(*) FROM pg_stat_activity WHERE datname='" + name + "';") == '0', 'Owned DB still has active sessions; no global termination')
+            psql(registry, 'postgres', 'DROP DATABASE ' + name + ';')
         registry['databaseCreated'] = False
         save_run(directory, registry)
     if registry.get('roleCreated'):
-        require(psql(registry, 'postgres', "SELECT rolsuper::text FROM pg_roles WHERE rolname='" + registry['role'] + "';") == 'false', 'QA role privileges changed')
-        psql(registry, 'postgres', 'DROP ROLE ' + registry['role'] + ';')
+        exists = psql(registry, 'postgres', "SELECT count(*) FROM pg_roles WHERE rolname='" + registry['role'] + "';")
+        require(exists in ['0', '1'], 'Unexpected owned role count')
+        if exists == '1':
+            require(psql(registry, 'postgres', "SELECT rolsuper::text FROM pg_roles WHERE rolname='" + registry['role'] + "';") == 'false', 'QA role privileges changed')
+            psql(registry, 'postgres', 'DROP ROLE ' + registry['role'] + ';')
         registry['roleCreated'] = False
-    cleanup_mountpoints(Path(registry['root']), registry)
     registry['status'] = 'CLEANED'
     save_run(directory, registry)
     proof = {'accepted': True, 'registeredUUIDs': len(ids), 'exactS3VersionsDeleted': deleted, 'unregisteredS3VersionsDeleted': 0, 'ownedDatabaseRoleRedisNetworkRemoved': True, 'existingImagesVolumesRemoved': 0}

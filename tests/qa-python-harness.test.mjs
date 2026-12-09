@@ -82,3 +82,30 @@ with tempfile.TemporaryDirectory() as name:
 `, [controller]);
   assert.equal(result.status, 0, result.stderr);
 });
+
+test('QA cleanup accepts a proved absent DB/role but rejects a foreign owner', () => {
+  const result = python(`
+import contextlib,importlib.util,io,pathlib,tempfile,types,sys
+spec=importlib.util.spec_from_file_location('qa',sys.argv[1]);qa=importlib.util.module_from_spec(spec);spec.loader.exec_module(qa)
+for absent in [True,False]:
+ with tempfile.TemporaryDirectory() as name:
+  base=pathlib.Path(name).resolve();root=base/'repo';root.mkdir();private=base/'private';private.mkdir(mode=0o700)
+  owner='b'*32;database='qa_dep_'+owner[:16]
+  registry={'kind':'owned-dependency-qa','owner':owner,'database':database,'role':database,'directory':str(private),'root':str(root),'databaseCreated':True,'roleCreated':True,'status':'FAILED'}
+  qa.private(private/'registry.json',registry)
+  qa.command=lambda *a,**kw: (_ for _ in ()).throw(Exception('Unexpected Docker operation'))
+  def query(registry,database,sql):
+   if 'SELECT count(*) FROM pg_database' in sql:return '0' if absent else '1'
+   if 'SELECT count(*) FROM pg_roles' in sql:return '0'
+   if 'pg_get_userbyid' in sql:return 'foreign_owner'
+   raise Exception('Unexpected query or mutation')
+  qa.psql=query
+  try:
+   with contextlib.redirect_stdout(io.StringIO()):qa.cleanup(types.SimpleNamespace(directory=str(private)))
+  except RuntimeError as error:
+   assert not absent and 'owner changed' in str(error)
+  else:
+   assert absent and __import__('json').loads((private/'cleanup.json').read_text())['accepted'] is True
+`, [controller]);
+  assert.equal(result.status, 0, result.stderr);
+});
