@@ -11,6 +11,7 @@ FILES=('.dockerignore','.python-version','frontend/build.mjs','backend/pyproject
  'docs/architecture/c4/06-stage-containers.puml','docs/architecture/c4/06-stage-containers.svg','docs/architecture/c4/06-stage-containers.png','scripts/package-stage-release.py',
  'configs/production/production.env.example','configs/production/av-observation.example.json','configs/production/dependency-gates.json',
  'docs/production-setup.md','docs/dependency-release-gates.md','docs/libxml2-backport.md',
+ 'docs/xml-wasm-upgrade.md','docs/dependency-remediation-2026-12-09.md','docs/evidence/native-parser-candidates-arm64.json','docs/evidence/native-parser-candidates-arm64.json',
  'configs/dependencies/libxml2/sources.lock.json','configs/dependencies/libxml2/CVE-2026-6653.patch',
  'configs/dependencies/libxml2/bootstrap.sh','configs/dependencies/libxml2/build.py','configs/dependencies/libxml2/install.sh','configs/dependencies/libxml2/ordinary-xml-probe.c')
 TOOLS=('serve.py','media_services.py','local_services.py','installation.py','seed_demo.py','bootstrap_admin.py','upgrade_db.py','docker_model_bridge.py','runtime_logs.py','production_preflight.py')

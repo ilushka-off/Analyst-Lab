@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "runId": "parser-45e589861cd3",
+  "sourceRevision": "4af28c820b46de552601f0a2ecf5c00751c6cc24",
+  "installerSHA256": "98d4613e2611f225c5e56ea7a702d1e16cd8b28aa7a1e61762d0370c44943945",
+  "allOSFindingsClosed": false,
+  "productionAntivirusFreshnessClaimed": false,
+  "scope": "offline-candidate-overlay-ordinary-consumers",
+  "candidates": {
+    "backend": {
+      "baseImageID": "sha256:b13320c013fd29eeada998fd284c7d1372b9ae08696f496b43238ae6e7470b37",
+      "candidateImageID": "sha256:97e365bcd1aac7e290037cb45769f7703598004272c93776dfb06b0253686160",
+      "candidateTag": "analyst-dependency-candidate:parser-45e589861cd3-backend",
+      "suite": "trixie",
+      "architecture": "arm64",
+      "packageSHA256": "102b4c2c41815df10a5cfbd374137c8a394aa0125fac69896f8c2024e294e2c6",
+      "provenanceSHA256": "647b41e4bda3d6089b5807802a1242f873adb64bf0768f76c4edae3ed8626b63",
+      "expectedLibrarySHA256": "c0769b8de4df63f72544b7e83536772d09bd42a9db3d3e7bc26bc1080cc1a8d2",
+      "installedPackageAndLibraryIdentityVerified": true,
+      "ordinaryH264MP4ToHLS": true,
+      "loadedLibraryVerified": true,
+      "sharedImageRoles": [
+        "api",
+        "media-worker",
+        "model-relay"
+      ]
+    },
+    "postgres": {
+      "baseImageID": "sha256:1d7be1e6d722db39389fbe8aa7a12a18adaf4f7c39fcbadd43e83709dbb391db",
+      "candidateImageID": "sha256:593e156ceac5fa596996368710dfc56b618d8ac6e78dbacd9f45282eb4c2976c",
+      "candidateTag": "analyst-dependency-candidate:parser-45e589861cd3-postgres",
+      "suite": "bookworm",
+      "architecture": "arm64",
+      "packageSHA256": "2328d9caa913796b88a9c6a182005c5616bc51b15b8a48f744738e4d1b81de8b",
+      "provenanceSHA256": "d2e9037426bb19d2d4ba5abfb31bdec0adb54b4a634ba98c5221d077c64e56ab",
+      "expectedLibrarySHA256": "f01eb5bd5e2a0e4ebf79715072bb4ace37e55643525fc3072e32448d9565b1e6",
+      "installedPackageAndLibraryIdentityVerified": true,
+      "postgresXMLAndLoadedLibrary": true
+    },
+    "clamav": {
+      "baseImageID": "sha256:c1b47937ca666f8e5f8799ff993b837148bc94130f4368d3b26e780826228193",
+      "candidateImageID": "sha256:7195ffb07d086d5eadb1c3ac3713345f7fe8ed89e0ba3823d21532fd5d87bff1",
+      "candidateTag": "analyst-dependency-candidate:parser-45e589861cd3-clamav",
+      "suite": "trixie",
+      "architecture": "arm64",
+      "packageSHA256": "102b4c2c41815df10a5cfbd374137c8a394aa0125fac69896f8c2024e294e2c6",
+      "provenanceSHA256": "647b41e4bda3d6089b5807802a1242f873adb64bf0768f76c4edae3ed8626b63",
+      "expectedLibrarySHA256": "c0769b8de4df63f72544b7e83536772d09bd42a9db3d3e7bc26bc1080cc1a8d2",
+      "installedPackageAndLibraryIdentityVerified": true,
+      "ordinaryDOCXCleanAndCustomSignatureDetection": true,
+      "loadedLibraryVerified": true,
+      "trustedProductionSignatureDatabaseTested": false
+    },
+    "gateway": {
+      "baseImageID": "sha256:00372f2f36409d56c6a097f6bf6b744230ccd1d84d9459dd44a11c22f542e014",
+      "candidateImageID": "sha256:ff93c4c198e845ad5120bc91cd9512e7f47348ffaf99bccb31df11b881eb3372",
+      "candidateTag": "analyst-dependency-candidate:parser-45e589861cd3-gateway",
+      "suite": "trixie",
+      "architecture": "arm64",
+      "packageSHA256": "102b4c2c41815df10a5cfbd374137c8a394aa0125fac69896f8c2024e294e2c6",
+      "provenanceSHA256": "647b41e4bda3d6089b5807802a1242f873adb64bf0768f76c4edae3ed8626b63",
+      "expectedLibrarySHA256": "c0769b8de4df63f72544b7e83536772d09bd42a9db3d3e7bc26bc1080cc1a8d2",
+      "installedPackageAndLibraryIdentityVerified": true,
+      "gatewayLegacyXMLAndLoadedLibrary": true
+    }
+  },
+  "accepted": true,
+  "evidenceFiles": {
+    "backend-inventory.log": "5af164ae26dea5a49949b2e6ccf961feba7a255f425e60fab65d65ab4c76b0bb",
+    "backend-build.log": "c84d744fd615f5d52351525725de2cd3ddec717c73ed2ebfd26895730c10e23b",
+    "gateway-inventory.log": "5af164ae26dea5a49949b2e6ccf961feba7a255f425e60fab65d65ab4c76b0bb",
+    "postgres-inventory.log": "a69e19bf059b3c54a9fcb10008295499b632289a1008faba69fcacec514c1e1e",
+    "gateway-build.log": "1fb9a03ab46e08c39069c5e7d0cace88cdafc0ec6e0696ff8076ea312325d88b",
+    "clamav-ordinary-docx.log": "4a36019d46ce8eeee9a26e3b3189607678a76e0ea40fe2d17c34f510661ba87e",
+    "postgres-build.log": "e328f85e3e2f9c9bb3c184276fd9930e596368c0155656842816e23c3e62344c",
+    "clamav-build.log": "24f846eff5837a212120fdedaa44b45135125e178086bf372911db3405ebf7fb",
+    "backend-ordinary-hls.log": "ad870af30443051fbce5ed22eee0430aef77b5742554dd69362bf5e4b9aea3e2",
+    "postgres-ordinary-xml.log": "4f9079667701366ba3bfafdf9287ad752d0d62bb3fc82fb61303645ddc475b53",
+    "clamav-inventory.log": "5af164ae26dea5a49949b2e6ccf961feba7a255f425e60fab65d65ab4c76b0bb"
+  }
+}

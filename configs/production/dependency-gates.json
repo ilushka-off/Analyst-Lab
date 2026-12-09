@@ -134,7 +134,7 @@
       "priority": "P0",
       "requiredForExternalProduction": true,
       "evidence": [],
-      "reason": "Inherited OS/parser findings remain. The current Debian bookworm and trixie libxml2 packages are both affected by the reviewed CVE-2026-6653 tracker entry; a distro-name change alone is not closure. Scanner package severity and proven reachability are separate facts.",
+      "reason": "A pinned native Debian source build now applies the official vendor backport for CVE-2026-6653 and is required by backend, PostgreSQL and ClamAV recipes. The release gate remains open until exact candidate image/media verification and remaining OS finding triage are accepted; a source recipe alone is not production closure.",
       "requiredDecisions": [
         "Supported fixed vendor base/backport or a reviewed reproducible parser build",
         "Explicit triage of remaining package findings for the actual runtime features"
@@ -173,7 +173,19 @@
         "configs/stage/Dockerfile",
         "docs/stage-security-test-report.md",
         "https://security-tracker.debian.org/tracker/CVE-2026-6653"
-      ]
+      ],
+      "remediation": {
+        "status": "targeted-source-fix-and-ordinary-consumers-verified",
+        "targetedFixes": [
+          "CVE-2026-6653"
+        ],
+        "sourceLock": "configs/dependencies/libxml2/sources.lock.json",
+        "reference": "docs/libxml2-backport.md",
+        "fullABICertificationClaimed": false,
+        "allOSFindingsClosed": false,
+        "ciRun": "https://github.com/ilushka-off/Analyst-Lab/actions/runs/48309599492",
+        "candidateEvidence": "docs/evidence/native-parser-candidates-arm64.json"
+      }
     },
     {
       "id": "embedded-layout",
@@ -181,10 +193,10 @@
       "priority": "P0",
       "requiredForExternalProduction": true,
       "evidence": [],
-      "reason": "The vendored Graphviz Wasm embeds Expat 2.7.3. Worker/source/output/time bounds and network denial remain mitigations; they do not upgrade the XML engine. Official Viz 3.31.0 embeds Expat 2.8.5 and does not by itself include the later 2.11.0 fixes.",
+      "reason": "The vendored custom layout now uses verified compiled Graphviz 16.1.0 and Expat 2.11.0 with pinned sources/toolchain/licenses and sync preservation. The release gate remains open: upstream Expat issue #1076 (CVE-2025-66382) and #1160 describe unfixed denial-of-service issues, and applicability to this bounded Graphviz runtime is not established absent.",
       "requiredDecisions": [
-        "Reviewed compatible layout build incorporating the applicable upstream Expat fixes",
-        "Reproducible source/toolchain/hash/license provenance and a distinct layout profile"
+        "Review applicability and disposition of remaining upstream Expat issues for the bounded layout runtime",
+        "Accept exact final browser/application regression and build provenance; track future upstream fixes"
       ],
       "exitCriteria": [
         {
@@ -222,7 +234,21 @@
         "docs/stage-security-test-report.md",
         "https://github.com/mdaines/viz-js/releases/tag/release-viz-3.31.0",
         "https://github.com/libexpat/libexpat/releases/tag/R_2_11_0"
-      ]
+      ],
+      "remediation": {
+        "status": "known-version-upgrade-implemented-residual-triage-open",
+        "profile": "analyst-viz-3.31-expat-2.11",
+        "compiledVersionProof": "frontend/src/vendor/plantuml/layout-build-proof.json",
+        "assetSHA256": "f95a01b62fa92df724c84a5daa0a9507c164e2bd165e3b0dbc5debd190449160",
+        "ciRun": "https://github.com/ilushka-off/Analyst-Lab/actions/runs/48307648688",
+        "reference": "docs/xml-wasm-upgrade.md",
+        "residualIssues": [
+          "https://github.com/libexpat/libexpat/issues/1076",
+          "https://github.com/libexpat/libexpat/issues/1160"
+        ],
+        "runtimeMemoryMaximumBytes": 268435456,
+        "blanketSecurityCertification": false
+      }
     }
   ],
   "completedRemediations": [

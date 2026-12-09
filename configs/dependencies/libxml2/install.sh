@@ -20,7 +20,7 @@ if [ "$installed" != "$original" ] && [ "$installed" != "$target" ]; then
   echo 'Native libxml2 changed; review source lock instead of downgrading' >&2
   exit 1
 fi
-awk 'NF != 2 || $1 !~ /^[0-9a-f]+$/ || length($1) != 64 || $2 !~ /^(libxml2.deb|legacy-xml-probe|COPYRIGHT|provenance.json)$/ { exit 1 } END { if (NR != 4) exit 1 }' "$directory/SHA256SUMS"
+awk 'BEGIN { required["libxml2.deb"]=1; required["legacy-xml-probe"]=1; required["COPYRIGHT"]=1; required["provenance.json"]=1 } NF != 2 || $1 !~ /^[0-9a-f]+$/ || length($1) != 64 || !($2 in required) || seen[$2]++ { exit 1 } END { if (NR != 4) exit 1 }' "$directory/SHA256SUMS"
 (cd "$directory" && sha256sum --check SHA256SUMS)
 dpkg --install "$directory/libxml2.deb"
 ldconfig
