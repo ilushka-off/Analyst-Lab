@@ -45,7 +45,12 @@ python3 -B scripts/qa/dependency-python.py cleanup --execute --directory SAME_TM
 
 `prepare` prints the private temporary directory before creating QA resources so
 failed preparations remain reviewable and cleanable. It creates a UUID database
-and nonprivileged role, a 64 MiB disposable Redis, and an internal network. The
+and nonprivileged role, a 64 MiB disposable Redis, and an internal network.
+The disposable Redis disables the default user and authenticates a named
+`analyst_qa` user. Its command allowlist matches production, plus `SCAN` only for
+fixture cleanup and inspection on this whole isolated disposable instance. Keys
+are restricted to `analyst:qa:*` and `analyst:catalog:v1:*`; configuration commands
+and keys outside those namespaces are denied. The production ACL is unchanged. The
 controller creates only missing empty `.local`/`.sites-runtime` mountpoints in
 the clean worktree, records their device/inode, and mounts private tmpfs over
 them. Cleanup uses only `rmdir` after matching identity and proving emptiness;
