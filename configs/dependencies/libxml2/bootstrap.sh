@@ -10,7 +10,7 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends \
   build-essential debhelper dpkg-dev pkg-config liblzma-dev zlib1g-dev rename \
-  libicu-dev ca-certificates gnupg debian-keyring python3 binutils
+  libicu-dev ca-certificates gnupg gpgv debian-keyring python3 binutils
 native_version=$(python3 -c 'import json,sys; print(json.load(open("/build/recipe/sources.lock.json"))["suites"][sys.argv[1]]["sourceVersion"])' "$suite")
 apt-get install -y --no-install-recommends "libxml2-dev=$native_version"
 rm -rf /var/lib/apt/lists/*
