@@ -8,8 +8,10 @@ FILES=('.dockerignore','.python-version','frontend/build.mjs','backend/pyproject
  'backend/data/catalog.json','backend/data/customer-scenarios.json','backend/tools/stage.py','backend/tools/stage_backup_qa.py',
  'configs/docker/backend.Dockerfile','configs/docker/frontend.Dockerfile','configs/docker/nginx-entrypoint.sh','configs/docker/nginx_runner.py','configs/docker/ffmpeg-budget.sh',
  'configs/postgres/01-init.sh','configs/redis/entrypoint.sh','configs/clamav/clamd.conf','configs/observability/images.lock.json','configs/observability/loki.yaml','configs/observability/tempo.yaml',
- 'docs/architecture/c4/06-stage-containers.puml','docs/architecture/c4/06-stage-containers.svg','docs/architecture/c4/06-stage-containers.png','scripts/package-stage-release.py')
-TOOLS=('serve.py','media_services.py','local_services.py','installation.py','seed_demo.py','bootstrap_admin.py','upgrade_db.py','docker_model_bridge.py','runtime_logs.py')
+ 'docs/architecture/c4/06-stage-containers.puml','docs/architecture/c4/06-stage-containers.svg','docs/architecture/c4/06-stage-containers.png','scripts/package-stage-release.py',
+ 'configs/production/production.env.example','configs/production/av-observation.example.json','configs/production/dependency-gates.json',
+ 'docs/production-setup.md','docs/dependency-release-gates.md')
+TOOLS=('serve.py','media_services.py','local_services.py','installation.py','seed_demo.py','bootstrap_admin.py','upgrade_db.py','docker_model_bridge.py','runtime_logs.py','production_preflight.py')
 REQUIRED_TREE_FILES=('frontend/src/index.html','frontend/src/sql.html','frontend/src/api.html','frontend/src/lab.html','frontend/src/interview.html','frontend/src/learning.html','frontend/src/live.html','frontend/src/vendor/sql-wasm.js','frontend/src/vendor/sql-wasm.wasm','frontend/src/vendor/sql.js.LICENSE','frontend/src/vendor/pglite/index.js','frontend/src/vendor/pglite/pglite.wasm','frontend/src/vendor/pglite/pglite.data','frontend/src/vendor/pglite/LICENSE','frontend/src/vendor/plantuml/plantuml.js','frontend/src/vendor/plantuml/c4.min.js','frontend/src/vendor/plantuml/LICENSE','frontend/src/vendor/plantuml/C4.LICENSE','frontend/src/vendor/bpmn/bpmn-modeler.js','frontend/src/vendor/bpmn/LICENSE','backend/app/main.py','backend/app/api/router.py','backend/app/core/config.py','backend/app/workers/media.py','backend/app/workers/heartbeat.py')+tuple('backend/migrations/'+x for x in ('001_initial.sql','002_media.sql','003_media_hls.sql','004_learning_courses.sql','005_lab_visibility.sql','006_work_submissions.sql','007_statistics_indexes.sql','008_account_access_tokens.sql'))
 GENERATED={'README.md','package.json','package-lock.json','stage-release-manifest.json'}
 MAX_MEMBERS=5000
@@ -105,6 +107,8 @@ configs/observability              pinned images and Loki/Tempo configuration
 scripts/package-stage-release.py  artifact build/verify with strict allowlist
 stage-release-manifest.json       exact member sizes and SHA-256
 ```
+
+The included configs/production templates and production_preflight.py prepare a separate external deployment. They are not a Compose profile, do not deploy or upload backups, and deliberately remain blocked until real settings and accepted dependency evidence are supplied. See docs/production-setup.md.
 
 The package.json is deliberately stage/build-only with zero npm dependencies. Developer tests, archived Node backend/framework, historical docs, source installers and the full developer npm graph remain in the original repository and are not promised by this deployment artifact. Static assets/licenses required for SQL engines, PlantUML, BPMN and saved Mermaid answers remain included. The archive has no frontend/dist; the first build generates the current immutable graph. Updating an existing environment to a different frontend fingerprint requires retaining the old asset graphs for open clients; do not remove an active installation's dist.
 

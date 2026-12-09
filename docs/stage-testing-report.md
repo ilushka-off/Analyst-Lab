@@ -1,6 +1,6 @@
 # Этап 3: отчёт проверок stage
 
-QA подготовлен к нагрузочному окну 9 декабря 2026 года. **Итоговый Gate 3 ещё не принят**: измерения нагрузки, post-load security checks, оставшиеся UI проверки и общий точный teardown выполняются отдельно. Этапы 1 и 2 приняты ранее.
+Обновление 9 декабря 2026 года: нагрузка и post-load security завершены, PG+S3 restore и точный общий cleanup подтверждены. Остались только исходные три аккаунта, остальные business-таблицы и S3 versions пусты, stage healthy. **Полная приёмка Stage 3 с живым Customer остаётся незавершённой:** пользователь отложил её из-за RAM. Остальные локальные работы завершены. [Итог и новые operator/configuration tests](stage-closeout.md). Прежние измерения ниже не выдаются за новые прогоны.
 
 ## Подтверждённый текущий результат
 
@@ -11,7 +11,7 @@ QA подготовлен к нагрузочному окну 9 декабря 
 | Реальный runtime | Тестировался deployed backend image `b13320c…`, source pool SHA `8c29a5b…`; толькоAPI/worker/relay обновлены с сохранением данных и sessions | [Build](../.sites-runtime/stage-tests/backend-deployment/build.json), [deployment](../.sites-runtime/stage-tests/backend-deployment/deployment.json) |
 | JavaScript/syntax |502 JS tests и 98 syntax checks приняты на этапе 2; соответствующий frontend source не менялся, результаты переиспользованы отдельно | [Gate2](../.sites-runtime/stage-qa/stage2-gate.json) |
 | Браузер |95 завершённых checks,0 product failures;16 labs smoke, основной учебный workflow, PDF/HLS+ACL, роли, sharing/hiding и статистика | [UI report](../.sites-runtime/stage-tests/ui/report.json), [подробный UI отчёт](stage-ui-test-report.md) |
-| Desktop geometry |19 routes ×4 измерения;72terminal-confirmed,4 loaded-catalogue combinations остаются до LOAD_DONE | [UI report](../.sites-runtime/stage-tests/ui/report.json) |
+| Desktop geometry |19 routes ×4 измерения; все76 сочетаний подтверждены после LOAD_DONE | [UI report](../.sites-runtime/stage-tests/ui/report.json) |
 | Python fixtures teardown |188registered asset UUIDs; удалено 18 точных versions,0 own S3 осталось.8 чужих UI versions сохранены точно. Own runner/proxy/Redis/network/QA DB/role удалены | [Exact cleanup](../.sites-runtime/stage-tests/qa/python-fixture-cleanup.json) |
 
 668 — число уникальных cases единственного финального текущего прогона. Targeted и прерванные попытки к нему не прибавляются. Предыдущие 646 PASS относились к source до исправления и не используются как оценка нового кода.
@@ -40,7 +40,7 @@ Setup и инфраструктурные ошибки сохранены отд
 
 Desktop:1440/1024, light/dark, keyboard focus, отсутствие horizontal overflow, console/static errors; phone scope исключён.200% проверялся как **layout equivalent**: CSS viewport720×500, deviceScaleFactor2 через CDP, mobile=false. Native Chrome toolbar zoom не заявляется.
 
-Скриншоты содержат fake names, без auth/tokens/passwords/private emails и видимых private grading rubrics. SQL`SELECT1ASverified` — engine smoke, а не решение показанного агрегатного задания. ER capture для deck —`er-editor-preview-ready.png`; незавершённые/cropped captures исключены. Пока остаются 4settled-catalogue geometry combinations и real Customer inference после LOAD_DONE.
+Скриншоты содержат fake names, без auth/tokens/passwords/private emails и видимых private grading rubrics. SQL`SELECT1ASverified` — engine smoke, а не решение показанного агрегатного задания. ER capture для deck —`er-editor-preview-ready.png`; незавершённые/cropped captures исключены. Каталог после LOAD_DONE подтверждён во всех четырёх сочетаниях; Customer inference остаётся ресурсным блокером, отложенным пользователем.
 
 ## Нагрузка, безопасность и финальная приёмка
 
@@ -48,4 +48,4 @@ Desktop:1440/1024, light/dark, keyboard focus, отсутствие horizontal o
 
 [Security report](stage-security-test-report.md) содержит подтверждённые исправления ingress/ClamAV/Grafana, actual image findings и production limitations. Общий нольCVE не заявляется. Active checks/outages выполняются после LOAD_DONE на собственных fixtures.
 
-Gate 3 требует remaining UI/Customer, security/load результаты, backup/recovery proof и точный общий teardown: только 3 исходных аккаунта,0 остального business content и 0 S3 versions/delete markers. UI/load fixtures пока сохранены намеренно для post-load проверок. Native8088/PostgreSQL и старыйAlloy были offline до текущих действий; исторические stage 1 readiness результаты не выдаются за свежие. Текущая проверка сохранности прежних datasets/private files будет зафиксирована после общего teardown. Презентация этапа 4 до Gate 3 не создаётся.
+Нагрузка, security, backup/recovery и общий exact teardown теперь подтверждены: [окончательная read-only сверка](../.sites-runtime/stage-tests/finalization/ui-final-state.json). Три исходных account rows совпали со Stage 1, остальные17business tables/media jobs и S3 versions/delete markers — 0. Customer valid reply/save/readback остаётся BLOCKED_RESOURCE; пользователь выбрал завершить остальные работы без нового inference. Это не полный PASS Gate 3. Старые native8088/Alloy и другие профили не запускались ради новой приёмки; прежние результаты не выдаются за свежие. См. [закрытие локальных работ](stage-closeout.md).

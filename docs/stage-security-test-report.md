@@ -136,3 +136,7 @@ Source `configs/stage/Dockerfile` теперь удаляет4 доказанн�
 NOT RUN: crash/RCE CVE payloads, исчерпывающий DAST всех маршрутов и всех исторических traces, actual busy/slow-model concurrency после UI RAM stop, новое обновление CVD вопреки cooldown, новый full image scan code-only backend. Staff-created guest-positive contract переиспользует backend668 и ранее принятый сценарий; новые guest fixtures ради этого не создавались. Подтверждённого application authorization bypass или stored XSS по выполненным bounded checks не обнаружено; generic scanner findings, UNKNOWN reachability и browser/XML risks остаются явно открыты.
 
 SECURITY_DONE освобождает окно для exact shared teardown владельцами UI/load и coordinator gate. До этого нельзя говорить, что текущий dataset уже содержит только3 исходных аккаунта. Финальный source ZIP требуется пересобрать после всех разрешённых source/report изменений; прежний stage2 ZIP не описывает текущий Dockerfile/backend frame.
+
+## Последующее закрытие локальных работ — 9 декабря
+
+После SECURITY_DONE выполнены fresh PG+S3 restore и точный shared cleanup; итоговая read-only сверка подтверждает исходные три аккаунта, пустые остальные business-таблицы/S3 versions и включённые immutable triggers. Security checks и scans не повторялись. Customer retest отложен пользователем по ресурсному ограничению. [Итог](stage-closeout.md) · [Открытые dependency release gates](dependency-release-gates.md).

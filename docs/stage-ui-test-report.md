@@ -1,6 +1,6 @@
 # Этап 3 — фактическая проверка интерфейса stage
 
-9 декабря 2026 года. **UI до нагрузки: PREP_DONE; после нагрузки: UI_POST_RESOURCE_STOP.** Основной UI цикл пройден; Chrome, context и драйвер закрыты. После LOAD_DONE завершены четыре loaded-catalog geometry сочетания и чистый capture. Единственный реальный Customer request остановлен RAM guard до валидного ответа; conversation save/readback не объявлены PASS. Окончательная очистка fixtures ожидает SECURITY_DONE и команды координатора. Этот документ не объявляет завершёнными нагрузочные измерения или весь этап 3.
+9 декабря 2026 года. **Основной UI цикл завершён; Customer остаётся зафиксированным ресурсным ограничением.** Chrome, context и драйвер закрыты. После LOAD_DONE завершены четыре loaded-catalog geometry сочетания и чистый capture. Единственный реальный Customer request прежнего прогона остановлен RAM guard до валидного ответа; conversation save/readback не объявлены PASS. По решению пользователя новый запрос не выполнялся. Зарегистрированные UI fixtures точно удалены после backup/restore и review плана; независимая финальная сверка подтверждает исходные три аккаунта и отсутствие прочего business-содержимого/S3 versions. Нагрузочный и общий итог Stage 3 описаны отдельными отчётами.
 
 Результаты: [JSON](../.sites-runtime/stage-tests/ui/report.json), [TLS preflight](../.sites-runtime/stage-tests/ui/tls-preflight.json), [история TLS](../.sites-runtime/stage-tests/ui/tls-preflight-history.json), [снимки](../.sites-runtime/stage-tests/ui/screens/). В JSON 104 записей проверок и действий, включая переиспользование сессий; это не 95 независимых тест-кейсов. Подтверждённых дефектов продукта в выполненной UI области нет. Исключения страницы, ошибочные `/assets/`, переполнение документа и неожиданные console diagnostics — 0.
 
@@ -110,6 +110,30 @@ Student upload запрещён 403. Все source hashes/IDs/HLS paths учте
 
 ## Оставшиеся согласованные действия
 
-Customer valid reply → PostgreSQL conversation save → new-context readback остаётся **STOPPED_RESOURCE_GUARD**, ожидает отдельного решения координатора по ресурсному окну. Граница2GiB не ослаблялась. Каталог после LOAD_DONE завершён.
+Customer valid reply → PostgreSQL conversation save → new-context readback сохраняет результат **STOPPED_RESOURCE_GUARD**. Пользователь выбрал зафиксировать ресурсный блокер и завершить остальную локальную приёмку. Граница 2 GiB не ослаблялась; новый inference не выдаётся за PASS. Каталог после LOAD_DONE завершён.
 
-После SECURITY_DONE координатор разрешит exact teardown: удалить только зарегистрированный граф и S3 versions, затем проверить исходные три аккаунта и отсутствие остального тестового содержимого. Сейчас граф намеренно сохранён для последующих проверок/backup, а visibility полностью восстановлена. Эти оставшиеся пункты не объявлены завершёнными.
+После SECURITY_DONE и проверки backup/restore выполнен exact teardown зарегистрированного UI графа и S3 versions. Снимки, исходные отчёты и приватные восстановимые копии сохранены. Факт удаления и текущая сохранность подтверждены отдельно ниже; прежний ресурсный stop в JSON UI report не переписан как успешная генерация.
+
+
+## Закрытие локальной приёмки и точная очистка — 9 декабря
+
+В дополнительном ресурсном окне собственные stage media-worker, ClamAV и четыре telemetry-сервиса временно остановлены без изменения их конфигурации. Docker VM не вернула ожидаемую память: максимум оценки доступной RAM составил **3,127 GiB**, меньше предмодельного порога **5,25 GiB** (наблюдавшаяся дельта холодной загрузки 2,794 GiB + неизменный guard 2 GiB + запас). Chrome и модель в этом окне не запускались, новый вопрос не отправлялся, загруженных моделей после окна — 0. Все шесть прежних container IDs восстановлены; сервисы работают, настроенные healthchecks прошли. Чужие UAT/observability-контуры не останавливались. [Ресурсное окно](../.sites-runtime/stage-tests/ui/customer-maintenance.json).
+
+Выполнены два новых bounded backup/restore roundtrip. Последний, после удаления load fixtures, сохранил текущий UI граф: **18 business-таблиц и ledger восстановлены точно**, совпали **8 S3 versions / 741 254 bytes**, включая version IDs и hashes. Снимок PostgreSQL и offline MinIO archive остаются приватными; отдельные restore DB/volume/network сохранены, restore MinIO остановлен и не публикует host-порты. Это локальная восстановимая копия, не off-host backup. [Последний restore proof](../.sites-runtime/stage-qa/stage-backup-restore.json).
+
+Перед удалением принят dry-run план с точными UUID/FK, fingerprints выбранных/нетронутых строк и S3 Key+VersionId; его SHA **e9d87d53f4ad347ee4f3239c90e48f11e1f588484c301e2e8c8e5f154b8eaace** проверен координатором. Удалены только четыре UI QA аккаунта, две работы с шестью history rows, две сдачи, пять review events, один workflow, собственная учебная структура, три media assets/три jobs/пять renditions и восемь точных S3 versions. Две parent-сессии и восемь access tokens относятся к удалённым QA actors; одна собственная email-quota удалена без сброса shared IP buckets. Исходные три аккаунта, прочие rowsets и backup/restore ресурсы не выбраны. Immutable submission/review triggers были восстановлены внутри той же транзакции; при ошибке транзакция откатывает и DML, и DDL.
+
+Первый executor завершил точные DB/S3 удаления и восстановил оба paused сервиса, но вернул ненулевой exit из-за неверного **операторского readiness URL** `/api/account/policy`. Исходный журнал сохранён без изменения: `dbOutcome=committed-acknowledged`, `s3Outcome=deleted-acknowledged`. URL исправлен на существующий публичный `/api/account/config`; добавлена проверка соответствия frontend/backend контракту. Execute повторно **не запускался**. [Исходный журнал](../.sites-runtime/stage-tests/finalization/ui-cleanup-execution.json).
+
+Отдельная read-only сверка **14:31 МСК** подтвердила:
+
+- ровно три исходных аккаунта, полное содержимое строк совпало с принятой Stage 1 baseline;
+- остальные 17 business-таблиц и media_jobs пусты;
+- в обоих S3 buckets нет versions/delete markers;
+- оба immutable triggers включены (`O`);
+- 14 долгоживущих stage-сервисов работают, все настроенные healthchecks healthy; строгие CA/hostname/SNI/expiry/exact DER проверки четырёх origins прошли;
+- настоящий HTTPS GET `/api/account/config` вернул 200.
+
+[Финальное состояние](../.sites-runtime/stage-tests/finalization/ui-final-state.json). Эта сверка не создаёт новый Customer inference и не заменяет ограничение его покрытия.
+
+Постоянные operator checks: `python3 backend/tools/stage_fixture_cleanup.py self-test` проверяет одинаковый SHA двух строк с Unicode/переносом строки между host и embedded DB-кодом, отказ небезопасного UUID, отказ Python `-O` до DB/S3 connect и соответствие readiness route публичному client/server контракту. Customer wrapper также явно отказывает при `-O/PYTHONOPTIMIZE`; `--help`/import не запускают maintenance. Полный Python regression 668/668 и JS 502/502 повторно этим локальным закрытием не объявляются.

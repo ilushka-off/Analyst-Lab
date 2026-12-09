@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "scope": "local-closeout-and-production-preparation",
+  "requestedLocalWorkCompleteExceptDeferredCustomer": true,
+  "fullStage3Accepted": false,
+  "externalProductionReady": false,
+  "baselineCommit": "2754f6a",
+  "runtimeSourceUnchangedFromBaseline": true,
+  "backupRestore": {
+    "accepted": true,
+    "businessTables": 18,
+    "objectVersions": 8,
+    "objectBytes": 741254,
+    "offHost": false
+  },
+  "finalState": {
+    "accepted": true,
+    "originalAccounts": 3,
+    "originalAccountsExactToStage1": true,
+    "otherBusinessTablesRows": 0,
+    "mediaJobs": 0,
+    "s3VersionsAndDeleteMarkers": 0,
+    "immutableTriggersEnabled": true,
+    "runningServices": 14,
+    "configuredHealthchecksHealthy": true,
+    "fourOriginsStrictTLS": true,
+    "publicAccountConfigHTTP200": true
+  },
+  "customer": {
+    "status": "BLOCKED_RESOURCE",
+    "retestDeferredByUser": true,
+    "newInferencePerformed": false,
+    "ramGuardGiB": 2,
+    "preflightHeadroomGiB": 5.25,
+    "availableAfterOwnServicePauseMaxGiB": 3.127,
+    "ownServicesRestored": true,
+    "loadedModelsAfter": 0
+  },
+  "validation": {
+    "productionAndPackagePytestPassed": 112,
+    "newVendorSyncNodeTestsPassed": 4,
+    "runtimePython668ReusedUnchanged": true,
+    "priorJavaScript502ReusedUnchanged": true,
+    "operatorSafetySelfTests": "PASS",
+    "targetedCountsNotAddedToRuntimeCount": true
+  },
+  "productionPreparation": {
+    "templateAndOfflinePreflight": true,
+    "openRequiredDependencyGates": [
+      "storage-support",
+      "inherited-os-parser",
+      "embedded-layout"
+    ],
+    "externalBackupOrAlertDeliveryVerified": false
+  },
+  "archive": {
+    "path": "releases/analyst-lab-stage-source-20261209.zip",
+    "members": 680,
+    "bytes": 14673263,
+    "sha256": "588c6c90f11be6a4e963bd1760799ad0e1375eb9c29208f50f8c760781a92009",
+    "currentSourceMembersExact": 676,
+    "knownCredentialScan": "PASS"
+  },
+  "cleanupAttemptNote": "DB and exact S3 deletion acknowledged; initial wrong readiness URL failed. No deletion retry. Correct-route read-only final verification accepted."
+}

@@ -8,7 +8,7 @@
 
 ## Изолированный stage
 
-[Чистая stage source-поставка и состав репозитория](docs/stage-release.md): allowlist ZIP без private state,29→10 npm direct dependencies; developer tests/legacy/reference сохраняются отдельно от runtime.
+Актуальный [source/deployment ZIP от 9 декабря](releases/analyst-lab-stage-source-20261209.zip) содержит 680 файлов без private state. [Локальное закрытие, тесты и ресурсный блокер Customer](docs/stage-closeout.md), [production-шаблоны и офлайн preflight](docs/production-setup.md). Историческая очистка и состав поставки — в [отчёте этапа 2](docs/stage-release.md); developer tests/legacy/reference сохраняются в Git отдельно от runtime.
 
 Новый чистый stage: **[https://stage.localhost:8443/learning](https://stage.localhost:8443/learning)**. [Архитектура C4, сетевые зоны, команды, TLS и backup runbook](docs/stage.md), [QA](docs/stage-qa.md), [security review](docs/stage-security-review.md). Только новые admin/teacher/student; credentials — приватный `.local/stage/local/credentials.md`. CA остаётся файлом по выбору пользователя; для UI используйте `npm run stage:browser` с отдельным профилем и exact leaf SPKI. Обычный браузер показывает предупреждение неизвестного issuer; Keychain не изменялся. Прежние установки ниже независимы.
 

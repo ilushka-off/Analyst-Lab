@@ -17,6 +17,7 @@ backend/data/*
 !backend/data/catalog.json
 !backend/data/README.md
 !backend/data/compatibility-notes.md
+!backend/data/customer-scenarios.json
 
 # Python environment and local secrets
 .venv/

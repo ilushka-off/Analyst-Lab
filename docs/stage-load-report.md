@@ -90,3 +90,7 @@ HTTP stop: ≥3 unexpected 5xx/transport за 30 с либо ≥1% при n≥10
 ## Артефакты
 
 [Sanitized results](../.sites-runtime/stage-tests/load/results.json) · [Configuration](../.sites-runtime/stage-tests/load/configuration.json) · [Resource CSV](../.sites-runtime/stage-tests/load/resources.csv) · [Runtime hashes / images](../.sites-runtime/stage-tests/load/run-metadata.json). По каждой ступени: `<step>.json` и `<step>-samples.csv`. Графики — SVG и, при доступном renderer, PNG. Private fixture registry остаётся только в `.local/stage-tests/load/registry.json`; итог точного удаления — `teardown.json`.
+
+## Закрытие fixtures — 9 декабря
+
+После сохранения результатов удалены только 16 зарегистрированных load actors, их 16 works и 69 history rows; исходные три account rows сохранились точно. Отдельный UI cleanup и финальная общая read-only сверка подтвердили чистый stage. Измерения нагрузки не повторялись. [Teardown](../.sites-runtime/stage-tests/load/teardown.json) · [Общий итог](stage-closeout.md).

@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-09",
+  "scope": "external-production-dependency-readiness",
+  "productionReady": false,
+  "statusSemantics": "Open gates block external production. Closed is a request for evidence validation, not a self-attested security certification. Local stage acceptance is a separate scope.",
+  "evidenceContract": {
+    "closedGateEvidence": {
+      "path": "Project-relative public JSON proof; no symlinks, .local, credentials or runtime secrets",
+      "sha256": "SHA-256 of the exact proof bytes",
+      "proofFields": {
+        "accepted": true,
+        "gateId": "must equal the gate id"
+      }
+    },
+    "limitations": "A verified proof hash/tag establishes provenance and operator acceptance, not independent review of every exit criterion. References are historical context, not closure evidence."
+  },
+  "snapshot": {
+    "asOf": "2026-12-09",
+    "semantics": "Historical accepted stage/source snapshot, not an assertion about a live container or the next build. Mutable FROM tags are recorded as source facts, not immutable image pins.",
+    "sourceSha256": {
+      "configs/storage/Dockerfile": "c6f108eac71896547381499aaf63d3a004af0e825fd37f8f1ffe7dae5a42b4d2",
+      "configs/stage/Dockerfile": "2500033926a91eb1ce61ca894ab4e497ead3e34ca0f67ea67b9a50f5b38bee2d",
+      "configs/docker/backend.Dockerfile": "4082c870926331f68cc09636c59afd91d038e9c3ab40451197c60c832ebb6c73",
+      "frontend/src/vendor/plantuml/provenance.json": "d39952edb7a278f921e0ec0b2ef573029afb9b90bb7b152ac12fb49ab7eab4a5"
+    },
+    "sourcePins": {
+      "storage": {
+        "goBase": "golang:1.26.5-bookworm",
+        "minioModule": "v0.0.0-20260212201848-7aac2a2c5b7c",
+        "mcModule": "v0.0.0-20251106162529-77f82e18b540",
+        "runtimeBase": "debian:bookworm-slim"
+      },
+      "backend": {
+        "runtimeBase": "python:3.14-slim",
+        "manager": "ghcr.io/astral-sh/uv:0.13.13"
+      },
+      "layout": {
+        "engine": "@plantuml/core@1.2026.10",
+        "wrapper": "Viz.js 3.24.0",
+        "graphviz": "14.1.1",
+        "expat": "2.7.3",
+        "asset": "frontend/src/vendor/plantuml/viz-global.js",
+        "sha256": "fc6ca2de83dd4e3fca967d5214122777890a5cd1ab101115a1f716fc84e6dc5e"
+      }
+    },
+    "stageImages": [
+      {
+        "services": [
+          "nginx",
+          "admin-proxy"
+        ],
+        "imageId": "sha256:00d2a86c49eb66cc022ef30f8f53c0e03f5d51e73321bc76c0060835ff031e85",
+        "coverage": "direct immutable image scan; historical accepted ingress remediation"
+      },
+      {
+        "services": [
+          "api",
+          "media-worker",
+          "model-relay"
+        ],
+        "imageId": "sha256:b13320c013fd29eeada998fd284c7d1372b9ae08696f496b43238ae6e7470b37",
+        "coverage": "dependency inventory reuse only; this code-only wrapper was not newly scanned",
+        "dependencyBaseImageId": "sha256:4ec9e9ab8b9c51cb4818e94e79b1ad3525a94c39276e2833defdae3435ef3f30"
+      },
+      {
+        "services": [
+          "minio"
+        ],
+        "imageId": "sha256:e9cc44020aec8be5beef029edca5f5a6894af6d3631844b1d50675712d2eb6a0",
+        "coverage": "direct immutable image scan"
+      },
+      {
+        "services": [
+          "storage-init"
+        ],
+        "imageId": "sha256:088b07ccbb5b1cc01d0a47d0be0ef730a4d25d1107e5c5c9c9942fea5f806b7c",
+        "coverage": "direct immutable image scan"
+      }
+    ]
+  },
+  "gates": [
+    {
+      "id": "storage-support",
+      "status": "open",
+      "priority": "P0",
+      "requiredForExternalProduction": true,
+      "evidence": [],
+      "reason": "The pinned MinIO/mc community sources are archived. Disabled OIDC/LDAP limits those specific paths; it does not provide maintained storage or remediate inherited dependencies.",
+      "requiredDecisions": [
+        "Supported storage vendor/deployment and license terms",
+        "Version-preserving migration design or an explicit PostgreSQL reference mapping; no in-place production volume conversion"
+      ],
+      "exitCriteria": [
+        {
+          "id": "maintained-storage",
+          "requirement": "Record the supported distribution/service, exact build/image digest, support/update responsibility and accepted license terms.",
+          "evidenceRequired": [
+            "Decision record",
+            "Immutable source/build/image identity",
+            "Maintenance policy"
+          ]
+        },
+        {
+          "id": "version-migration",
+          "requirement": "On an isolated copy, account for every referenced source bucket/key/version and delete marker; verify the destination bytes and all migrated PostgreSQL version references. Ordinary mirror of current objects is insufficient.",
+          "evidenceRequired": [
+            "Source and destination version inventories",
+            "Version mapping and PostgreSQL reference verification",
+            "Rollback/restore proof"
+          ]
+        },
+        {
+          "id": "storage-application-regression",
+          "requirement": "Run real signed upload, AV, PDF and HLS publication/read/range and role/revocation checks; verify restart and coordinated PostgreSQL/object recovery without weakening guards.",
+          "evidenceRequired": [
+            "Application/media regression results",
+            "Restart and recovery results",
+            "Accepted dependency/SBOM review for exact target images"
+          ]
+        }
+      ],
+      "references": [
+        "configs/storage/Dockerfile",
+        "backend/app/storages/s3.py",
+        "docs/stage-security-test-report.md",
+        "https://github.com/minio/minio",
+        "https://docs.min.io/aistor/operations/failure-and-recovery/recover-after-site-failure/"
+      ]
+    },
+    {
+      "id": "inherited-os-parser",
+      "status": "open",
+      "priority": "P0",
+      "requiredForExternalProduction": true,
+      "evidence": [],
+      "reason": "Inherited OS/parser findings remain. The current Debian bookworm and trixie libxml2 packages are both affected by the reviewed CVE-2026-6653 tracker entry; a distro-name change alone is not closure. Scanner package severity and proven reachability are separate facts.",
+      "requiredDecisions": [
+        "Supported fixed vendor base/backport or a reviewed reproducible parser build",
+        "Explicit triage of remaining package findings for the actual runtime features"
+      ],
+      "exitCriteria": [
+        {
+          "id": "vendor-parser-fix",
+          "requirement": "Record exact installed parser/OS versions and primary vendor fixed/backport evidence for the selected supported base; do not infer fixes from a mutable tag.",
+          "evidenceRequired": [
+            "Vendor advisory/backport record",
+            "Installed package inventory",
+            "Immutable image digest and build provenance"
+          ]
+        },
+        {
+          "id": "exact-image-triage",
+          "requirement": "Review SBOM/advisory inventory for the final images, separating feature-disabled and distro-specific non-applicability from UNKNOWN reachability. Record accepted residual risks instead of a blanket suppression.",
+          "evidenceRequired": [
+            "Exact-image SBOM and dated advisory inventory",
+            "Package/version/finding triage with rationale",
+            "Operator acceptance of residual risks"
+          ]
+        },
+        {
+          "id": "parser-media-regression",
+          "requirement": "Verify ordinary PDF/MP4 parsing, real AV/HLS processing, ACL and restart with the existing time/memory/disk/capability limits unchanged. No exploit payload is required for this release gate.",
+          "evidenceRequired": [
+            "Parser/media regression result",
+            "Guard/process/readiness comparison",
+            "Data and session preservation result"
+          ]
+        }
+      ],
+      "references": [
+        "configs/docker/backend.Dockerfile",
+        "configs/stage/Dockerfile",
+        "docs/stage-security-test-report.md",
+        "https://security-tracker.debian.org/tracker/CVE-2026-6653"
+      ]
+    },
+    {
+      "id": "embedded-layout",
+      "status": "open",
+      "priority": "P0",
+      "requiredForExternalProduction": true,
+      "evidence": [],
+      "reason": "The vendored Graphviz Wasm embeds Expat 2.7.3. Worker/source/output/time bounds and network denial remain mitigations; they do not upgrade the XML engine. Official Viz 3.31.0 embeds Expat 2.8.5 and does not by itself include the later 2.11.0 fixes.",
+      "requiredDecisions": [
+        "Reviewed compatible layout build incorporating the applicable upstream Expat fixes",
+        "Reproducible source/toolchain/hash/license provenance and a distinct layout profile"
+      ],
+      "exitCriteria": [
+        {
+          "id": "layout-provenance",
+          "requirement": "Pin reviewed Viz/Graphviz/Expat sources and toolchain, include applicable upstream security fixes, record reproducible build/output SHA-256 and licenses, and update the explicit layout profile. New future advisories still require review.",
+          "evidenceRequired": [
+            "Source/toolchain/build provenance",
+            "Vendored asset SHA-256 and licenses",
+            "Primary upstream fix review"
+          ]
+        },
+        {
+          "id": "layout-sync-preservation",
+          "requirement": "Ensure normal vendor synchronization refuses to replace the reviewed layout with the older core distribution before copying PlantUML assets.",
+          "evidenceRequired": [
+            "Future-profile overwrite regression",
+            "Source and target hash checks"
+          ]
+        },
+        {
+          "id": "layout-runtime-regression",
+          "requirement": "Exercise actual Sequence/C4/State/Architecture diagrams, Russian labels and themes, worker cancel/timeout/network denial, cleaned SVG/export and student-to-teacher review in a real browser.",
+          "evidenceRequired": [
+            "Actual engine regression",
+            "Browser renderer and teacher-review results",
+            "Unchanged resource/network/sanitization boundary proof"
+          ]
+        }
+      ],
+      "references": [
+        "frontend/src/vendor/plantuml/provenance.json",
+        "frontend/src/plantuml-renderer.js",
+        "frontend/src/plantuml-worker.js",
+        "scripts/sync-plantuml.mjs",
+        "docs/stage-security-test-report.md",
+        "https://github.com/mdaines/viz-js/releases/tag/release-viz-3.31.0",
+        "https://github.com/libexpat/libexpat/releases/tag/R_2_11_0"
+      ]
+    }
+  ],
+  "completedRemediations": [
+    {
+      "id": "stage-ingress-2026-12-09",
+      "status": "historically-accepted",
+      "scope": "Only the accepted stage ingress images; not all production dependencies.",
+      "source": "configs/stage/Dockerfile",
+      "imageId": "sha256:00d2a86c49eb66cc022ef30f8f53c0e03f5d51e73321bc76c0060835ff031e85",
+      "pins": {
+        "nginx": "1.28.3-r12",
+        "libcrypto3": "3.5.10-r0",
+        "libssl3": "3.5.10-r0",
+        "brotli-libs": "1.2.1-r0"
+      },
+      "result": "The dated rescan reported 0 CRITICAL for this ingress image; other severities and other image findings remained.",
+      "reference": "docs/stage-security-test-report.md"
+    }
+  ]
+}
