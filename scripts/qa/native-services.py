@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import os
 from pathlib import Path
 import re
 import shutil
+import shlex
 import subprocess
 import sys
 import time
@@ -158,6 +160,16 @@ done
     memory_guard()
     registry["networkID"] = command(["docker", "network", "create", "--internal", "--label", LABEL + "=" + owner, owner])
     save(registry_path, registry)
+    network = inspect("network", registry["networkID"])
+    if network.get("Internal") is not True or network.get("Labels", {}).get(LABEL) != owner:
+        raise RuntimeError("Private network ownership differs")
+    subnets = [ipaddress.ip_network(row["Subnet"], strict=True) for row in network["IPAM"]["Config"]]
+    if len(subnets) != 1 or subnets[0].version != 4 or not subnets[0].is_private:
+        raise RuntimeError("Expected one owned private IPv4 subnet")
+    hba_rule = f'host sameuser "/^qa_dep_[0-9a-f]{{16}}$" {subnets[0]} scram-sha-256'
+    registry["postgresHBA"] = {"subnet": str(subnets[0]), "database": "sameuser",
+                               "rolePattern": "^qa_dep_[0-9a-f]{16}$", "method": "scram-sha-256"}
+    save(registry_path, registry)
     for role in ["postgres", "clamav"]:
         image = images[role]
         native = inspect("image", image)["Config"]
@@ -173,7 +185,7 @@ done
         if role == "postgres":
             cmd += ["--user", "postgres", "--tmpfs", "/scratch:rw,noexec,nosuid,size=256m,mode=1777",
                     "--tmpfs", "/var/run/postgresql:rw,noexec,nosuid,size=1m,mode=1777",
-                    "--entrypoint", "/bin/sh", image, "-ceu", "initdb -D /scratch/pg -A trust >/scratch/init.log; exec postgres -D /scratch/pg -c listen_addresses=0.0.0.0 -c shared_buffers=32MB -c max_connections=30 -c unix_socket_directories=/var/run/postgresql"]
+                    "--entrypoint", "/bin/sh", image, "-ceu", f"initdb -D /scratch/pg -A trust >/scratch/init.log; printf '%s\\n' {shlex.quote(hba_rule)} >>/scratch/pg/pg_hba.conf; exec postgres -D /scratch/pg -c listen_addresses=0.0.0.0 -c shared_buffers=32MB -c max_connections=30 -c unix_socket_directories=/var/run/postgresql"]
         else:
             cmd += ["--user", "clamav", "--mount", f"type=bind,source={databases},target=/var/lib/clamav,readonly",
                     "--mount", f"type=bind,source={config},target=/qa-clamd.conf,readonly",
