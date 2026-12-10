@@ -21,14 +21,14 @@
 ```bash
 set -eu
 cd /root/Analyst-Lab
-umask 077
+umask 022
 python3 backend/tools/pilot.py status
 analyst_backup_result=$(python3 backend/tools/pilot.py backup)
 printf '%s\n' "$analyst_backup_result"
 analyst_backup=$(python3 -c 'import json,pathlib,sys; print(pathlib.Path(json.load(sys.stdin)["backup"]).name)' <<<"$analyst_backup_result")
 python3 backend/tools/pilot.py verify-backup --backup "$analyst_backup"
 analyst_private_bundle="/root/analyst-lab-before-public-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
-tar -C /root/Analyst-Lab -czf "$analyst_private_bundle" .local/pilot
+(umask 077; tar -C /root/Analyst-Lab -czf "$analyst_private_bundle" .local/pilot)
 chmod 0600 "$analyst_private_bundle"
 printf 'Verified backup: %s\nPrivate recovery archive: %s\n' "$analyst_backup" "$analyst_private_bundle"
 ```
@@ -38,10 +38,12 @@ printf 'Verified backup: %s\nPrivate recovery archive: %s\n' "$analyst_backup" "
 Продолжите в той же SSH-сессии. Не входите в приложение между backup и миграцией: изменение аккаунтов, сессий или тренировок делает копию устаревшей для этого допуска.
 
 ```bash
+umask 022
 test -z "$(git status --porcelain)"
 git fetch origin v2
 git switch v2
 git merge --ff-only origin/v2
+python3 backend/tools/repair_source_permissions.py
 python3 backend/tools/pilot.py migrate --backup "$analyst_backup"
 python3 backend/tools/pilot.py configure-public --origin https://analyst-lab.ru
 python3 backend/tools/pilot.py build
@@ -52,6 +54,26 @@ python3 backend/tools/pilot.py status
 `migrate` проверяет известный префикс migration ledger и SHA-256 исходных SQL, требует копию этой установки с успешным восстановлением, останавливает только API/nginx своей установки и сверяет текущие данные с backup. Недостающие миграции применяются одной транзакцией с тем же advisory lock, что у `upgrade_db.py`, и повторной проверкой ledger внутри неё. PostgreSQL container/image, volume и пароли не меняются. Если API/nginx уже остановлены для миграции, они остаются остановленными при успехе и ошибке до запуска проверенного релиза; при несовпадении снимка создайте и проверьте новую копию, не обходите допуск. Уже актуальная схема — безопасный повторный запуск без DDL. Не применяйте повторную инициализацию на существующую БД.
 
 Миграция `010_interviewer_role` добавляет роль `interviewer` и привязку создаваемых собеседований к автору. `configure-public` меняет только приватный manifest и создаёт `.local/pilot/analyst-lab-https.conf` (0600). Исходный manifest сохраняется один раз. Девять значений `compose.env`, пароли и данные сохраняются. Точный доверенный IP шлюза берётся из собственной сети `frontplane`; доверие целой подсети не допускается. Сборка использует отдельные теги `public-postgres`, `public-api`, `public-nginx`, поэтому приватные образы остаются. Полная исходная сборка требует 8 GiB свободного места.
+
+## PermissionError при запуске API после сборки от root
+
+Если API перезапускается с `PermissionError: [Errno 13] Permission denied: '/app/backend/app/core/config.py'`, проверьте права исходников. Предыдущий вариант инструкции оставлял `umask 077` перед Git checkout: новые файлы получали0600, каталоги0700, а Docker COPY сохранял эти права. Пользователь10001 внутри API не мог их прочитать. Исправленная инструкция использует022 для исходников, а077 применяется только внутри создания приватного архива.
+
+Для уже затронутой установки восстановите права по Git index и пересоберите образы:
+
+```bash
+cd /root/Analyst-Lab
+umask 022
+git pull --ff-only origin v2
+python3 backend/tools/repair_source_permissions.py
+python3 backend/tools/pilot.py build
+python3 backend/tools/pilot.py start
+python3 backend/tools/pilot.py status
+```
+
+Утилита сохраняет содержимое файлов, восстанавливает0644/0755 для обычных отслеживаемых исходников и0755 для их родительских каталогов. Приватные файлы установки, `.local/pilot`, `.git` и SSH-ключи не нормализуются. Подменённые ссылки, неподдерживаемые типы и неразрешённые состояния Git вызывают отказ. Простая смена shell umask не исправляет уже созданные файлы; перезапуск старого образа также сохраняет его прежние права.
+
+Дождитесь `healthy` у nginx/API/PostgreSQL/Redis, затем повторите `python3 backend/tools/pilot.py interviewer`. Восстановление прав и сборка не требуют повторной миграции или инициализации базы. Существующий HTTPS-vhost остаётся прежним; если он ещё отдаёт заглушку, подключите proxy по разделу ниже после успешного старта.
 
 ## Роль «Собеседующий»
 

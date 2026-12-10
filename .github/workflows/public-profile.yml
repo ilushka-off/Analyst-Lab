@@ -70,6 +70,11 @@ jobs:
           python3 scripts/qa/public-ci.py run \
             --output "$RUNNER_TEMP/public-profile" \
             --architecture "$ARCH" --revision "$GITHUB_SHA" --execute
+      - name: Check host source-permission recovery
+        run: |
+          backend/.venv/bin/python -m pytest -p no:cacheprovider -c backend/pytest.ini \
+            backend/tools/tests/test_source_permissions.py \
+            --junitxml "$RUNNER_TEMP/public-source-permissions.xml"
       - name: Clean only owned CI resources
         if: always()
         run: python3 scripts/qa/public-ci.py cleanup --output "$RUNNER_TEMP/public-profile" --execute
@@ -94,5 +99,6 @@ jobs:
             ${{ runner.temp }}/public-profile/tests.log
             ${{ runner.temp }}/public-profile/tests.xml
             ${{ runner.temp }}/public-node.log
+            ${{ runner.temp }}/public-source-permissions.xml
           if-no-files-found: warn
           retention-days: 14
