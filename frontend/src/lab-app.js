@@ -435,7 +435,7 @@ async function renderPreview() {
   $('labExportSvg').disabled = true;
   try {
     if (lab === 'broker') {
-      if (!brokerController) brokerController = mountBrokerSimulator($('labPreview'), { getSource: () => state.source, setSource: next => setSource(next, { notify: true }), isLocked: () => !editable() });
+      if (!brokerController) brokerController = mountBrokerSimulator($('labPreview'), { getSource: () => state.source, setSource: next => setSource(next, { notify: true }), isLocked: () => !editable(), getContextKey: () => JSON.stringify([domainId, exercise?.id, bridgeStage, bridgeAttempt]) });
       brokerController.render(); diagnostics([], [], 'Учебная симуляция доставки сообщений. Изменения и журнал сохраняются вместе с решением.'); return;
     }
     if (lab === 'bpmn') { await renderBpmn(version); if (version === renderVersion) $('labExportSvg').disabled = !modeler; return; }

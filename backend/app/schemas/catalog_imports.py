@@ -88,6 +88,9 @@ def validate_package(value):
              'minutes':minutes,'format':fmt if isinstance(fmt,str)else '', 'starter':text(x.get('starter',''),p+'.starter',60000),
              'checklist':texts(x.get('checklist',[]),p+'.checklist',50,1000),
              'changeRequest':text(x.get('changeRequest',''),p+'.changeRequest',6000)}
+        if row['lab']=='broker':
+            from app.schemas.broker_scenario import broker_starter_errors
+            errors.extend(broker_starter_errors(row['starter'],p+'.starter'))
         for name in ('reviewMaterials','caseMaterials'):
             if name in x:row[name]=materials(x[name],p+'.'+name)
         key=(row['lab'],row['domainId'],row['id'])

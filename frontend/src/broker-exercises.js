@@ -1,5 +1,5 @@
 import { GRADES, isGrade } from './grades.js';
-import { createBrokerDocument } from './broker-simulator.js';
+import { createBrokerDocument, createKafkaClusterDocument } from './broker-simulator.js';
 
 const CONTEXT = Object.freeze({
   bookstore: { title: 'Книжный магазин', object: 'заказ', event: 'order.created', key: 'orderId', topic: 'orders', worker: 'fulfilment', reader: 'notifications', fault: 'уведомление о заказе не должно отправляться повторно' },
@@ -127,9 +127,51 @@ export function buildBrokerExercise(domainId, level, domainMetadata, broker = LE
     description: item.task + scope, starter: counterpartStarter(c, level, broker), checklist: item.checklist };
 }
 
+
+/** Cluster exercises use a new document version; legacy briefs and defaults stay intact. */
+export function buildKafkaClusterExercise(domainId, level, domainMetadata) {
+  const c = context(domainId, domainMetadata);
+  if (!c || !isGrade(level)) return undefined;
+  const variants = {
+    junior: {
+      title: 'Kafka Cluster: партиции, реплики и первый отказ',
+      task: `Сервис публикует событие ${c.event} об объекте «${c.object}». Изучите карту двух партиций и двух брокеров: определите лидера и follower каждой партиции. Опубликуйте сообщение в выбранную партицию, сравните producer acknowledgement с доступностью записи для потребителя, затем выполните репликацию follower. Получите, обработайте и закоммитьте запись. После этого остановите текущего лидера выбранной партиции и проверьте, где находится сохранённая запись и кто стал новым лидером. Верните брокер и выполните синхронизацию. Свяжите ключ, партицию и реплики с порядком и сохранностью события; изменение исходной конфигурации не является миграцией живого топика.`,
+      checklist: ['Лидер, follower и назначения партиций найдены на карте.', 'Отдельно показаны публикация, репликация, получение и consumer commit.', 'Отказ и возврат одного брокера воспроизведены после репликации.', 'Вывод о сохранности привязан к фактическим копиям и журналу.'],
+    },
+    middle: {
+      title: 'Kafka Cluster: ISR, minISR и доступность записи',
+      task: `Для событий ${c.event} настроены три брокера, replication factor 3, minISR 2 и acks=all. Опубликуйте сообщение и сначала синхронизируйте только одного follower. Сравните состояние producer request, текущий ISR, LEO реплик и high watermark; затем синхронизируйте оставшегося участника ISR и проверьте чтение. Остановите одного брокера, повторите публикацию и репликацию. Затем остановите ещё одного и проверьте следующую попытку записи. Верните брокеры, синхронизируйте их и восстановите приём событий. Объясните различие minISR, состава ISR, подтверждения producer и consumer commit.`,
+      checklist: ['Ожидание acks=all сопоставлено со всем текущим ISR, а не только с minISR.', 'Проверены отказ одного и двух брокеров и судьба каждой попытки публикации.', 'Отставшая вернувшаяся реплика синхронизирована перед возвратом в ISR.', 'Producer acknowledgement, high watermark и offsets потребителя рассматриваются раздельно.'],
+    },
+    middle_plus: {
+      title: 'Kafka Cluster: acks, потеря хвоста и восстановление',
+      task: `Повторная обработка события ${c.event} требует защиты: ${c.fault}. В первом прогоне оставьте acks=1. Опубликуйте запись и остановите её лидера до репликации на followers. Сопоставьте подтверждение producer, новый журнал и доступность записи потребителю; верните старый лидер и синхронизируйте расходящийся хвост. Сохраните версию результата. В отдельном прогоне с acks=all и minISR=2 воспроизведите ожидание репликации, отказ участника ISR и последующее восстановление. Отдельно проверьте acks=0 и сформулируйте, что знает producer о результате отправки. Объясните, почему отказ публикации или отсутствие подтверждения не доказывают отсутствие записи и как приложение организует безопасный повтор.`,
+      checklist: ['Подтверждённая лидером нереплицированная запись проверена при смене лидера.', 'Показано восстановление follower с согласованием расходящегося хвоста.', 'Сравниваются отдельные прогоны acks=0, 1 и all с сохранением результатов.', 'Предложены проверяемые границы безопасного повтора и бизнес-идемпотентности.'],
+    },
+    senior: {
+      title: 'Kafka Cluster: конфигурация и план отказоустойчивости',
+      task: `Для потока ${c.event} нужно обосновать доступность записи и допустимую потерю данных. Подготовьте независимые прогоны с разными числом партиций, replication factor, minISR и acks, сохраняя версии сценариев. Сравните RF=2/minISR=2 и RF=3/minISR=2 при последовательных отказах брокеров, отдельно проверьте конфигурацию minISR выше RF. Воспроизведите недоступность всех допустимых лидеров и восстановление с возвратом прежней ISR-реплики, затем синхронизацию остальных. Зафиксируйте состояние каждой producer attempt, high watermark, чтение ранее подтверждённых записей и committed offsets групп. Обоснуйте ключ, число партиций и план восстановления с учётом ${c.fault}; обозначьте допущения ручной репликации, clean election и отсутствия независимых failure domains в одном учебном процессе.`,
+      checklist: ['Сравниваются независимые конфигурации, а не переписывается история действующего топика.', 'Выбор RF, minISR и acks связан с доступностью, потерей данных и исходами producer attempts.', 'Проверены отсутствие лидера, clean failover и восстановление ISR без выдачи отставшей реплики за безопасного лидера.', 'План содержит доказательства сохранности и ограничения учебной модели; репликация не приравнивается к backup.'],
+    },
+  };
+  const item = variants[level];
+  const options = { topic: c.topic, partitions: level === 'junior' ? 2 : 3,
+    brokers: level === 'junior' ? ['broker-1', 'broker-2'] : ['broker-1', 'broker-2', 'broker-3'],
+    replicationFactor: level === 'junior' ? 2 : 3,
+    minInSyncReplicas: level === 'junior' ? 1 : 2, acks: level === 'middle_plus' ? 1 : 'all',
+    consumers: [{ id: 'consumer-1', group: c.worker }, { id: 'consumer-2', group: c.worker }] };
+  if (level === 'senior') options.consumers.push({ id: 'observer', group: c.reader });
+  return { id: `broker-${domainId}-cluster-${level}`, lab: 'broker', domainId,
+    title: item.title, level, minutes: level === 'junior' ? 15 : 20, format: 'json',
+    description: `${item.task}\n\nПредметная область: ${c.title}.\n\nРезультат: сохранённый JSON-сценарий V2 и объяснение наблюдений в комментарии к работе. Репликация выполняется явными учебными шагами; отказ брокера моделируется без потери его диска. Используются classic ISR и clean leader election. Сетевые задержки, время, ELR, unclean election, транзакции и гарантии реальной производительности не воспроизводятся.`,
+    starter: JSON.stringify(createKafkaClusterDocument(options), null, 2), checklist: item.checklist,
+    changeRequest: `Добавился независимый сервис чтения события ${c.event}. Покажите его consumer group, затем опишите, как выбранные RF/minISR/acks влияют на запись при отказе брокера и почему producer acknowledgement не означает выполнение бизнес-действия читателем.` };
+}
+
 export function getBrokerExercises(domainId, domainMetadata) {
   return GRADES.flatMap(({ id }) => [
     buildBrokerExercise(domainId, id, domainMetadata),
     buildBrokerExercise(domainId, id, domainMetadata, LEGACY_BROKERS[id] === 'kafka' ? 'rabbitmq' : 'kafka'),
+    buildKafkaClusterExercise(domainId, id, domainMetadata),
   ]).filter(Boolean);
 }

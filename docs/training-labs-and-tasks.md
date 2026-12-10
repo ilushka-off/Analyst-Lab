@@ -1,14 +1,14 @@
 # Лаборатории, предметные области и задачи Analyst Lab
 
-Срез встроенного каталога исходного кода на **10 декабря 2026 года**. Документ описывает доступные форматы тренировок и полные списки заданий по предметным областям. Пользовательские задания и настройки доступности, сохранённые администратором в рабочей БД, в этот срез не входят. Динамически импортируемые пакеты добавляются поверх встроенного каталога и не входят в счётчик 368.
+Срез встроенного каталога исходного кода на **10 декабря 2026 года**. Документ описывает доступные форматы тренировок и полные списки заданий по предметным областям. Пользовательские задания и настройки доступности, сохранённые администратором в рабочей БД, в этот срез не входят. Динамически импортируемые пакеты добавляются поверх встроенного каталога и не входят в счётчик 388.
 
-В каталоге **17 лабораторий**, **5 предметных областей**, **4 грейда** и **368 вариантов заданий**. Число 368 уже учитывает предметные области и грейды.
+В каталоге **17 лабораторий**, **5 предметных областей**, **4 грейда** и **388 вариантов заданий**. Число 388 уже учитывает предметные области и грейды.
 
 ## 1. Лаборатории и их назначение
 
 | Лаборатория | Для чего используется | Что получает студент в результате | Вариантов в каталоге |
 |---|---|---|---:|
-| **Broker Lab** (`broker`) | Тренировать доставку сообщений: Kafka — ключ, партиции, offsets и rebalance; RabbitMQ — direct routing, prefetch, ack/nack, повторы и DLQ. | Сохранённый JSON-сценарий с журналом и наблюдаемыми состояниями доставки. Реальный брокер не запускается. | 40 |
+| **Broker Lab** (`broker`) | Тренировать доставку сообщений: Kafka V1 — ключ, партиции, offsets и rebalance; Kafka V2 — реплики, ISR, acks и отказы брокеров; RabbitMQ — direct routing, prefetch, ack/nack, повторы и DLQ. | Сохранённый JSON-сценарий с журналом и наблюдаемыми состояниями доставки. Реальный брокер не запускается. | 60 |
 | **ER Lab** (`er`) | Проектировать модель данных по бизнес-условию: выделять сущности, ключи, обязательность и кратность связей, ограничения и историю изменений. | ER-модель в DBML и диаграмма с пояснением допущений. | 20 |
 | **SQL Lab** (`sql`) | Писать запросы к подготовленной предметной базе: фильтровать и связывать данные, считать агрегаты, обрабатывать отсутствие строк, одинаковые результаты и NULL. | SQL-запрос и результат на учебных данных PostgreSQL или SQLite. | 28 |
 | **API Lab** (`api`) | Проектировать HTTP API: операции, пути, параметры, модели запросов и ответов, ошибки, конфликты и поведение повторных запросов. | Контракт OpenAPI 3.1 в YAML/JSON, примеры и допущения. Реализация сервера в условие не входит. | 20 |
@@ -39,15 +39,15 @@
 
 ## 2. Предметные области и доступные задачи
 
-Все 17 лабораторий представлены во всех пяти областях. Для Broker Lab есть восемь вариантов на область: Kafka и RabbitMQ на каждом из четырёх грейдов. Для остальных не-SQL лабораторий есть четыре варианта по грейдам. В SQL количество упражнений зависит от области.
+Все 17 лабораторий представлены во всех пяти областях. Для Broker Lab есть двенадцать вариантов на область: Kafka V1, Kafka Cluster V2 и RabbitMQ на каждом из четырёх грейдов. Для остальных не-SQL лабораторий есть четыре варианта по грейдам. В SQL количество упражнений зависит от области.
 
 | Предметная область | О чём кейсы | Основные сущности базового контекста | ER/API и другие не-SQL варианты | SQL | Всего |
 |---|---|---|---:|---:|---:|
-| **Книжный магазин** (`bookstore`) | Магазин продаёт издания, хранит их на нескольких складах и выдаёт заказы через ПВЗ. Важны текущие остатки, состав заказа и цена на момент покупки. | Книги, Склады, Остатки, ПВЗ, Заказы, Позиции заказа | 68 | 7 | 75 |
-| **Бронирование услуг** (`booking`) | Клиенты записываются к специалистам на заранее созданные слоты услуг. Отмена сохраняется в истории, а освободившийся слот можно забронировать снова. | Услуги, Специалисты, Клиенты, Слоты, Бронирования | 68 | 6 | 74 |
-| **Доставка еды** (`delivery`) | Рестораны публикуют блюда, принимают заказы и передают их курьерам. Заказ относится к одному ресторану, а курьер может быть ещё не назначен. | Рестораны, Блюда, Заказы, Позиции заказа, Курьеры | 68 | 5 | 73 |
-| **Онлайн-обучение** (`learning`) | Студенты записываются на курсы и проходят уроки. Отдельно хранятся запись на курс и прогресс каждого урока, поэтому отсутствие прогресса не означает отсутствие записи. | Курсы, Уроки, Студенты, Записи на курс, Прогресс уроков | 68 | 5 | 73 |
-| **Складской учёт** (`warehouse`) | Товары хранятся на нескольких складах и поступают от поставщиков по приходным документам. Текущие остатки отделены от истории поступлений и могут быть нулевыми. | Товары, Склады, Остатки, Поставщики, Поступления, Позиции поступления | 68 | 5 | 73 |
+| **Книжный магазин** (`bookstore`) | Магазин продаёт издания, хранит их на нескольких складах и выдаёт заказы через ПВЗ. Важны текущие остатки, состав заказа и цена на момент покупки. | Книги, Склады, Остатки, ПВЗ, Заказы, Позиции заказа | 72 | 7 | 79 |
+| **Бронирование услуг** (`booking`) | Клиенты записываются к специалистам на заранее созданные слоты услуг. Отмена сохраняется в истории, а освободившийся слот можно забронировать снова. | Услуги, Специалисты, Клиенты, Слоты, Бронирования | 72 | 6 | 78 |
+| **Доставка еды** (`delivery`) | Рестораны публикуют блюда, принимают заказы и передают их курьерам. Заказ относится к одному ресторану, а курьер может быть ещё не назначен. | Рестораны, Блюда, Заказы, Позиции заказа, Курьеры | 72 | 5 | 77 |
+| **Онлайн-обучение** (`learning`) | Студенты записываются на курсы и проходят уроки. Отдельно хранятся запись на курс и прогресс каждого урока, поэтому отсутствие прогресса не означает отсутствие записи. | Курсы, Уроки, Студенты, Записи на курс, Прогресс уроков | 72 | 5 | 77 |
+| **Складской учёт** (`warehouse`) | Товары хранятся на нескольких складах и поступают от поставщиков по приходным документам. Текущие остатки отделены от истории поступлений и могут быть нулевыми. | Товары, Склады, Остатки, Поставщики, Поступления, Позиции поступления | 72 | 5 | 77 |
 
 Ниже — полные названия встроенных заданий. Для поиска и сопоставления с кодом приведены их ID. Время — значение по умолчанию из каталога, а не обязательный регламент школы.
 
@@ -61,12 +61,16 @@
 |---|---|---|---:|---|
 | Broker Lab | Kafka: ключ, партиция и offset | Junior | 15 | `broker-bookstore-junior` |
 | Broker Lab | RabbitMQ: exchange, очередь и ack | Junior | 15 | `broker-bookstore-rabbitmq-junior` |
+| Broker Lab | Kafka Cluster: партиции, реплики и первый отказ | Junior | 15 | `broker-bookstore-cluster-junior` |
 | Broker Lab | RabbitMQ: ack, prefetch и повтор доставки | Middle | 20 | `broker-bookstore-middle` |
 | Broker Lab | Kafka: commit и повтор после сбоя | Middle | 20 | `broker-bookstore-kafka-middle` |
+| Broker Lab | Kafka Cluster: ISR, minISR и доступность записи | Middle | 20 | `broker-bookstore-cluster-middle` |
 | Broker Lab | Kafka: сбой, rebalance и независимые группы | Middle+ | 20 | `broker-bookstore-middle_plus` |
 | Broker Lab | RabbitMQ: конкурирующие потребители и DLQ | Middle+ | 20 | `broker-bookstore-rabbitmq-middle_plus` |
+| Broker Lab | Kafka Cluster: acks, потеря хвоста и восстановление | Middle+ | 20 | `broker-bookstore-cluster-middle_plus` |
 | Broker Lab | RabbitMQ: маршрутизация, конкуренция и DLQ | Senior | 20 | `broker-bookstore-senior` |
 | Broker Lab | Kafka: перекос ключей и восстановление групп | Senior | 20 | `broker-bookstore-kafka-senior` |
+| Broker Lab | Kafka Cluster: конфигурация и план отказоустойчивости | Senior | 20 | `broker-bookstore-cluster-senior` |
 | ER Lab | Каталог книг и авторов | Junior | 15 | `er-bookstore-junior` |
 | ER Lab | Интернет-магазин книг | Middle | 20 | `er-bookstore-middle` |
 | ER Lab | Резервы книг и доступный остаток | Middle+ | 20 | `er-bookstore-middle_plus` |
@@ -143,12 +147,16 @@
 |---|---|---|---:|---|
 | Broker Lab | Kafka: ключ, партиция и offset | Junior | 15 | `broker-booking-junior` |
 | Broker Lab | RabbitMQ: exchange, очередь и ack | Junior | 15 | `broker-booking-rabbitmq-junior` |
+| Broker Lab | Kafka Cluster: партиции, реплики и первый отказ | Junior | 15 | `broker-booking-cluster-junior` |
 | Broker Lab | RabbitMQ: ack, prefetch и повтор доставки | Middle | 20 | `broker-booking-middle` |
 | Broker Lab | Kafka: commit и повтор после сбоя | Middle | 20 | `broker-booking-kafka-middle` |
+| Broker Lab | Kafka Cluster: ISR, minISR и доступность записи | Middle | 20 | `broker-booking-cluster-middle` |
 | Broker Lab | Kafka: сбой, rebalance и независимые группы | Middle+ | 20 | `broker-booking-middle_plus` |
 | Broker Lab | RabbitMQ: конкурирующие потребители и DLQ | Middle+ | 20 | `broker-booking-rabbitmq-middle_plus` |
+| Broker Lab | Kafka Cluster: acks, потеря хвоста и восстановление | Middle+ | 20 | `broker-booking-cluster-middle_plus` |
 | Broker Lab | RabbitMQ: маршрутизация, конкуренция и DLQ | Senior | 20 | `broker-booking-senior` |
 | Broker Lab | Kafka: перекос ключей и восстановление групп | Senior | 20 | `broker-booking-kafka-senior` |
+| Broker Lab | Kafka Cluster: конфигурация и план отказоустойчивости | Senior | 20 | `broker-booking-cluster-senior` |
 | ER Lab | Услуги и специалисты | Junior | 15 | `er-booking-junior` |
 | ER Lab | Бронирование услуг | Middle | 20 | `er-booking-middle` |
 | ER Lab | Временное удержание слота и бронь | Middle+ | 20 | `er-booking-middle_plus` |
@@ -224,12 +232,16 @@
 |---|---|---|---:|---|
 | Broker Lab | Kafka: ключ, партиция и offset | Junior | 15 | `broker-delivery-junior` |
 | Broker Lab | RabbitMQ: exchange, очередь и ack | Junior | 15 | `broker-delivery-rabbitmq-junior` |
+| Broker Lab | Kafka Cluster: партиции, реплики и первый отказ | Junior | 15 | `broker-delivery-cluster-junior` |
 | Broker Lab | RabbitMQ: ack, prefetch и повтор доставки | Middle | 20 | `broker-delivery-middle` |
 | Broker Lab | Kafka: commit и повтор после сбоя | Middle | 20 | `broker-delivery-kafka-middle` |
+| Broker Lab | Kafka Cluster: ISR, minISR и доступность записи | Middle | 20 | `broker-delivery-cluster-middle` |
 | Broker Lab | Kafka: сбой, rebalance и независимые группы | Middle+ | 20 | `broker-delivery-middle_plus` |
 | Broker Lab | RabbitMQ: конкурирующие потребители и DLQ | Middle+ | 20 | `broker-delivery-rabbitmq-middle_plus` |
+| Broker Lab | Kafka Cluster: acks, потеря хвоста и восстановление | Middle+ | 20 | `broker-delivery-cluster-middle_plus` |
 | Broker Lab | RabbitMQ: маршрутизация, конкуренция и DLQ | Senior | 20 | `broker-delivery-senior` |
 | Broker Lab | Kafka: перекос ключей и восстановление групп | Senior | 20 | `broker-delivery-kafka-senior` |
+| Broker Lab | Kafka Cluster: конфигурация и план отказоустойчивости | Senior | 20 | `broker-delivery-cluster-senior` |
 | ER Lab | Ресторан и позиции заказа | Junior | 15 | `er-delivery-junior` |
 | ER Lab | Доставка еды из ресторанов | Middle | 20 | `er-delivery-middle` |
 | ER Lab | История назначений курьеров | Middle+ | 20 | `er-delivery-middle_plus` |
@@ -304,12 +316,16 @@
 |---|---|---|---:|---|
 | Broker Lab | Kafka: ключ, партиция и offset | Junior | 15 | `broker-learning-junior` |
 | Broker Lab | RabbitMQ: exchange, очередь и ack | Junior | 15 | `broker-learning-rabbitmq-junior` |
+| Broker Lab | Kafka Cluster: партиции, реплики и первый отказ | Junior | 15 | `broker-learning-cluster-junior` |
 | Broker Lab | RabbitMQ: ack, prefetch и повтор доставки | Middle | 20 | `broker-learning-middle` |
 | Broker Lab | Kafka: commit и повтор после сбоя | Middle | 20 | `broker-learning-kafka-middle` |
+| Broker Lab | Kafka Cluster: ISR, minISR и доступность записи | Middle | 20 | `broker-learning-cluster-middle` |
 | Broker Lab | Kafka: сбой, rebalance и независимые группы | Middle+ | 20 | `broker-learning-middle_plus` |
 | Broker Lab | RabbitMQ: конкурирующие потребители и DLQ | Middle+ | 20 | `broker-learning-rabbitmq-middle_plus` |
+| Broker Lab | Kafka Cluster: acks, потеря хвоста и восстановление | Middle+ | 20 | `broker-learning-cluster-middle_plus` |
 | Broker Lab | RabbitMQ: маршрутизация, конкуренция и DLQ | Senior | 20 | `broker-learning-senior` |
 | Broker Lab | Kafka: перекос ключей и восстановление групп | Senior | 20 | `broker-learning-kafka-senior` |
+| Broker Lab | Kafka Cluster: конфигурация и план отказоустойчивости | Senior | 20 | `broker-learning-cluster-senior` |
 | ER Lab | Курсы, уроки и записи студентов | Junior | 15 | `er-learning-junior` |
 | ER Lab | Курсы и прогресс обучения | Middle | 20 | `er-learning-middle` |
 | ER Lab | Версии работы и решения куратора | Middle+ | 20 | `er-learning-middle_plus` |
@@ -384,12 +400,16 @@
 |---|---|---|---:|---|
 | Broker Lab | Kafka: ключ, партиция и offset | Junior | 15 | `broker-warehouse-junior` |
 | Broker Lab | RabbitMQ: exchange, очередь и ack | Junior | 15 | `broker-warehouse-rabbitmq-junior` |
+| Broker Lab | Kafka Cluster: партиции, реплики и первый отказ | Junior | 15 | `broker-warehouse-cluster-junior` |
 | Broker Lab | RabbitMQ: ack, prefetch и повтор доставки | Middle | 20 | `broker-warehouse-middle` |
 | Broker Lab | Kafka: commit и повтор после сбоя | Middle | 20 | `broker-warehouse-kafka-middle` |
+| Broker Lab | Kafka Cluster: ISR, minISR и доступность записи | Middle | 20 | `broker-warehouse-cluster-middle` |
 | Broker Lab | Kafka: сбой, rebalance и независимые группы | Middle+ | 20 | `broker-warehouse-middle_plus` |
 | Broker Lab | RabbitMQ: конкурирующие потребители и DLQ | Middle+ | 20 | `broker-warehouse-rabbitmq-middle_plus` |
+| Broker Lab | Kafka Cluster: acks, потеря хвоста и восстановление | Middle+ | 20 | `broker-warehouse-cluster-middle_plus` |
 | Broker Lab | RabbitMQ: маршрутизация, конкуренция и DLQ | Senior | 20 | `broker-warehouse-senior` |
 | Broker Lab | Kafka: перекос ключей и восстановление групп | Senior | 20 | `broker-warehouse-kafka-senior` |
+| Broker Lab | Kafka Cluster: конфигурация и план отказоустойчивости | Senior | 20 | `broker-warehouse-cluster-senior` |
 | ER Lab | Товары на складах | Junior | 15 | `er-warehouse-junior` |
 | ER Lab | Остатки и поступления товаров | Middle | 20 | `er-warehouse-middle` |
 | ER Lab | Проведение документа и журнал движений | Middle+ | 20 | `er-warehouse-middle_plus` |
@@ -463,9 +483,9 @@
 | ER, API, Sequence, Requirements, Review, Integration, State, BPMN, Architecture | Условия выбираются по лаборатории и предметной области. Для ER/API базовый Middle берётся из описания области, остальные грейды — из дополнительных сценариев. | Меняются сценарий, ограничения и ожидаемая глубина результата. | 180 |
 | Debug, Test Design, Change Impact | Для каждой области задан исходный бизнес-кейс и материалы. Общий генератор добавляет глубину разбора по грейду. | Название может повторяться, но ID, ожидаемый объём и материалы/условия уровня различаются. Это варианты одного контекста, а не четыре независимых бизнес-кейса. | 60 |
 | Customer, Observability, Data Flow | Общие генераторы используют предметные факты, операцию, источники и потребителей своей области. | Усложняются вопросы к заказчику, анализ наблюдаемости либо поток данных и требования к нему. | 60 |
-| Broker | Один контекст области, по нейтральному JSON-профилю Kafka и RabbitMQ на каждом грейде и последовательность действий в симуляторе. | Восемь вариантов на область: пять областей × четыре грейда × два брокера. Глубина меняется от доставки и подтверждения к сбоям, независимым группам/очередям и восстановлению. | 40 |
+| Broker | Один контекст области, по нейтральному JSON-профилю Kafka и RabbitMQ на каждом грейде и последовательность действий в симуляторе. | Двенадцать вариантов на область: пять областей × четыре грейда × три учебных профиля. Глубина меняется от доставки и подтверждения к сбоям, независимым группам/очередям и восстановлению. | 60 |
 | SQL | Подготовленные схемы, данные и упражнения по каждой области. | Упражнения распределены по четырём грейдам; у одной области может быть несколько задач одного грейда. | 28 |
-| **Итого** | **Все области и грейды уже включены** | **Повторно умножать на 5 областей или 4 грейда не нужно** | **368** |
+| **Итого** | **Все области и грейды уже включены** | **Повторно умножать на 5 областей или 4 грейда не нужно** | **388** |
 
 Customer Lab использует учебные факты кейса и локальный inference-сервис. Наличие задания в каталоге само по себе не подтверждает доступность модели в конкретном запущенном окружении.
 

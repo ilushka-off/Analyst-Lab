@@ -1,3 +1,4 @@
+import { kafkaClusterDefaults, validateKafkaClusterDocument, replayKafkaCluster } from './kafka-cluster.js';
 /** Bounded teaching model; it does not connect to a real broker.
  * Kafka: classic consumer groups, eager rebalances, one record per poll.
  * RabbitMQ: direct exchange, manual acknowledgements, one channel per consumer.
@@ -71,7 +72,11 @@ export function parseBrokerDocument(source) {
   validateJson(document);
   if (JSON.stringify(document).length > BROKER_LIMITS.source) fail('$', 'сценарий превышает 100000 символов');
   object(document, '$', ['version', 'broker', 'config', 'actions']);
-  if (document.version !== 1) fail('version', 'поддерживается версия 1');
+  if (document.version === 2) {
+    validateKafkaClusterDocument(document, { object, identifier, integer, list, text, unique, fail, limits: BROKER_LIMITS });
+    return JSON.parse(JSON.stringify(document));
+  }
+  if (document.version !== 1) fail('version', 'поддерживается версия 1 или Kafka версии 2');
   if (!['kafka', 'rabbitmq'].includes(document.broker)) fail('broker', 'выберите kafka или rabbitmq');
   const c = document.config;
   if (document.broker === 'kafka') {
@@ -108,6 +113,19 @@ export function parseBrokerDocument(source) {
     if (a.type === 'nack') bool(a.requeue, `${p}.requeue`);
   });
   return JSON.parse(JSON.stringify(document));
+}
+
+/** New cluster scenarios do not change the default version-one factories. */
+export function createKafkaClusterDocument(options = {}) {
+  validateJson(options); object(options, 'config', ['topic', 'partitions', 'consumers', 'brokers', 'replicationFactor', 'minInSyncReplicas', 'acks']);
+  return parseBrokerDocument({ version: 2, broker: 'kafka', config: { ...kafkaClusterDefaults(), ...options }, actions: [] });
+}
+export function configureKafkaCluster(source, options = {}) {
+  const document = parseBrokerDocument(source);
+  if (document.broker !== 'kafka') fail('broker', 'настройка кластера доступна только для Kafka');
+  if (document.actions.length) fail('actions', 'настройки применяются до первого шага; сначала сохраните текущий сценарий и начните новый');
+  validateJson(options); object(options, 'config', ['topic', 'partitions', 'consumers', 'brokers', 'replicationFactor', 'minInSyncReplicas', 'acks']);
+  return JSON.stringify(createKafkaClusterDocument({ ...document.config, ...options }), null, 2);
 }
 
 // A deliberately explicit educational partitioner, not a Kafka client algorithm.
@@ -220,6 +238,7 @@ function rabbitAction(state, config, a, stats) {
 
 export function replayBrokerSimulation(source) {
   const document = parseBrokerDocument(source), { broker, config } = document;
+  if (document.version === 2) return replayKafkaCluster(document, emptyStats());
   const state = broker === 'kafka' ? kafkaState(config) : rabbitState(config), stats = emptyStats(), log = [];
   for (const [i, action] of document.actions.entries()) {
     const result = broker === 'kafka' ? kafkaAction(state, config, action, stats) : rabbitAction(state, config, action, stats);

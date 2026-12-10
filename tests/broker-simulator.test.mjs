@@ -273,8 +273,8 @@ test('all built-in areas offer both brokers at every grade with neutral bounded 
   const ids = new Set();
   for (const domainId of BROKER_DOMAINS) {
     const exercises = getBrokerExercises(domainId);
-    assert.equal(exercises.length, 8);
-    assert.deepEqual(exercises.map(x => x.level), BROKER_GRADES.flatMap(grade => [grade, grade]));
+    assert.equal(exercises.length, 12);
+    assert.deepEqual(exercises.map(x => x.level), BROKER_GRADES.flatMap(grade => [grade, grade, grade]));
     for (const grade of BROKER_GRADES) {
       const pair = exercises.filter(x => x.level === grade);
       assert.deepEqual(new Set(pair.map(x => parseBrokerDocument(x.starter).broker)), new Set(['kafka', 'rabbitmq']));
@@ -282,7 +282,7 @@ test('all built-in areas offer both brokers at every grade with neutral bounded 
       assert.equal(parseBrokerDocument(pair[0].starter).broker, ORIGINAL_BROKERS[grade]);
       for (const broker of ['kafka', 'rabbitmq']) assert.deepEqual(
         buildBrokerExercise(domainId, grade, undefined, broker),
-        pair.find(x => parseBrokerDocument(x.starter).broker === broker));
+        pair.find(x => parseBrokerDocument(x.starter).version === 1 && parseBrokerDocument(x.starter).broker === broker));
     }
     for (const exercise of exercises) {
       const document = parseBrokerDocument(exercise.starter);
@@ -293,7 +293,7 @@ test('all built-in areas offer both brokers at every grade with neutral bounded 
       assert.equal(ids.has(exercise.id), false); ids.add(exercise.id);
     }
   }
-  assert.equal(ids.size, 40);
+  assert.equal(ids.size, 60);
 });
 
 test('all twenty original broker defaults retain their complete public DTO bytes', () => {

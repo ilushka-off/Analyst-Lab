@@ -1,9 +1,11 @@
+import { mountKafkaClusterConfiguration } from './kafka-cluster-ui.js';
 import { appendBrokerAction, parseBrokerDocument, replayBrokerSimulation, BROKER_LIMITS } from './broker-simulator.js';
 
 /** All state-changing controls append JSON actions to the existing lab source. */
-export function mountBrokerSimulator(container, { getSource, setSource, isLocked = () => true }) {
+export function mountBrokerSimulator(container, { getSource, setSource, isLocked = () => true, getContextKey = () => '' }) {
   const document = container.ownerDocument;
   let disposed = false, autoEventId = '', profileFingerprint = '', renderedKey = '', renderedRoot = null;
+  let simulationHost = null, configurationHost = null, configuration = null, contextKey = null;
   const element = (tag, cls, value) => { const e = document.createElement(tag); if (cls) e.className = cls; if (value !== undefined) e.textContent = String(value); return e; };
   const read = name => container.querySelector(`[data-broker-field="${name}"]`)?.value;
   function field(name, label, type, value, options = []) {
@@ -19,7 +21,7 @@ export function mountBrokerSimulator(container, { getSource, setSource, isLocked
   }
   function table(headers, rows, emptyText = 'Пока нет сообщений') {
     if (!rows.length) return element('p', 'broker-muted', emptyText);
-    const scroll = element('div', 'broker-table-scroll'), t = element('table', 'broker-table'), head = element('thead'), tr = element('tr'), body = element('tbody');
+    const scroll = element('div', 'broker-table-scroll'), t = element('table', 'broker-table' + (headers.length > 3 ? ' broker-wide-table' : '')), head = element('thead'), tr = element('tr'), body = element('tbody');
     for (const title of headers) { const th = element('th', '', title); th.scope = 'col'; tr.append(th); } head.append(tr);
     for (const row of rows) { const line = element('tr'); for (const value of row) line.append(element('td', '', value)); body.append(line); }
     t.append(head, body); scroll.append(t); return scroll;
@@ -34,8 +36,25 @@ export function mountBrokerSimulator(container, { getSource, setSource, isLocked
     const button = element('button', 'button outline broker-action', title); button.type = 'button'; button.dataset.brokerAction = type; button.disabled = isLocked();
     button.addEventListener('click', () => append(action())); return button;
   }
+  function ensureHosts(scenario) {
+    if (!simulationHost) simulationHost = element('div', 'broker-simulation-view');
+    if (scenario.broker === 'kafka') {
+      if (!configuration) {
+        configurationHost = element('section', 'broker-configuration-host');
+        configuration = mountKafkaClusterConfiguration(configurationHost, { getScenario: () => parseBrokerDocument(getSource()), getSource, setSource, isLocked });
+        container.replaceChildren(configurationHost, simulationHost);
+      } else {
+        if (configurationHost.parentNode !== container) container.append(configurationHost);
+        if (simulationHost.parentNode !== container) container.append(simulationHost);
+      }
+      configurationHost.hidden = false; configuration.update(scenario);
+    } else {
+      if (configuration) { configuration.dispose(); configuration = null; configurationHost = null; container.replaceChildren(simulationHost); }
+      else if (simulationHost.parentNode !== container) container.append(simulationHost);
+    }
+  }
   function controls(root, result, values) {
-    const nextEvent = `event-${result.stats.published + 1}`;
+    const nextEvent = `event-${(result.stats.publishAttempts ?? result.stats.published) + 1}`;
     const eventId = values.eventId && values.eventId !== autoEventId ? values.eventId : nextEvent; autoEventId = nextEvent;
     const producer = element('form', 'broker-publisher'); producer.append(element('h3', '', 'Публикация сообщения'));
     const inputs = element('div', 'broker-form-grid'); inputs.append(field('eventId', 'Идентификатор события', 'text', eventId));
@@ -69,11 +88,57 @@ export function mountBrokerSimulator(container, { getSource, setSource, isLocked
     consumption.append(element('p', 'broker-muted', result.broker === 'kafka' ? 'Poll перемещает позицию чтения. Commit сохраняет offset группы. Обработка моделирует отдельное бизнес-действие.' : `Prefetch ${result.config.prefetch} на потребителя. Каждый потребитель использует отдельный канал; delivery tag действует в его канале.`));
     root.append(consumption);
   }
+  function kafkaClusterView(root, result) {
+    const topology = element('section', 'kafka-cluster-view'); topology.dataset.kafkaTopology = '';
+    topology.append(element('h3', '', 'Карта кластера'), element('p', 'broker-muted', 'Leader принимает запись. Последователи копируют журнал отдельным шагом «Синхронизировать». ISR — текущие синхронные реплики; HW — граница видимых записей.'));
+    const brokers = element('div', 'kafka-brokers');
+    for (const broker of result.state.brokers) {
+      const card = element('article', 'kafka-broker' + (broker.active ? '' : ' offline')); card.dataset.kafkaBroker = broker.id;
+      card.append(element('h4', '', broker.id), element('p', 'kafka-broker-status', broker.active ? 'Работает' : 'Остановлен'));
+      const led = result.state.partitions.filter(partition => partition.leader === broker.id).map(partition => `p${partition.id}`);
+      card.append(element('p', 'broker-muted', led.length ? `Лидер: ${led.join(', ')}` : 'Лидерских партиций нет'));
+      const actions = element('div', 'broker-actions');
+      const fail = actionButton('broker-down', 'Остановить', () => ({ type: 'broker-down', broker: broker.id }));
+      const start = actionButton('broker-up', 'Запустить', () => ({ type: 'broker-up', broker: broker.id }));
+      const replicate = actionButton('replicate', 'Синхронизировать', () => ({ type: 'replicate', broker: broker.id }));
+      for (const button of [fail, start, replicate]) { button.dataset.kafkaBroker = broker.id; button.setAttribute('aria-label', button.textContent + ' брокер ' + broker.id); }
+      fail.disabled = isLocked() || !broker.active; start.disabled = isLocked() || broker.active; replicate.disabled = isLocked() || !broker.active;
+      actions.append(fail, start, replicate); card.append(actions); brokers.append(card);
+    }
+    topology.append(brokers);
+    const partitions = element('div', 'kafka-partitions');
+    for (const partition of result.state.partitions) {
+      const card = element('article', 'kafka-partition'); card.dataset.kafkaPartition = String(partition.id);
+      card.append(element('h4', '', `Партиция p${partition.id}`), element('p', 'kafka-partition-status', `Лидер: ${partition.leader || 'недоступен'} · ISR: ${partition.isr.join(', ') || 'пуст'} · HW: ${partition.highWatermark}`));
+      const replicas = element('div', 'kafka-replicas');
+      const leader = partition.replicas.find(replica => replica.broker === partition.leader);
+      for (const replica of partition.replicas) {
+        const role = replica.broker === partition.leader ? 'Leader' : 'Follower';
+        const chip = element('div', 'kafka-replica' + (role === 'Leader' ? ' leader' : '') + (replica.inSync ? ' in-sync' : ' out-of-sync') + (replica.online ? '' : ' offline'));
+        chip.dataset.kafkaReplica = replica.broker;
+        const lag = leader ? String(Math.max(0, leader.logEndOffset - (replica.matchOffset ?? replica.logEndOffset))) : '—';
+        chip.append(element('strong', '', replica.broker), element('span', '', `${role} · ${replica.online ? 'работает' : 'остановлена'}`), element('span', '', `${replica.inSync ? 'В ISR' : 'Вне ISR'} · LEO ${replica.logEndOffset} · совпадает ${replica.matchOffset ?? replica.logEndOffset} · lag ${lag}`)); replicas.append(chip);
+      }
+      card.append(replicas); partitions.append(card);
+    }
+    topology.append(partitions, element('p', 'broker-muted', 'При работающем лидере возвращённый брокер входит в ISR после синхронизации. Если лидера нет, подходящая бывшая ISR-реплика может восстановить лидерство. Отставшая реплика не выбирается лидером принудительно.'));
+    root.append(topology);
+  }
+  function producerResultsView(root, result) {
+    root.append(element('h3', '', 'Результаты публикаций'));
+    const labels = { pending: 'Ожидает репликации', acknowledged: 'Подтверждена producer', unconfirmed: 'Без подтверждения producer', failed: 'Ошибка публикации', lost: 'Утрачена после сбоя лидера' };
+    root.append(table(['Попытка / событие', 'Партиция / offset', 'acks', 'Результат producer', 'Наблюдение симулятора'], (result.producerResults || []).map(attempt => [`${attempt.id} · ${attempt.eventId}`, attempt.partition == null ? '—' : `p${attempt.partition} / ${attempt.offset ?? '—'}`, String(attempt.acks), labels[attempt.status] || attempt.status, [attempt.acknowledged ? 'ACK был получен' : '', attempt.lost ? 'Запись утрачена' : '', attempt.error || attempt.observation || ''].filter(Boolean).join('. ') || '—']), 'Публикаций ещё нет'));
+    root.append(element('p', 'broker-muted', 'acks=all ждёт все текущие ISR, а minISR задаёт нижнюю границу их количества. ACK producer, HW и committed offset потребителя обозначают разные события. acks=0 не даёт producer подтверждения доставки.'));
+    const stats = element('dl', 'broker-stats kafka-producer-stats');
+    for (const [key, title] of [['publishAttempts', 'Попыток публикации'], ['producerAcknowledged', 'Получено ACK producer'], ['producerPending', 'Ожидают подтверждения'], ['producerFailed', 'Ошибок producer'], ['producerUnconfirmed', 'Отправлено без ACK'], ['lostRecords', 'Утрачено записей'], ['leaderElections', 'Выборов лидера'], ['replicaSyncs', 'Синхронизаций реплик']]) stats.append(element('dt', '', title), element('dd', '', result.stats[key] ?? 0));
+    root.append(stats);
+  }
   function kafkaView(root, result) {
     root.append(element('h3', '', 'Партиции и записи'));
     root.append(element('p', 'broker-muted', `Топик: ${result.config.topic}. Записи сохраняются в журнале после commit.`));
-    const rows = result.state.partitions.flatMap(p => p.records.map(m => [p.id, m.offset, m.eventId, m.key || 'пустой ключ', payloadText(m.payload)]));
-    root.append(table(['Партиция', 'Offset', 'Событие', 'Ключ', 'Содержимое'], rows));
+    const cluster = Array.isArray(result.state.brokers);
+    const rows = result.state.partitions.flatMap(p => p.records.map(m => [p.id, m.offset, m.eventId, m.key || 'пустой ключ', payloadText(m.payload), ...(cluster ? [m.committed ? 'Видима по HW' : 'Ожидает репликации'] : [])]));
+    root.append(table(['Партиция', 'Offset', 'Событие', 'Ключ', 'Содержимое', ...(cluster ? ['Видимость записи'] : [])], rows));
     for (const group of result.state.groups) {
       root.append(element('h3', '', `Группа ${group.id}`));
       root.append(element('p', 'broker-muted', `Committed offsets (следующая запись): ${group.committed.map((v, p) => `p${p}=${v}`).join(', ')}`));
@@ -100,7 +165,14 @@ export function mountBrokerSimulator(container, { getSource, setSource, isLocked
     let values = Object.fromEntries(['eventId', 'key', 'partition', 'routingKey', 'payload', 'consumer', 'deliveryTag'].map(name => [name, read(name)]));
     let root;
     try {
+      const nextContext = String(getContextKey());
+      if (contextKey !== null && contextKey !== nextContext) {
+        configuration?.dispose(); configuration = null; configurationHost = null; simulationHost = null;
+        renderedKey = ''; renderedRoot = null; autoEventId = ''; profileFingerprint = ''; values = {}; container.replaceChildren();
+      }
+      contextKey = nextContext;
       const scenario = parseBrokerDocument(getSource());
+      ensureHosts(scenario);
       const fingerprint = JSON.stringify([scenario.broker, scenario.config]);
       const profileChanged = profileFingerprint !== fingerprint;
       if (profileChanged) values = {};
@@ -108,20 +180,24 @@ export function mountBrokerSimulator(container, { getSource, setSource, isLocked
       const key = JSON.stringify([scenario, Boolean(isLocked()), consumer]);
       // Formatting and parent save/lock notifications often repeat the same
       // scenario. Keep native controls and their focus while their view is unchanged.
-      if (key === renderedKey && renderedRoot?.parentNode === container) return;
+      if (key === renderedKey && renderedRoot?.parentNode === simulationHost && simulationHost.parentNode === container) return;
       const result = replayBrokerSimulation(scenario);
-      container.classList.add('broker-simulator'); container.replaceChildren();
-      root = element('div', 'broker-content'); container.append(root);
+      container.classList.add('broker-simulator'); simulationHost.replaceChildren();
+      root = element('div', 'broker-content'); simulationHost.append(root);
       if (profileChanged) autoEventId = '';
       profileFingerprint = fingerprint;
-      root.append(element('h2', '', result.broker === 'kafka' ? 'Симулятор Kafka' : 'Симулятор RabbitMQ'));
-      root.append(element('p', 'broker-scope', result.broker === 'kafka' ? 'Учебная модель classic consumer groups: одна запись за poll, eager rebalance. Ключ использует учебную хеш-функцию. Порядок сохраняется внутри партиции. Репликация и транзакции не моделируются.' : 'Учебная модель AMQP 0-9-1: direct exchange, manual ack и prefetch. Возврат помещает сообщение в начало очереди. Репликация, TTL и publisher confirms не моделируются.'));
+      root.append(element('h2', '', result.broker === 'kafka' ? scenario.version === 2 ? 'Учебный кластер Kafka' : 'Симулятор Kafka' : 'Симулятор RabbitMQ'));
+      root.append(element('p', 'broker-scope', result.broker === 'kafka' ? scenario.version === 2 ? 'Один топик, ручная репликация и classic consumer groups. Порядок сохраняется внутри партиции; получение, бизнес-обработка и commit выполняются отдельными шагами.' : 'Учебная модель classic consumer groups: одна запись за poll, eager rebalance. Ключ использует учебную хеш-функцию. Порядок сохраняется внутри партиции. Репликация и транзакции не моделируются.' : 'Учебная модель AMQP 0-9-1: direct exchange, manual ack и prefetch. Возврат помещает сообщение в начало очереди. Репликация, TTL и publisher confirms не моделируются.'));
       const error = element('p', 'broker-error'); error.dataset.brokerError = ''; error.setAttribute('role', 'alert'); error.hidden = true; root.append(error);
+      if (scenario.version === 2) {
+        root.append(element('p', 'kafka-cluster-scope', 'Модель классического ISR с ручной репликацией и чистым выбором лидера. ELR, сетевые таймеры, повреждение диска и транзакции требуют отдельной практики.'));
+        kafkaClusterView(root, result);
+      }
       controls(root, result, values);
       const stats = element('dl', 'broker-stats');
       for (const [key, title] of [['published', 'Публикаций'], ['deliveries', 'Доставок'], ['processed', 'Бизнес-обработок'], ['duplicates', 'Повторных обработок']]) { stats.append(element('dt', '', title), element('dd', '', result.stats[key])); }
       root.append(stats);
-      if (result.broker === 'kafka') kafkaView(root, result); else rabbitView(root, result);
+      if (result.broker === 'kafka') { kafkaView(root, result); if (scenario.version === 2) producerResultsView(root, result); } else rabbitView(root, result);
       const heading = element('div', 'broker-history-heading'); heading.append(element('h3', '', 'Журнал действий'));
       const undo = element('button', 'button outline', 'Убрать последний шаг'); undo.type = 'button'; undo.dataset.brokerAction = 'undo'; undo.disabled = isLocked() || !result.log.length;
       undo.addEventListener('click', () => { if (isLocked() || disposed) return; try { const doc = parseBrokerDocument(getSource()); doc.actions.pop(); setSource(JSON.stringify(doc, null, 2)); render(); } catch (error) { showError(error.message); } }); heading.append(undo); root.append(heading);
@@ -131,11 +207,14 @@ export function mountBrokerSimulator(container, { getSource, setSource, isLocked
       renderedKey = key; renderedRoot = root;
     } catch (error) {
       renderedKey = ''; renderedRoot = null;
-      container.classList.add('broker-simulator'); container.replaceChildren();
-      root = element('div', 'broker-content'); container.append(root);
+      if (configurationHost) configurationHost.hidden = true;
+      if (!simulationHost) simulationHost = element('div', 'broker-simulation-view');
+      if (simulationHost.parentNode !== container) container.append(simulationHost);
+      container.classList.add('broker-simulator'); simulationHost.replaceChildren();
+      root = element('div', 'broker-content'); simulationHost.append(root);
       const message = element('p', 'broker-error', error.message || 'Не удалось прочитать сценарий'); message.setAttribute('role', 'alert'); root.append(message, element('p', 'broker-muted', 'Исправьте JSON в редакторе. Предыдущий текст решения остаётся в редакторе.'));
     }
   }
   render();
-  return { render, dispose() { if (disposed) return; disposed = true; container.replaceChildren(); container.classList.remove('broker-simulator'); } };
+  return { render, dispose() { if (disposed) return; disposed = true; configuration?.dispose(); container.replaceChildren(); container.classList.remove('broker-simulator'); } };
 }

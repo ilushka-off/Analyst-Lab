@@ -17,7 +17,7 @@ test('all seventeen labs offer each of four grades in every domain with distinct
   for (const { id: lab } of MODULES) for (const domain of DOMAINS) {
     const exercises = getExercises(lab, domain.id);
     assert.deepEqual(GRADE_IDS.filter(grade => exercises.some(item => item.level === grade)), GRADE_IDS);
-    if (lab === 'broker') assert.equal(exercises.length, 8);
+    if (lab === 'broker') assert.equal(exercises.length, 12);
     else if (lab !== 'sql') assert.equal(exercises.length, 4);
     for (const item of exercises) {
       if (newLabs.includes(lab)) assert.equal(item.id, `${lab}-${domain.id}-${item.level}`);
@@ -33,14 +33,14 @@ test('all seventeen labs offer each of four grades in every domain with distinct
       assert.ok(!descriptions.has(item.description)); descriptions.add(item.description);
     }
   }
-  assert.equal(ids.size, 368);
+  assert.equal(ids.size, 388);
 });
 
-test('broker grade filters expose two exact selectable ids while defaults and old links stay stable', () => {
+test('broker grade filters expose three exact selectable profiles while defaults and old links stay stable', () => {
   for (const domain of DOMAINS) for (const grade of GRADE_IDS) {
     const pair = getExercises('broker', domain.id, grade);
-    assert.equal(pair.length, 2);
-    assert.deepEqual(new Set(pair.map(item => JSON.parse(item.starter).broker)), new Set(['kafka', 'rabbitmq']));
+    assert.equal(pair.length, 3);
+    assert.deepEqual(new Set(pair.map(item => { const doc = JSON.parse(item.starter); return doc.broker + ':' + doc.version; })), new Set(['kafka:1', 'rabbitmq:1', 'kafka:2']));
     assert.equal(buildExercise('broker', domain.id, grade).id, `broker-${domain.id}-${grade}`);
     for (const item of pair) assert.deepEqual(getExercise('broker', domain.id, item.id), item);
   }
