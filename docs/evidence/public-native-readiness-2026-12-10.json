@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "scope": "analyst-public-v1",
   "gateId": "public-native-runtime",
-  "accepted": false,
+  "accepted": true,
   "reviewedOn": "2026-12-10",
-  "status": "public-c-only-candidates-await-native-ci-and-final-vendor-review",
+  "status": "accepted-public-runtime-exclusions-and-bound-native-entrypoints",
   "sourceSha256": {
     ".dockerignore": "424f462639db047891e7c1291ec8cff29738f080c7cda32965cf7392abbe3bf2",
     "backend/app/__init__.py": "11343ea7b50112aaa018a6e6d3687561a1db5e64062f3ea603b232dff18020cb",
@@ -132,12 +132,19 @@
     "configs/postgres/01-init.sh": "a8675f28c26d62500465a08dcf384f695f8917b67acdffcb5ca7f263953117c4",
     "configs/redis/entrypoint.sh": "6819a7728946a731de4fb6f11104473cb4b503ebad4e22fcccd459e63373f2c8"
   },
-  "acceptedPackageInventories": {},
-  "reviewedArm64PackageInventories": {
-    "api": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e",
-    "postgres": "eb4392224da3e6cb07fb3719102f325730312e978026cfcaf261f09cf064bdb6",
-    "nginx": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
-    "redis": "da7f2df8faa6a1a578c577f5c65fac220ac99de18db71c926330b17f55cd4bd4"
+  "acceptedPackageInventories": {
+    "linux/amd64": {
+      "api": "713700b84b8353fb410091a6e330ee23f0381baf27f5839c40bc28747df0c7de",
+      "postgres": "f2c523d093a5324c4a90a4798c7ec2eb5849d1538e7495074314d3e8784bd57b",
+      "nginx": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+      "redis": "e62e6b7699ea22409ccf747ed6376e6f95f562836f03f653a1835635077edae8"
+    },
+    "linux/arm64": {
+      "api": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e",
+      "postgres": "3a2fc0f59a37b5a6b9cfb684b538b342424504534a9f7c01911bd6d1107905df",
+      "nginx": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+      "redis": "da7f2df8faa6a1a578c577f5c65fac220ac99de18db71c926330b17f55cd4bd4"
+    }
   },
   "scopeOfReview": "Supported public HTTP interfaces, not arbitrary SQL/database-wire clients or a compromised internal service. Vulnerable libraries are not declared patched by an interface exclusion.",
   "requiredConditions": [
@@ -146,80 +153,30 @@
     "Fixed parameterized SQL; student SQL remains browser-local",
     "API gssencmode=disable and client_encoding=UTF8; PostgreSQL C.UTF-8/jit=off",
     "Any new handler, dependency, execution route or source change invalidates this review",
-    "Clean exact Git HEAD; API/nginx/PostgreSQL project source revision labels must match before image probes. Redis remains the separately pinned upstream image."
+    "Clean exact Git HEAD; API/nginx/PostgreSQL project source revision labels must match before image probes. Redis remains the separately pinned upstream image.",
+    "PostgreSQL18.7 C-only source configuration with native XML/ICU/LLVM/readline/GSS/LDAP excluded; actual compiled ELF fingerprint and bytes must match acceptance.",
+    "Existing database passes the locale/provider/version/extensions/XML/ICU/preload/authentication/migration compatibility guard before image replacement.",
+    "Immutable public package tooling and compiled protobuf C++ backend excluded; libgcc_s remains for Rust/Pydantic."
   ],
   "references": [
     {
-      "path": "docs/evidence/public-image-inventory-arm64-2026-12-10.json",
-      "sha256": "e82b2a879a79fedc701b3da2df411ffff611a42dd9f9021ef64f04e48827d751"
-    },
-    {
-      "path": "docs/evidence/public-component-triage-arm64-2026-12-10.json",
-      "sha256": "a0002fb697e9642eb8bcf41598232ef0c91cc28392bb3fe74e15910c8e79a1d1"
-    },
-    {
-      "path": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
-      "sha256": "d41860eaf4312d64de88b9a54f97ac5b6ea39df97ffcdadead3a80d68fbc4411"
-    },
-    {
-      "path": "docs/evidence/public-compiler-component-review-2026-12-10.json",
-      "sha256": "9bc2da2d5ce09d206d4077a233dc2d83b42bda4ec003fbf3ce86633b83cf441a"
-    },
-    {
-      "path": "docs/evidence/public-vendor-feed-review-2026-12-10.json",
-      "sha256": "1e0b31e8330ff6cf85a433819d924f5faa1e448921eb719f646b4add2d5f2237"
-    },
-    {
-      "path": "docs/evidence/public-api-cpp-exclusion-2026-12-10.json",
-      "sha256": "b92a176d43d6f83601d19d3113b9d5e40ca6cd805465d9f77b2b9c8f434a9c2d"
+      "path": "docs/evidence/public-native-remediation-2026-12-10.json",
+      "sha256": "940fc74341d2e4aae9b8d611dfca0547038e1c46187d9fd85d6e1b92aaf6f933"
     }
   ],
   "limitations": [
-    "Native amd64 dependency acceptance is not granted.",
-    "Supported stable security/backports indexes provide no reviewed fixed libstdc++6 replacement for the recorded candidates.",
-    "Exact native CI/runtime proof and individual implementation/call-path dispositions are independent requirements.",
-    "Full/media production gates remain independent and open.",
-    "allOSFindingsClosed is not claimed."
+    "Acceptance is limited to the supported source-bound public profile; full/private production gates remain independent and open.",
+    "glibc tdelete is not declared patched; operator utilities, arbitrary SQL/database-wire clients or a compromised internal service are outside the accepted public-interface contract.",
+    "All OS findings are not claimed fixed. Dated vendor/component review remains component-specific.",
+    "Native candidate CI passed; subsequent closure CI must exercise the real accepted gate and exact-image admission.",
+    "VPS rollout, external backup and host HTTPS checks remain separate."
   ],
-  "unresolvedVendorCandidates": {
-    "roleSourceAdvisoryMatches": 14,
-    "uniqueAdvisoryIds": [
-      "CVE-2026-102010",
-      "CVE-2026-114690",
-      "CVE-2026-114691",
-      "CVE-2026-115455",
-      "CVE-2026-115456",
-      "CVE-2026-125709",
-      "CVE-2026-19542",
-      "CVE-2026-95619"
-    ],
-    "byRole": {
-      "api": [
-        "CVE-2026-102010",
-        "CVE-2026-114690",
-        "CVE-2026-114691",
-        "CVE-2026-115455",
-        "CVE-2026-115456",
-        "CVE-2026-125709",
-        "CVE-2026-95619"
-      ],
-      "postgres": [
-        "CVE-2026-102010",
-        "CVE-2026-114690",
-        "CVE-2026-114691",
-        "CVE-2026-115456",
-        "CVE-2026-125709",
-        "CVE-2026-95619",
-        "CVE-2026-19542"
-      ]
-    },
-    "semantics": "Unresolved applicability candidates, not demonstrated exploitable public vulnerabilities. Successful CI is not a disposition or a release waiver."
+  "acceptedPostgresELFInventories": {
+    "linux/amd64": "d7d1036248822179bbef9e68721d786b0842924b20ec64de544dce585ea4973d",
+    "linux/arm64": "49d20fc5c0dcda84bb0107274eeef75fecc108e941cda1ef918464b2b9435c2d"
   },
-  "acceptedPostgresELFInventories": {},
-  "candidateRemediation": {
-    "api": "Supported pure-Python protobuf; native UPB, C++ runtime and unused APT ELF consumers removed with guarded audit.",
-    "postgres": "Locked PostgreSQL18.7 public C-only source build on bookworm; original libc/en_US.utf8 retained, native XML/ICU/LLVM/readline/GSS/LDAP excluded.",
-    "dataCompatibility": "Read-only actual locale/extensions/ICU/XML/migration guard plus mandatory native transition/rollback and backup-restore acceptance.",
-    "status": "ARM64 full recipe API/PG builds, whole ELF audits, actual old-PGDATA transition/rollback and gzip/lz4/zstd restore passed. Awaiting fresh amd64/arm64 CI and final vendor review."
-  }
+  "allOSFindingsClosed": false,
+  "riskWaiver": false,
+  "resolvedFormerCandidateMatches": 14,
+  "nativeAcceptanceScope": "Source-bound supported four-service public HTTP profile on native amd64/arm64; vulnerable C++ implementations excluded and glibc tdelete interface paths excluded without claiming its library fixed."
 }

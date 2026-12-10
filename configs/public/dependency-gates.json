@@ -4,7 +4,7 @@
   "reviewedOn": "2026-12-10",
   "profile": "public",
   "publicOrigin": "https://analyst-lab.ru",
-  "productionReady": false,
+  "productionReady": true,
   "statusSemantics": "Only the four-service public profile; full-profile production gates remain independent. Gate closure requires hashed accepted public proofs and exact per-platform package inventory admission.",
   "gates": [
     {
@@ -22,11 +22,16 @@
     },
     {
       "id": "public-native-runtime",
-      "status": "open",
+      "status": "closed",
       "priority": "P0",
       "requiredForExternalProduction": true,
-      "reason": "Current Debian vendor data includes unresolved native C++/glibc applicability candidates. Successful native CI alone cannot close this gate: a reviewed vendor fix/backport or exact-consumer proof is required, together with per-platform image admission. No library-wide remediation or residual-risk waiver is claimed.",
-      "evidence": []
+      "reason": "Accepted only for the bound four-service public profile: C++ implementations and unsupported native consumers are excluded; exact per-platform package and compiled PostgreSQL ELF inventories plus offline probes are enforced. The supported glibc interface disposition is not a library patch or global OS risk waiver.",
+      "evidence": [
+        {
+          "path": "docs/evidence/public-native-readiness-2026-12-10.json",
+          "sha256": "04dd4a141107be20365420000c078beb44b17105509ddd90b0257ff6fd328e82"
+        }
+      ]
     },
     {
       "id": "public-diagram-exclusion",

@@ -1,0 +1,718 @@
+{
+  "schemaVersion": 1,
+  "scope": "public-postgres-native-implementation-exclusion-arm64",
+  "accepted": false,
+  "acceptedBoundedReview": true,
+  "releaseAccepted": false,
+  "externalProductionAccepted": false,
+  "allOSFindingsClosed": false,
+  "riskWaiver": false,
+  "reviewedOn": "2026-12-10",
+  "reviewedAt": "2026-12-10T15:25:09.712610+00:00",
+  "target": {
+    "imageId": "sha256:c8d8da900e20e08ee6f0e3f6498c07cb532c12eeefabe1745d6766afed52adde",
+    "architecture": "linux/arm64",
+    "sourceRevision": "working-tree",
+    "releaseEligible": false,
+    "reason": "The audited local candidate is labeled working-tree; clean committed revision and fresh target-platform CI/admission remain required.",
+    "postgresVersion": "18.7",
+    "source": {
+      "url": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2",
+      "sha256": "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd",
+      "bytes": 23155657,
+      "checksumURL": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2.sha256"
+    },
+    "runtimeProvenanceSHA256": "18d4ad9689535159cf9afaad5746d84b279820c21f86097f0a94d6b9d3f640fb",
+    "nativeCppAuditSHA256": "faff490484a7d3ec3df42f7060446fbf089126a2880703e4245be5bca68005e5",
+    "completeELFManifestSHA256": "ef823848959edb79e1d38c01d3448e23610fd1996d8401ba37c903ecec3d0a00",
+    "packageInventorySHA256": "3a2fc0f59a37b5a6b9cfb684b538b342424504534a9f7c01911bd6d1107905df",
+    "artifactNames": [
+      "postgres-elf.json",
+      "runtime-provenance.json",
+      "runtime-native-cpp.json",
+      "runtime-packages.txt"
+    ]
+  },
+  "nativeFacts": {
+    "allImageELFFiles": 751,
+    "compiledPostgresELFFiles": 70,
+    "compiledPostgresELFInventorySha256": "49d20fc5c0dcda84bb0107274eeef75fecc108e941cda1ef918464b2b9435c2d",
+    "cpp": {
+      "schemaVersion": 1,
+      "scope": "public-native-cpp-exclusion",
+      "accepted": true,
+      "elfFilesChecked": 751,
+      "elfInventorySha256": "b257ea75a6946bff459cb395f905023e1e9d1e07245bf811232d0bba0cfb8fce",
+      "nativeCppFiles": [],
+      "libstdcppConsumers": [],
+      "cppSymbolFiles": [],
+      "libgccFiles": [
+        "/usr/lib/aarch64-linux-gnu/libgcc_s.so.1"
+      ],
+      "limits": "Merged runtime filesystem and ELF dependency/symbol inspection; not a claim that every GCC-source-group binary is vulnerable or that libgcc_s should be removed."
+    },
+    "nativeCppFilesRemoved": 32,
+    "packageMetadataPreserved": true,
+    "packageToolingAvailable": false,
+    "sourceBuildLanguage": "PostgreSQL core, libpq, PL/pgSQL and CLI binaries are built as C with the locked GCC C compilation recipe. The supported PostgreSQL native closure consists of glibc/loader/libm, OpenSSL, zlib, LZ4 and Zstandard plus PostgreSQL components; base utility dependencies are separately covered by the complete751-ELF inventory. Optional ICU/LLVM/readline/XML and third-party language bindings are excluded.",
+    "configureArguments": [
+      "--prefix=/usr",
+      "--bindir=/usr/lib/postgresql/18/bin",
+      "--libdir=/usr/lib/postgresql/18/lib",
+      "--datadir=/usr/share/postgresql/18",
+      "--includedir=/usr/include/postgresql/18",
+      "--sysconfdir=/etc/postgresql-common",
+      "--docdir=/usr/share/doc/postgresql-18",
+      "--mandir=/usr/share/postgresql/18/man",
+      "--with-system-tzdata=/usr/share/zoneinfo",
+      "--with-ssl=openssl",
+      "--with-lz4",
+      "--with-zstd",
+      "--without-icu",
+      "--without-readline",
+      "--without-llvm",
+      "--without-libxml",
+      "--without-libxslt",
+      "--without-gssapi",
+      "--without-ldap",
+      "--without-pam",
+      "--without-bsd-auth",
+      "--without-libcurl",
+      "--without-libnuma",
+      "--without-liburing",
+      "--without-perl",
+      "--without-python",
+      "--without-tcl",
+      "--disable-nls"
+    ],
+    "supportedEntrypoints": [
+      "/usr/lib/postgresql/18/bin/initdb",
+      "/usr/lib/postgresql/18/bin/pg_dump",
+      "/usr/lib/postgresql/18/bin/pg_restore",
+      "/usr/lib/postgresql/18/bin/postgres",
+      "/usr/lib/postgresql/18/bin/psql",
+      "/usr/lib/postgresql/18/lib/plpgsql.so"
+    ],
+    "supportedDependencyClosure": [
+      {
+        "path": "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+        "sha256": "312027017287ea3fe0b8ca1dd169cd78936938e3ea59e12f65b4843bd49ec529",
+        "bytes": 202912,
+        "needed": [],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "sha256": "1494cb5807f310eca95510e10c5fc6d7e16a63545e8180f270180dd0cf967633",
+        "bytes": 1651408,
+        "needed": [
+          "ld-linux-aarch64.so.1"
+        ],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/aarch64-linux-gnu/libcrypto.so.3",
+        "sha256": "322b1a55dbc35b68c19a72fea768c97a1b38e6afa72b84627327a443ee74912e",
+        "bytes": 4532392,
+        "needed": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6"
+        ],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/aarch64-linux-gnu/liblz4.so.1.9.4",
+        "sha256": "43109ed13afa34ff991ed73c4d520c5056378949b17d77c50d5773c5aa851439",
+        "bytes": 199056,
+        "needed": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6"
+        ],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/aarch64-linux-gnu/libm.so.6",
+        "sha256": "3c4cb3be0b974edf05f023f85ab15107fb5afc2687163593d0d4cf8e80c17b39",
+        "bytes": 591960,
+        "needed": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6"
+        ],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/aarch64-linux-gnu/libssl.so.3",
+        "sha256": "7b23bf339ecd38c0ad436243ab78ce0e748a3026c8d91fb45b72700546dbb9fe",
+        "bytes": 737192,
+        "needed": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6",
+          "libcrypto.so.3"
+        ],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/aarch64-linux-gnu/libz.so.1.2.13",
+        "sha256": "372789ae332c0eba267f3abf615817a038e3189957660ff29a93cf9435f63816",
+        "bytes": 133520,
+        "needed": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6"
+        ],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/aarch64-linux-gnu/libzstd.so.1.5.4",
+        "sha256": "525564ee5f48602447e47549b2a9f879fa1491154a539c78f129da4b26c285b5",
+        "bytes": 657352,
+        "needed": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6"
+        ],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/postgresql/18/bin/initdb",
+        "sha256": "920316c5587f042561c6d490973ea019ecc4cd5d80240bc97ddf86388d298998",
+        "bytes": 296656,
+        "needed": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6",
+          "libm.so.6",
+          "libpq.so.5"
+        ],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/postgresql/18/bin/pg_dump",
+        "sha256": "ac5f83eb07b77e72a8c75b93878c85c70d62c5ca5044793dadef4ba11ab6f6d3",
+        "bytes": 644360,
+        "needed": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6",
+          "libcrypto.so.3",
+          "liblz4.so.1",
+          "libpq.so.5",
+          "libz.so.1",
+          "libzstd.so.1"
+        ],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/postgresql/18/bin/pg_restore",
+        "sha256": "dd7224a7b02f72bc65f745f3a7970c8614a244b3f5aeb6d3a0f7c63e79f33fd9",
+        "bytes": 372504,
+        "needed": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6",
+          "libcrypto.so.3",
+          "liblz4.so.1",
+          "libpq.so.5",
+          "libz.so.1",
+          "libzstd.so.1"
+        ],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/postgresql/18/bin/postgres",
+        "sha256": "76188d004562d503d4d9bbb31f33d158c2584c0a6807f46e55ca3d8fec2f6157",
+        "bytes": 12537384,
+        "needed": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6",
+          "libcrypto.so.3",
+          "liblz4.so.1",
+          "libm.so.6",
+          "libssl.so.3",
+          "libz.so.1",
+          "libzstd.so.1"
+        ],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/postgresql/18/bin/psql",
+        "sha256": "305394de14cafb10685f56532837b67933fa118dd165f13194bf99eb57bd0ed8",
+        "bytes": 711400,
+        "needed": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6",
+          "libm.so.6",
+          "libpq.so.5"
+        ],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/postgresql/18/lib/libpq.so.5.18",
+        "sha256": "19dd766b6f8c28c4b902fa93693c9e5e3a0cf7dff4147efd34f09af9a7a10751",
+        "bytes": 437624,
+        "needed": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6",
+          "libcrypto.so.3",
+          "libm.so.6",
+          "libssl.so.3"
+        ],
+        "treeImports": []
+      },
+      {
+        "path": "/usr/lib/postgresql/18/lib/plpgsql.so",
+        "sha256": "87997dc183777fd48256826681d30bcca08b64a8532e7c98a6c6d088e31e00fe",
+        "bytes": 290704,
+        "needed": [
+          "ld-linux-aarch64.so.1",
+          "libc.so.6"
+        ],
+        "treeImports": []
+      }
+    ],
+    "supportedClosureTreeImports": [],
+    "allImageTreeApiConsumers": [
+      {
+        "path": "/usr/bin/hardlink",
+        "symbols": [
+          "tsearch",
+          "twalk"
+        ],
+        "sha256": "69067124674555facfe246192a4fc34a9a32888f717aaca6e0ed4cb0ddb2b193"
+      },
+      {
+        "path": "/usr/bin/iconv",
+        "symbols": [
+          "tsearch",
+          "twalk"
+        ],
+        "sha256": "53f163bbdcec9910d5d9730fc888e2f4328f0cef500f91d03aab9725022c600f"
+      },
+      {
+        "path": "/usr/bin/locale",
+        "symbols": [
+          "tfind",
+          "tsearch",
+          "twalk"
+        ],
+        "sha256": "fa768c6f6f6fa38d706f8de562ab30540b0ae3e2e65021aa819bc7b4f3da5b83"
+      },
+      {
+        "path": "/usr/bin/localedef",
+        "symbols": [
+          "tfind",
+          "tsearch"
+        ],
+        "sha256": "abc3b668a933df52f727fe88b5345635216b13e80be00f90d4552672502a5281"
+      },
+      {
+        "path": "/usr/bin/lslogins",
+        "symbols": [
+          "tdestroy",
+          "tsearch",
+          "twalk"
+        ],
+        "sha256": "7e53a603fe55dccda35554a554fd9158b7e407b7dc914bcc68922904a3d1b33b"
+      },
+      {
+        "path": "/usr/lib/aarch64-linux-gnu/libtinfo.so.6.4",
+        "symbols": [
+          "tdelete",
+          "tfind",
+          "tsearch",
+          "twalk"
+        ],
+        "sha256": "3486c8bf9712132d1834a4800d5002e37d4edc670daa9652b3d470eb813aec55"
+      },
+      {
+        "path": "/usr/sbin/iconvconfig",
+        "symbols": [
+          "tfind",
+          "tsearch",
+          "twalk"
+        ],
+        "sha256": "5d9f4bdfe7479b6174cb0304c7e905085128a2093e5742fb35b0779937e2f0c3"
+      }
+    ],
+    "libgccRetained": [
+      {
+        "path": "/usr/lib/aarch64-linux-gnu/libgcc_s.so.1",
+        "sha256": "046856f95f4636f1fc7c3a12bf4f3cd5634c2fc5145c3fdf7395d4f349fa69c7",
+        "bytes": 133448,
+        "needed": [
+          "libc.so.6"
+        ],
+        "treeImports": []
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "CVE-2026-102010",
+      "formerSourcePackage": "gcc-12",
+      "formerSourceVersion": "12.2.0-14+deb12u1",
+      "affectedImplementation": "PBDS binary-heap erase_if template",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-102010",
+      "primaryFix": {
+        "commit": "aaa8351f4d2e636f9680a1f0a8ebc2f0a60611e6",
+        "files": [
+          "libstdc++-v3/include/ext/pb_ds/detail/binary_heap_/erase_fn_imps.hpp"
+        ],
+        "title": "libstdc++: Fix use-after-free in pbds binary heap (CVE-2026-102010) [PR127656]",
+        "url": "https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=aaa8351f4d2e636f9680a1f0a8ebc2f0a60611e6"
+      },
+      "disposition": "not-applicable-native-implementation-absent",
+      "acceptedBoundedReview": true,
+      "affectedImplementationPresent": false,
+      "packageMetadataPreserved": true,
+      "riskWaiver": false,
+      "technicalBasis": "The affected code is in the recorded libstdc++ C++ template/runtime source, not libgcc_s. This public image retains honest GCC/libstdc++ package metadata but removes libstdc++ and all retained native C++ consumers. The source-built PostgreSQL component uses C; the complete actual751-ELF merged-filesystem audit finds no libstdc++ dependency or recognized C++/PBDS/parallel symbol implementation. ICU/LLVM and native package-tool consumers are excluded rather than inferred unreachable. Header-only fix location alone is not used as proof: it is combined with this source build and actual native inventory.",
+      "evidence": [
+        "nativeFacts.cpp",
+        "nativeFacts.supportedDependencyClosure",
+        "sourceBinding",
+        "target.completeELFManifestSHA256"
+      ]
+    },
+    {
+      "id": "CVE-2026-114690",
+      "formerSourcePackage": "gcc-12",
+      "formerSourceVersion": "12.2.0-14+deb12u1",
+      "affectedImplementation": "GNU parallel search template",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-114690",
+      "primaryFix": {
+        "commit": "c1f32b67510f6f9998deadaef5090b6663adb979",
+        "files": [
+          "libstdc++-v3/include/parallel/search.h"
+        ],
+        "title": "libstdc++: Fix buffer overrun in __gnu_parallel search (CVE-2026-114690)",
+        "url": "https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=c1f32b67510f6f9998deadaef5090b6663adb979"
+      },
+      "disposition": "not-applicable-native-implementation-absent",
+      "acceptedBoundedReview": true,
+      "affectedImplementationPresent": false,
+      "packageMetadataPreserved": true,
+      "riskWaiver": false,
+      "technicalBasis": "The affected code is in the recorded libstdc++ C++ template/runtime source, not libgcc_s. This public image retains honest GCC/libstdc++ package metadata but removes libstdc++ and all retained native C++ consumers. The source-built PostgreSQL component uses C; the complete actual751-ELF merged-filesystem audit finds no libstdc++ dependency or recognized C++/PBDS/parallel symbol implementation. ICU/LLVM and native package-tool consumers are excluded rather than inferred unreachable. Header-only fix location alone is not used as proof: it is combined with this source build and actual native inventory.",
+      "evidence": [
+        "nativeFacts.cpp",
+        "nativeFacts.supportedDependencyClosure",
+        "sourceBinding",
+        "target.completeELFManifestSHA256"
+      ]
+    },
+    {
+      "id": "CVE-2026-114691",
+      "formerSourcePackage": "gcc-12",
+      "formerSourceVersion": "12.2.0-14+deb12u1",
+      "affectedImplementation": "std::vector<bool> constructor template",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-114691",
+      "primaryFix": {
+        "commit": "2fd8866591b5aea7098835f80ab7e176382175ae",
+        "files": [
+          "libstdc++-v3/include/bits/stl_bvector.h"
+        ],
+        "title": "libstdc++: Fix overflow in std::vector<bool> constructors (CVE-2026-114691)",
+        "url": "https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=2fd8866591b5aea7098835f80ab7e176382175ae"
+      },
+      "disposition": "not-applicable-native-implementation-absent",
+      "acceptedBoundedReview": true,
+      "affectedImplementationPresent": false,
+      "packageMetadataPreserved": true,
+      "riskWaiver": false,
+      "technicalBasis": "The affected code is in the recorded libstdc++ C++ template/runtime source, not libgcc_s. This public image retains honest GCC/libstdc++ package metadata but removes libstdc++ and all retained native C++ consumers. The source-built PostgreSQL component uses C; the complete actual751-ELF merged-filesystem audit finds no libstdc++ dependency or recognized C++/PBDS/parallel symbol implementation. ICU/LLVM and native package-tool consumers are excluded rather than inferred unreachable. Header-only fix location alone is not used as proof: it is combined with this source build and actual native inventory.",
+      "evidence": [
+        "nativeFacts.cpp",
+        "nativeFacts.supportedDependencyClosure",
+        "sourceBinding",
+        "target.completeELFManifestSHA256"
+      ]
+    },
+    {
+      "id": "CVE-2026-115456",
+      "formerSourcePackage": "gcc-12",
+      "formerSourceVersion": "12.2.0-14+deb12u1",
+      "affectedImplementation": "libstdc++ floating-point std::from_chars implementation",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-115456",
+      "primaryFix": {
+        "commit": "524847fec983eaedca147840ce46fcbb0cd38952",
+        "files": [
+          "libstdc++-v3/src/c++17/floating_from_chars.cc"
+        ],
+        "title": "libstdc++: Fix std::from_chars to not read past end of input [PR127666]",
+        "url": "https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=524847fec983eaedca147840ce46fcbb0cd38952"
+      },
+      "disposition": "not-applicable-native-implementation-absent",
+      "acceptedBoundedReview": true,
+      "affectedImplementationPresent": false,
+      "packageMetadataPreserved": true,
+      "riskWaiver": false,
+      "technicalBasis": "The affected code is in the recorded libstdc++ C++ template/runtime source, not libgcc_s. This public image retains honest GCC/libstdc++ package metadata but removes libstdc++ and all retained native C++ consumers. The source-built PostgreSQL component uses C; the complete actual751-ELF merged-filesystem audit finds no libstdc++ dependency or recognized C++/PBDS/parallel symbol implementation. ICU/LLVM and native package-tool consumers are excluded rather than inferred unreachable. Header-only fix location alone is not used as proof: it is combined with this source build and actual native inventory.",
+      "evidence": [
+        "nativeFacts.cpp",
+        "nativeFacts.supportedDependencyClosure",
+        "sourceBinding",
+        "target.completeELFManifestSHA256"
+      ]
+    },
+    {
+      "id": "CVE-2026-125709",
+      "formerSourcePackage": "gcc-12",
+      "formerSourceVersion": "12.2.0-14+deb12u1",
+      "affectedImplementation": "C++ basic_filebuf stream-buffer template",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-125709",
+      "primaryFix": {
+        "commit": "2d296e9f024edbb49cad1f3ebb5ae34c71ea5f7a",
+        "files": [
+          "libstdc++-v3/include/bits/fstream.tcc"
+        ],
+        "title": "libstdc++: Fix buffer overflows in basic_filebuf::overflow [PR118099]",
+        "url": "https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=2d296e9f024edbb49cad1f3ebb5ae34c71ea5f7a"
+      },
+      "disposition": "not-applicable-native-implementation-absent",
+      "acceptedBoundedReview": true,
+      "affectedImplementationPresent": false,
+      "packageMetadataPreserved": true,
+      "riskWaiver": false,
+      "technicalBasis": "The affected code is in the recorded libstdc++ C++ template/runtime source, not libgcc_s. This public image retains honest GCC/libstdc++ package metadata but removes libstdc++ and all retained native C++ consumers. The source-built PostgreSQL component uses C; the complete actual751-ELF merged-filesystem audit finds no libstdc++ dependency or recognized C++/PBDS/parallel symbol implementation. ICU/LLVM and native package-tool consumers are excluded rather than inferred unreachable. Header-only fix location alone is not used as proof: it is combined with this source build and actual native inventory.",
+      "evidence": [
+        "nativeFacts.cpp",
+        "nativeFacts.supportedDependencyClosure",
+        "sourceBinding",
+        "target.completeELFManifestSHA256"
+      ]
+    },
+    {
+      "id": "CVE-2026-95619",
+      "formerSourcePackage": "gcc-12",
+      "formerSourceVersion": "12.2.0-14+deb12u1",
+      "affectedImplementation": "libsupc++ aligned operator new implementation",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-95619",
+      "primaryFix": {
+        "commit": "59d235ffa5a69231eb42e5290d52dc8c90d28b7a",
+        "files": [
+          "libstdc++-v3/libsupc++/new_opa.cc"
+        ],
+        "title": "libstdc++: Ensure that aligned new detects size_t overflow (CVE-2026-95619)",
+        "url": "https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=59d235ffa5a69231eb42e5290d52dc8c90d28b7a"
+      },
+      "disposition": "not-applicable-native-implementation-absent",
+      "acceptedBoundedReview": true,
+      "affectedImplementationPresent": false,
+      "packageMetadataPreserved": true,
+      "riskWaiver": false,
+      "technicalBasis": "The affected code is in the recorded libstdc++ C++ template/runtime source, not libgcc_s. This public image retains honest GCC/libstdc++ package metadata but removes libstdc++ and all retained native C++ consumers. The source-built PostgreSQL component uses C; the complete actual751-ELF merged-filesystem audit finds no libstdc++ dependency or recognized C++/PBDS/parallel symbol implementation. ICU/LLVM and native package-tool consumers are excluded rather than inferred unreachable. Header-only fix location alone is not used as proof: it is combined with this source build and actual native inventory.",
+      "evidence": [
+        "nativeFacts.cpp",
+        "nativeFacts.supportedDependencyClosure",
+        "sourceBinding",
+        "target.completeELFManifestSHA256"
+      ]
+    },
+    {
+      "id": "CVE-2026-19542",
+      "sourcePackage": "glibc",
+      "nativePackageVersion": "2.36-9+deb12u15",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-19542",
+      "primaryPageSHA256": "9dd9b538cc3ad19c88008a8d9087b52c516ccbce1e111f721fb391945478d3a9",
+      "vendorStatus": "open/vulnerable in bookworm",
+      "componentVulnerable": true,
+      "componentPatched": false,
+      "libcTdeleteDefinitionPresent": true,
+      "libcSHA256": "1494cb5807f310eca95510e10c5fc6d7e16a63545e8180f270180dd0cf967633",
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "acceptedBoundedReview": true,
+      "riskWaiver": false,
+      "technicalBasis": "The vendor defect remains in libc. The exact six supported PostgreSQL roots and their15-file native closure import no glibc tree APIs. Of751 runtime ELF files, only libtinfo directly imports tdelete; the other recorded tree-API users are operator utilities, not server-query consumers. Primary ncurses6.4/Debian6.4-4 source identifies that libtinfo call as terminal-format-cache cleanup; public metadata requests cannot select terminal capability programs, local terminfo files or environment. Lack of external imports does not prove no libc-internal call: fixed UTF8/en_US.utf8/C.UTF8 locale, codec/module configuration and no native SQL/encoding/program selectors bound that residual route separately. This is a supported-public-interface exclusion, not a libc patch or a statement about arbitrary operator/native clients.",
+      "externalTdeleteImporters": [
+        {
+          "path": "/usr/lib/aarch64-linux-gnu/libtinfo.so.6.4",
+          "symbols": [
+            "tdelete",
+            "tfind",
+            "tsearch",
+            "twalk"
+          ]
+        }
+      ],
+      "ncursesSourceReview": {
+        "primarySources": [
+          {
+            "url": "https://invisible-island.net/archives/ncurses/ncurses-6.4.tar.gz",
+            "sha256": "6931283d9ac87c5073f30b6290c4c75f21632bb4fc3603ac8100812bed248159",
+            "bytes": 3612591
+          },
+          {
+            "url": "https://deb.debian.org/debian/pool/main/n/ncurses/ncurses_6.4-4.dsc",
+            "sha256": "a35710b02a3de6ab8f9da7fa2e3726a609cc26c936ad85b2094ef91aa996fc94",
+            "bytes": 4110,
+            "signatureVerifiedLocally": false,
+            "hashCrossCheck": "DSC SHA256 entries match both downloaded source archives."
+          },
+          {
+            "url": "https://deb.debian.org/debian/pool/main/n/ncurses/ncurses_6.4-4.debian.tar.xz",
+            "sha256": "97218f48c32e375121d33ebc8a0f53afadb776ddace9003f032970749a33677d",
+            "bytes": 56556,
+            "patchSeries": [
+              "01-debian-no-ada-doc.diff",
+              "02-debian-backspace.diff",
+              "02-debian-xterm.diff",
+              "03-debian-ncursesconfig-omit-L.diff",
+              "fix_crash_on_very_long_tc-use_clause.diff",
+              "fix-configure-root-args-option.diff",
+              "debian-env-access.diff"
+            ],
+            "patchesChangingTparmOrTsearch": []
+          },
+          {
+            "url": "https://raw.githubusercontent.com/bminor/glibc/glibc-2.36/misc/tsearch.c",
+            "sha256": "43e12bb8fe7d4288a3bb3f79077289f58911abd00fdb3f4dfe18e53c4ef31853",
+            "bytes": 22546,
+            "purpose": "Primary upstream mirror at affected base release; source check only, not a byte-identity claim for Debian patched libc."
+          }
+        ],
+        "sourceCallsites": [
+          {
+            "file": "ncurses/tinfo/lib_tparm.c",
+            "sha256": "2d4e7b077098d2cebb0a0e6db3a14f916c42c4ec93f04c885211bea9da33a51b",
+            "lines": [
+              142,
+              174,
+              185,
+              600,
+              657,
+              658
+            ],
+            "meaning": "The libtinfo tsearch tree is cached_tparm. tparm_setup keys it by strdup(string), the terminal capability-format argument. _nc_free_tparm deletes those cached format objects. No database rows or query plans are keys of this tree."
+          },
+          {
+            "file": "ncurses/tinfo/lib_cur_term.c",
+            "sha256": "2b0f284393f118ef1ed3c5c30cd43281ae4d67c16bff388eb7fc4b545aba275c",
+            "lines": [
+              174,
+              175
+            ],
+            "meaning": "Terminal deletion calls _nc_free_tparm when terminal_count reaches zero."
+          },
+          {
+            "file": "misc/tsearch.c",
+            "sha256": "43e12bb8fe7d4288a3bb3f79077289f58911abd00fdb3f4dfe18e53c4ef31853",
+            "lines": [
+              403,
+              412,
+              414,
+              430,
+              476
+            ],
+            "meaning": "Affected upstream tdelete uses an alloca parent stack initially40 pointers, extended in increments20. This agrees with the primary advisory precondition."
+          }
+        ],
+        "sameArmLibrarySHA256": "3486c8bf9712132d1834a4800d5002e37d4edc670daa9652b3d470eb813aec55",
+        "meaning": "Same actual ARM libtinfo6.4-4 bytes as the earlier source-reviewed library; the old51-file inventory is superseded here by the complete751-file inventory. No amd64 equality is implied.",
+        "supplementalManifestSHA256": "d99ef8eebda73ed5b7f4bd110bdf9fb3593f2b7469805bea135fe8fe7d674a84"
+      },
+      "evidence": [
+        "nativeFacts.supportedDependencyClosure",
+        "nativeFacts.allImageTreeApiConsumers",
+        "glibcInternalCallBoundary",
+        "requiredPublicSurfaceConditions"
+      ]
+    }
+  ],
+  "sourceBinding": {
+    "configs/docker/postgres-public.Dockerfile": "83c9137cb2f7a77a02463f78263d6c0f31733ee118d81c0e964f2e2d1d03caf1",
+    "configs/dependencies/postgres-public/sources.lock.json": "60410d6d3311af8c7c7098cf8c59b005f6ad69b2323dd7cd29cad6d63fde1125",
+    "configs/dependencies/postgres-public/bootstrap.py": "c4d5292f7b5d1c23610da0f2de206ec6bec91feef9f3b9510b79e473bbbaed5c",
+    "configs/dependencies/public-runtime/native_cpp.py": "a054127bb1408b7ed5eea283db6a7b7bb99518b32064bed4eca65f417dde3f77"
+  },
+  "glibcInternalCallBoundary": {
+    "scope": "Configuration/selector boundary, not a claim that every libc-internal __tdelete call is statically absent.",
+    "sourceReferenceVersion": "Upstream glibc2.36 base sources; source semantics support the argument, not byte-identical certification of the Debian patched libc.",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/bminor/glibc/glibc-2.36/iconv/gconv_db.c",
+        "sha256": "6cf6e0435b655526f3c5c57290d18cb04082eaae3aa294ae59de3e5987664634",
+        "bytes": 24000,
+        "lines": [
+          96,
+          108,
+          119,
+          126,
+          162,
+          718,
+          848
+        ],
+        "meaning": "Converter-derivation keys are fromset/toset names; the examined cache uses tsearch and tdestroy."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/bminor/glibc/glibc-2.36/iconv/gconv_dl.c",
+        "sha256": "4369be394807a300164b32c42001e04e6729fc816b48d63e88bde21cf49481b1",
+        "bytes": 6675,
+        "lines": [
+          60,
+          66,
+          80,
+          94,
+          179
+        ],
+        "meaning": "Loaded gconv objects are keyed by module name; the examined cleanup uses tree traversal and tdestroy."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/bminor/glibc/glibc-2.36/locale/loadlocale.c",
+        "sha256": "d8d4dcadf06a5a60cc138e63b07a730dc1cb76e5530ff6abdbb0ced7834e545a",
+        "bytes": 10283,
+        "lines": [
+          243,
+          263,
+          266,
+          344
+        ],
+        "meaning": "Locale data loading reads trusted configured locale files; no per-request locale path is exposed."
+      }
+    ],
+    "rationale": [
+      "The codec derivation cache is keyed by source/destination character-set names; the loaded-module cache is keyed by module name, not each character of text being converted.",
+      "The reviewed public profile fixes client_encoding=UTF8 and trusted UTF8 libc locales; HTTP text fields cannot select encodings, locale names, GCONV_PATH/LOCPATH or native modules.",
+      "The PostgreSQL image has no ICU/SQLXML/GSS/LDAP/PLPython/PLPerl features; application SQL is fixed and parameterized, with student SQL executed only in the browser.",
+      "Installed locale/iconv/localedef/iconvconfig/hardlink/lslogins utilities are not public HTTP execution paths. Operator-controlled utility input and altered local configuration remain outside this claim.",
+      "This boundary does not assert that a different libc program accepting arbitrary locale/codec/module names or a prior-compromised service is safe."
+    ]
+  },
+  "requiredPublicSurfaceConditions": [
+    "Final release proof must bind every current backend handler, Compose/CLI/runtime admission guard, public image recipe, source lock and native exclusion helper; new handlers or native dependencies require new review.",
+    "Exactly four public-profile services; raw PostgreSQL/Redis/API wire is not published. Only the canonical HTTPS application interface is supported.",
+    "Application queries remain fixed and parameterized; no server-side student SQL, native program/terminal/compiler, locale/encoding, peer URL, arbitrary file or native module selector exists.",
+    "Database/server/client encoding remains UTF8; trusted C.UTF8/en_US.utf8 libc locale behavior is retained without conversion. Existing-data locale/extension/preload compatibility must be audited separately before migration.",
+    "No third-party C-language extension, arbitrary library loading or native preload configuration; core PL/pgSQL remains available. User SQL/Wasm runs in the browser and is not server Postgres execution.",
+    "Image runtime root remains read-only, without extra services/sockets/host-root exposure; application users cannot modify executable libraries, codec/locale databases or terminal capability files.",
+    "Registration/media/Customer/server-XLSX/PlantUML exclusions and fixed API GSS/UTF8 DSN continue to hold; native GSS/LDAP/XML/JIT/ICU/readline support is absent from public PostgreSQL.",
+    "Shell-based initialization receives trusted deployment configuration and repository-owned migration scripts, not HTTP-derived programs/environment. No BASH_ENV/TERMINFO/GCONV_PATH/LOCPATH/LD_PRELOAD-like selector is user-controlled."
+  ],
+  "references": [
+    {
+      "path": "docs/evidence/public-vendor-feed-review-2026-12-10.json",
+      "sha256": "1e0b31e8330ff6cf85a433819d924f5faa1e448921eb719f646b4add2d5f2237",
+      "meaning": "Historical old-image vendor candidates and primary compiler/ncurses source evidence; its UNKNOWN counts are not rewritten."
+    },
+    {
+      "url": "https://www.postgresql.org/docs/18/install-make.html",
+      "meaning": "Supported build feature switches; this custom public image is not represented as an unchanged official container."
+    },
+    {
+      "url": "https://www.postgresql.org/docs/18/locale.html",
+      "meaning": "Built-in pg_unicode_fast does not require ICU; database locale identity must be preserved."
+    }
+  ],
+  "counts": {
+    "reviewedFormerPostgresCandidates": 7,
+    "cppImplementationAbsent": 6,
+    "glibcSupportedInterfaceExclusion": 1,
+    "unknownForThisNamedArmTargetAndBoundary": 0
+  },
+  "limits": [
+    "Only the named actual ARM64 candidate/manifest is reviewed. No AMD64 symbol/hash equality, future image acceptance or package-version-only inheritance is asserted.",
+    "The working-tree candidate is not eligible for public release. Fresh committed revision labels, both native-architecture CI runs and final source-bound admission remain independent requirements.",
+    "This document accepts a bounded per-component/interface review only. Global release, all OS findings, private/full images, Docker/host packages and external-production readiness remain unaccepted.",
+    "glibc remains vendor-vulnerable: no global patch, CVE rejection or risk waiver is claimed. Native API definitions and operator/locale utilities remain in the image.",
+    "An ELF undefined-symbol inventory is not a complete semantic call graph of libc internal code, dlopen or arbitrary native plugins; the explicit configuration/source conditions are essential.",
+    "Compiled-in C++ is not dismissed merely because development headers are absent. Source language, actual implementation removal and complete dependency/symbol inventory are used together.",
+    "The build compiler/package inventory includes software excluded from the final image; builder packages are not substituted for the actual runtime inventory.",
+    "Existing-volume reuse, restore/rollback, ICU-dependent objects or unexpected native extensions require actual separate compatibility proof; no service or live data was changed for this review.",
+    "No exploit/reproducer input was generated or executed. Only official source inspection, ordinary build/runtime facts and offline ELF metadata were used."
+  ]
+}

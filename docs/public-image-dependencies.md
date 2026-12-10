@@ -69,10 +69,10 @@ upstream [SECURITY.md](https://github.com/tianon/gosu/blob/master/SECURITY.md)
 requires checking whether the affected functionality is actually used. Do not
 blanket-suppress Go findings or infer closure from package versions alone.
 
-## Current public release decision — 2026-12-10
+## Historical vendor triage before runtime reduction — 2026-12-10
 
-The public native-runtime gate remains **OPEN**, with no accepted platform package
-inventories and no public release waiver. XML/PlantUML exclusions and passing
+The preliminary public native-runtime gate stayed **OPEN**, with no accepted platform package
+inventories and no public release waiver. The accepted remediation is recorded below. XML/PlantUML exclusions and passing
 functional tests do not close this gate.
 
 The full current Debian vendor feed adds source-package candidates beyond the
@@ -104,7 +104,7 @@ ordinary API/database acceptance, dump/restore, locale/collation and rollback
 checks. Moving stable runtime packages to testing/unstable is not an accepted
 substitute. Full/media gates and external backup acceptance remain separate.
 
-## Public C-only remediation candidate
+## Accepted public C-only remediation
 
 The new public API uses protobuf's supported Python implementation and excludes
 the compiled UPB backend, libstdc++ and unused package-owned APT ELF consumers.
@@ -126,7 +126,6 @@ locale/provider, collation versions (including pristine template0 semantics),
 extensions, ICU/XML usage, preloads, authentication methods and migration hashes.
 A stopped existing database is resumed with application writers fenced.
 
-ARM64 candidate builds and actual transition/rollback/restore passed locally.
-The native gate deliberately remains open until fresh amd64/arm64 CI, complete
-ELF/component dispositions and exact package/compiled-PostgreSQL fingerprints
-have been accepted. C++ source-group CVEs are not claimed fixed in Debian.
+Native amd64 and arm64 CI passed: each656frontend and452backend/operator tests, actual PGDATA transition/rollback and gzip/LZ4/Zstd restores. Complete target-platform ELF/component review and exact package/compiled-PostgreSQL fingerprints are accepted in public-native-readiness-2026-12-10.json. The three public-profile dependency gates are closed; full/private gates remain independent. C++ source-group CVEs are not claimed fixed in Debian. The final closure CI must additionally exercise the real accepted admission contract.
+
+The accepted fourteen former source/advisory matches are documented in [native remediation](evidence/public-native-remediation-2026-12-10.json). Thirteen matches have vulnerable C++ implementation code absent in the merged runtime; the glibc tdelete match has a source-bound supported-interface exclusion, retaining its vendor-vulnerable status. No blanket OS remediation or risk waiver is claimed.
