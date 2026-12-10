@@ -16,7 +16,8 @@ RUN mkdir -p frontend/image-dist \
 FROM nginxinc/nginx-unprivileged:1.28-alpine@sha256:7377697a821c131a924a7105fafbe7414db4e9fcc77a6f08f776f33f141ec3f8
 USER root
 ARG ANALYST_BUILD_PROFILE=full
-LABEL org.analyst.image.profile=$ANALYST_BUILD_PROFILE
+ARG SOURCE_REVISION=working-tree
+LABEL org.analyst.image.profile=$ANALYST_BUILD_PROFILE org.opencontainers.image.revision=$SOURCE_REVISION
 WORKDIR /srv/analyst
 COPY --from=frontend-build /build/frontend/image-dist frontend/dist
 COPY --from=frontend-build /build/nginx nginx

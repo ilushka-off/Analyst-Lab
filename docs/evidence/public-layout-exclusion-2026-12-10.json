@@ -7,7 +7,7 @@
   "disposition": "PlantUML renderer excluded only from the public profile by explicit product decision.",
   "fullProfileDependencyGateClosed": false,
   "sourceSha256": {
-    "configs/docker/frontend.Dockerfile": "d864132f5e039e7f073ae1518805fc6e8b7be454f7e1b580a64fde4b808724c0",
+    "configs/docker/frontend.Dockerfile": "29b01a67d2e5c3acfeb2124bb9981ee2ce5795163b47292900786ecd691fa87b",
     "configs/pilot/compose.yml": "d83ec4444b2dfa3d9036c850b99d826a67202ea590cfaac5cd57d888f06a3f59",
     "frontend/build.mjs": "0d66685e202fc126dbc0b25b2549fd02893ef059fb5d1b064d500985ce5d180e",
     "frontend/src/build-capabilities.js": "56e346bab8a02004838079737f7c012436e5bda926e23793ce9827d44541efbb",
@@ -56,5 +56,6 @@
     "This is a local Node/native-nginx and actual static-artifact check, not a VPS amd64 image acceptance or real production account/browser run.",
     "Full/pilot builds retain their original renderer and their separate open dependency gate."
   ],
-  "validationSource": "Final source suite 656 frontend tests, including actual nginx exclusions; final candidate images checked separately."
+  "validationSource": "Final source suite 656 frontend tests, including actual nginx exclusions; final candidate images checked separately.",
+  "provenanceLabelUpdate": "Final nginx stage now labels the project source revision. Asset-building and public-exclusion instructions are unchanged; actual asset absence remains checked by exact-image probes and native CI."
 }

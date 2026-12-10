@@ -101,14 +101,14 @@
     "backend/app/workers/media.py": "aa14d8fa1433a98bd6985e8e9fa9143c84367cb0f702f46a6a85d651783867f8",
     "backend/pyproject.toml": "d1e340d81be7466eecf7c5ae7c31eb2b65ba38a58079adaf681671a1396aea6a",
     "backend/tools/pilot.py": "10f3380fb60107c0ec7717f655183407a843219abb367141419b067e4ab8e47b",
-    "backend/tools/public_release.py": "0bc8f7239ff9e1dc1e363659b6d8c679076e1b9c282ed9fb4bcffc7891119b84",
+    "backend/tools/public_release.py": "58c6b77eb593b9fe2ea9da814b0150b31912ea8fa77a9fc978935800c2a8e54e",
     "backend/tools/serve.py": "ce2767d7894c8703902c464810f1e56587b7a5a434fc19e3006ae6d88574f004",
     "backend/uv.lock": "efb523d638b450e1c843ae8ceb0037080009b47c0ea7acd917a06e6bca3b1d27",
     "configs/dependencies/libxml2/bootstrap.sh": "9ff613069417c106097298582e5a34f31a9b7668ca120d7e1036640380dc4c60",
     "configs/dependencies/libxml2/sources.lock.json": "bf47ebc6357c3f2fe1c561587b2e079773257f480044dbe9026028c7dcb99416",
     "configs/docker/backend-reduced.Dockerfile": "0b0c06e921bfafcd5b7b2197565fce1d9bcb778408d17e47101249fea72d6743",
-    "configs/docker/frontend.Dockerfile": "d864132f5e039e7f073ae1518805fc6e8b7be454f7e1b580a64fde4b808724c0",
-    "configs/docker/postgres.Dockerfile": "66d9c74617c8e19853206e7e2de427a0cb0a85150c97561e39c4e0263a550a3c",
+    "configs/docker/frontend.Dockerfile": "29b01a67d2e5c3acfeb2124bb9981ee2ce5795163b47292900786ecd691fa87b",
+    "configs/docker/postgres.Dockerfile": "967d4b6632f15533b1345ff79f6db70ec15ca0d1ad2e6dbe0315bd8c1029ec49",
     "configs/nginx/render.mjs": "c50706c9c83ee6c2c0a91bbaa17d7b7eed7f1d87647ec0d3bf1990842f840a39",
     "configs/pilot/compose.yml": "d83ec4444b2dfa3d9036c850b99d826a67202ea590cfaac5cd57d888f06a3f59",
     "configs/redis/entrypoint.sh": "6819a7728946a731de4fb6f11104473cb4b503ebad4e22fcccd459e63373f2c8"
@@ -126,7 +126,8 @@
     "Exactly four services; raw PostgreSQL/Redis/API not published",
     "Fixed parameterized SQL; student SQL remains browser-local",
     "API gssencmode=disable and client_encoding=UTF8; PostgreSQL C.UTF-8/jit=off",
-    "Any new handler, dependency, execution route or source change invalidates this review"
+    "Any new handler, dependency, execution route or source change invalidates this review",
+    "Clean exact Git HEAD; API/nginx/PostgreSQL project source revision labels must match before image probes. Redis remains the separately pinned upstream image."
   ],
   "references": [
     {

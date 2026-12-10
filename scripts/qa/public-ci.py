@@ -128,12 +128,16 @@ def startup_diagnostics(output, owner, private_values):
     return collected
 
 
-def image_metadata(role, tag, expected_arch):
+def image_metadata(role, tag, expected_arch, expected_revision):
     value = inspect("image", tag)
     require(IMAGE_ID.fullmatch(value.get("Id", "")) and value.get("Os") == "linux"
             and value.get("Architecture") == expected_arch, "Native image architecture or identity differs: " + role)
+    revision = (value.get("Config", {}).get("Labels") or {}).get("org.opencontainers.image.revision")
+    if role in {"api", "postgres", "nginx"}:
+        require(re.fullmatch(r"[a-f0-9]{40}", expected_revision) and revision == expected_revision,
+                "Custom image source revision differs: " + role)
     return {"imageId": value["Id"], "architecture": value["Architecture"], "repoDigests": value.get("RepoDigests", []),
-            "sourceRevision": (value.get("Config", {}).get("Labels") or {}).get("org.opencontainers.image.revision")}
+            "sourceRevision": revision}
 
 
 def check_inventory(role, text):
@@ -385,7 +389,7 @@ def execute(output, architecture, revision):
         tags["redis"] = redis_image
         inventory = module("ci_image_inventory", "scripts/qa/public-images.py")
         for role, tag in tags.items():
-            proof["images"][role] = image_metadata(role, tag, architecture)
+            proof["images"][role] = image_metadata(role, tag, architecture, revision)
             meta = inspect("image", proof["images"][role]["imageId"])
             raw = inventory.runtime_inventory(meta, role, owner)
             text = scrub(raw, private_values)

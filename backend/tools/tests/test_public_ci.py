@@ -183,3 +183,21 @@ def test_native_ci_requires_exact_host_cpython_before_docker(monkeypatch, implem
     monkeypatch.setattr(ci, "run", lambda *_args, **_kwargs: pytest.fail("No Docker expected for a different interpreter"))
     with pytest.raises(RuntimeError, match="exact setup-python CPython 3.14.11"):
         ci.verify_ci_environment("amd64")
+
+
+@pytest.mark.parametrize("role", ["api", "postgres", "nginx"])
+@pytest.mark.parametrize("image_revision", [None, "2" * 40])
+def test_custom_ci_image_requires_exact_requested_source_revision(monkeypatch, role, image_revision):
+    value = {"Id": "sha256:" + "a" * 64, "Os": "linux", "Architecture": "amd64",
+             "Config": {"Labels": {"org.opencontainers.image.revision": image_revision}}}
+    monkeypatch.setattr(ci, "inspect", lambda *_args: value)
+    with pytest.raises(RuntimeError, match="source revision differs"):
+        ci.image_metadata(role, "owned-image", "amd64", "1" * 40)
+    value["Config"]["Labels"]["org.opencontainers.image.revision"] = "1" * 40
+    assert ci.image_metadata(role, "owned-image", "amd64", "1" * 40)["sourceRevision"] == "1" * 40
+
+
+def test_vendor_redis_image_does_not_claim_project_source_revision(monkeypatch):
+    value = {"Id": "sha256:" + "a" * 64, "Os": "linux", "Architecture": "amd64", "Config": {"Labels": {}}}
+    monkeypatch.setattr(ci, "inspect", lambda *_args: value)
+    assert ci.image_metadata("redis", "pinned-vendor-image", "amd64", "1" * 40)["sourceRevision"] is None

@@ -13,6 +13,7 @@ release = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(release)
 sha = lambda value: hashlib.sha256(value).hexdigest()
 PACKAGE_INVENTORY = b"package\t1.0\tarm64\n"
+SOURCE_REVISION = "a" * 40
 
 
 def write_json(path, value):
@@ -52,11 +53,16 @@ def change_proof(root, identifier, change):
 class Docker:
     def __init__(self):
         self.calls = []
+        self.git_revision = (SOURCE_REVISION + "\n").encode()
+        self.git_status = b""
+        self.git_error = None
         self.config = {"services": {name: {"image": "owned:" + name} for name in sorted(release.SERVICES)}}
         self.config["services"]["api"]["environment"] = {"ANALYST_DEPLOYMENT_PROFILE": "public", "PUBLIC_ORIGIN": release.ORIGIN, "MEDIA_ENABLED": "0", "REGISTRATION_ENABLED": "0"}
         self.rows = [{"Id": "sha256:" + str(index + 1) * 64, "Os": "linux", "Architecture": "arm64", "Config": {"Env": [], "Labels": {}}} for index, name in enumerate(sorted(release.SERVICES))]
         self.rows[0]["Config"]["Env"] = ["ANALYST_PUBLIC_IMAGE=1", "ANALYST_REDUCED_IMAGE=1"]
         self.rows[1]["Config"]["Labels"] = {"org.analyst.image.profile": "public"}
+        for name, row in zip(sorted(release.SERVICES), self.rows):
+            if name != "redis": row["Config"]["Labels"]["org.opencontainers.image.revision"] = SOURCE_REVISION
         self.inventories = {row["Id"]: PACKAGE_INVENTORY for row in self.rows}
         self.probes = [
             {"accepted": True, "scope": "public-api-excluded-xml-consumers", "xmlConsumersAbsent": True},
@@ -66,6 +72,11 @@ class Docker:
 
     def __call__(self, command, values, **kwargs):
         self.calls.append((command, kwargs))
+        if command[:2] == ["git", "-C"]:
+            if self.git_error: raise self.git_error
+            if command[3:] == ["rev-parse", "--verify", "HEAD"]: return self.git_revision
+            assert command[3:] == ["status", "--porcelain", "--untracked-files=all"]
+            return self.git_status
         if command[:1] == ["compose-test"]:
             return json.dumps(self.config).encode()
         if command[:3] == ["docker", "image", "inspect"]:
@@ -88,10 +99,14 @@ def test_closed_source_bound_gates_and_exact_images_write_only_private_attestati
     assert stat.S_IMODE(report.stat().st_mode) == 0o600
     value = json.loads(report.read_text())
     assert value["scope"] == release.SCOPE and value["accepted"] is True
+    assert value["sourceRevision"] == SOURCE_REVISION
+    assert all(value["images"][name]["sourceRevision"] == SOURCE_REVISION for name in {"api", "nginx", "postgres"})
+    assert "sourceRevision" not in value["images"]["redis"]
     assert set(value["images"]) == release.SERVICES
     assert {row["architecture"] for row in value["images"].values()} == {"arm64"}
     assert "must-not-appear" not in report.read_text()
-    for command, options in docker.calls[2:]:
+    assert docker.calls[0][0][:3] == ["git", "-C", str(root.resolve())]
+    for command, options in [item for item in docker.calls if item[0][:2] == ["docker", "run"]]:
         assert command[command.index("--network") + 1] == "none"
         assert "--read-only" in command and "--cap-drop" in command
         assert command[command.index("--memory") + 1] == "128m"
@@ -159,13 +174,13 @@ def test_full_or_wrongly_marked_images_are_refused_before_probes(accepted, servi
     row = docker.rows[sorted(release.SERVICES).index(service)]
     row["Config"]["Env"] = []; row["Config"]["Labels"] = {}
     with pytest.raises(RuntimeError, match="marker"): admit(root, data, docker)
-    assert len(docker.calls) == 2
+    assert len(docker.calls) == 4
 
 
 def test_wrong_runtime_capabilities_fail_before_image_inspection(accepted):
     root, data = accepted; docker = Docker(); docker.config["services"]["api"]["environment"]["MEDIA_ENABLED"] = "1"
     with pytest.raises(RuntimeError, match="capabilities"): admit(root, data, docker)
-    assert len(docker.calls) == 1
+    assert len(docker.calls) == 3
 
 
 def test_failed_exact_image_exclusion_does_not_write_acceptance(accepted):
@@ -220,7 +235,7 @@ def test_an_unreviewed_platform_fails_closed_instead_of_reusing_other_architectu
     root, data = accepted; docker = Docker()
     for row in docker.rows: row["Architecture"] = "amd64"
     with pytest.raises(RuntimeError, match="linux/amd64"): admit(root, data, docker)
-    assert len(docker.calls) == 2
+    assert len(docker.calls) == 4
 
 
 def test_new_mutable_tag_package_bytes_do_not_reuse_an_old_review(accepted):
@@ -253,3 +268,43 @@ def test_new_api_handler_requires_new_evidence_even_after_module_import(accepted
     assert "backend/app/api/v1/new_route.py" in release.required_gate_sources(root, "public-native-runtime")
     with pytest.raises(RuntimeError, match="omits required sources"):
         release.validate_gates(root)
+
+
+@pytest.mark.parametrize("service", ["api", "nginx", "postgres"])
+@pytest.mark.parametrize("revision", [None, "b" * 40, "working-tree", "a" * 39, "A" * 40])
+def test_stale_missing_or_nonexact_custom_image_revision_fails_before_probes(accepted, service, revision):
+    root, data = accepted; docker = Docker()
+    labels = docker.rows[sorted(release.SERVICES).index(service)]["Config"]["Labels"]
+    if revision is None: labels.pop("org.opencontainers.image.revision")
+    else: labels["org.opencontainers.image.revision"] = revision
+    with pytest.raises(RuntimeError, match="source revision differs"): admit(root, data, docker)
+    assert not any(command[:2] == ["docker", "run"] for command, _ in docker.calls)
+    assert not (root / ".local/pilot/public-release-images.json").exists()
+
+
+@pytest.mark.parametrize("status", [b" M backend/app/main.py\n", b"M  backend/app/main.py\n", b"?? new_handler.py\n"])
+def test_dirty_checkout_fails_before_any_docker_command(accepted, status):
+    root, data = accepted; docker = Docker(); docker.git_status = status
+    with pytest.raises(RuntimeError, match="clean Git checkout"): admit(root, data, docker)
+    assert all(command[:1] == ["git"] for command, _ in docker.calls)
+    assert not (root / ".local/pilot/public-release-images.json").exists()
+
+
+@pytest.mark.parametrize("revision", [b"working-tree\n", b"a" * 39, b"A" * 40, b"a" * 40 + b"\nother", b"\xff"])
+def test_unverifiable_current_revision_fails_before_any_docker_command(accepted, revision):
+    root, data = accepted; docker = Docker(); docker.git_revision = revision
+    with pytest.raises(RuntimeError, match="exact Git source revision"): admit(root, data, docker)
+    assert all(command[:1] == ["git"] for command, _ in docker.calls)
+
+
+def test_failed_git_query_fails_closed_before_any_docker_command(accepted):
+    root, data = accepted; docker = Docker(); docker.git_error = RuntimeError("Git source unavailable")
+    with pytest.raises(RuntimeError, match="Git source unavailable"): admit(root, data, docker)
+    assert all(command[:1] == ["git"] for command, _ in docker.calls)
+
+
+def test_immutable_upstream_redis_revision_is_exempt_from_project_revision(accepted):
+    root, data = accepted; docker = Docker()
+    docker.rows[sorted(release.SERVICES).index("redis")]["Config"]["Labels"] = {"org.opencontainers.image.revision": "upstream-vendor-revision"}
+    admit(root, data, docker)
+    assert json.loads((root / ".local/pilot/public-release-images.json").read_text())["accepted"] is True

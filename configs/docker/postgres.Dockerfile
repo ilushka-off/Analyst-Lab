@@ -4,6 +4,8 @@ COPY configs/dependencies/libxml2 /build/recipe
 RUN sh /build/recipe/bootstrap.sh bookworm "$SOURCE_REVISION"
 
 FROM postgres:18.7-bookworm@sha256:e742a2668255221388004f3a42b6150a2103f5054ab3a4a93ae9e4f01e551c35
+ARG SOURCE_REVISION=working-tree
+LABEL org.opencontainers.image.revision=$SOURCE_REVISION
 USER root
 # Refresh supported vendor security packages before the reviewed native backport.
 # A changed libxml2 baseline is still refused by install.sh, never downgraded.

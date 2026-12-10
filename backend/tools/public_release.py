@@ -37,6 +37,7 @@ GATE_SOURCES = {
 }
 HEX = re.compile(r"[a-f0-9]{64}\Z")
 IMAGE_ID = re.compile(r"sha256:[a-f0-9]{64}\Z")
+GIT_REVISION = re.compile(r"[a-f0-9]{40}\Z")
 PUBLIC_CAPABILITY = b'/** Generated deployment build capabilities. */\nexport const BUILD_CAPABILITIES = Object.freeze({ profile: "public", plantuml: false });\n'
 
 
@@ -281,6 +282,20 @@ def package_fingerprint(raw):
     return hashlib.sha256(("\n".join(lines) + "\n").encode("utf-8")).hexdigest()
 
 
+def clean_source_revision(root, values, runner):
+    prefix = ["git", "-C", str(Path(root).resolve())]
+    raw = runner([*prefix, "rev-parse", "--verify", "HEAD"], values, timeout=10)
+    require(isinstance(raw, bytes), "Public release requires an exact Git source revision")
+    try:
+        revision = raw.decode("ascii").strip()
+    except UnicodeError as error:
+        raise RuntimeError("Public release requires an exact Git source revision") from error
+    require(GIT_REVISION.fullmatch(revision), "Public release requires an exact Git source revision")
+    dirty = runner([*prefix, "status", "--porcelain", "--untracked-files=all"], values, timeout=10)
+    require(dirty == b"", "Public release requires a clean Git checkout")
+    return revision
+
+
 def image_env(row):
     result = {}
     entries = row.get("Config", {}).get("Env", [])
@@ -321,6 +336,7 @@ def check_release(root, data, values, *, runner=None, command=None):
         from pilot import run, compose
         runner = runner or run
         command = command or compose(data)
+    revision = clean_source_revision(root, values, runner)
     config = strict_json(runner([*command, "config", "--format", "json"], values))
     require(isinstance(config, dict) and isinstance(config.get("services"), dict) and set(config["services"]) == SERVICES,
             "Public service inventory differs")
@@ -348,6 +364,11 @@ def check_release(root, data, values, *, runner=None, command=None):
         if name == "nginx":
             require(isinstance(row["Config"].get("Labels"), dict) and row["Config"]["Labels"].get("org.analyst.image.profile") == "public",
                     "Public ingress image marker is missing")
+        if name != "redis":
+            labels = row["Config"].get("Labels")
+            require(isinstance(labels, dict) and labels.get("org.opencontainers.image.revision") == revision,
+                    "Public custom image source revision differs: " + name)
+            inventory[name]["sourceRevision"] = revision
     for name in sorted(SERVICES):
         platform = inventory[name]["os"] + "/" + inventory[name]["architecture"]
         require(platform in accepted_inventories, "Native package inventory has not been accepted for " + platform)
@@ -377,6 +398,6 @@ def check_release(root, data, values, *, runner=None, command=None):
                     and proof.get("externalResources") is False and isinstance(proof.get("runtimeVersion"), str)
                     and isinstance(proof.get("compiledHeaderVersion"), str), "Patched PostgreSQL XML consumer proof differs")
         probes[name] = proof
-    record_images(root, {"schemaVersion": 1, "scope": SCOPE, "accepted": True,
+    record_images(root, {"schemaVersion": 1, "scope": SCOPE, "accepted": True, "sourceRevision": revision,
                         "observedAt": datetime.now(timezone.utc).isoformat(), "images": inventory, "probes": probes,
                         "limitations": "Offline exact-image admission probes, not a new advisory scan, cross-architecture runtime test, VPS rollout, or backup acceptance."})

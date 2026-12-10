@@ -27,7 +27,7 @@
 
 ## Кандидатные артефакты
 
-Финальный API ARM64: `sha256:f8dcc6734136bc33c8db88a1b2d0e4a25645215f8598185ee9aec682f3c00d65`. Финальный nginx ARM64: `sha256:9852447a436d645f5af3e44766e58e1c5977561abf9ab948ffe9810c8b62923f`. PostgreSQL ARM64: `sha256:c036cddc65be9be724fda196fab521ccb7885e6be05602b01dba58418a1a18fb`. Redis использует закреплённый multiarch digest из Compose.
+API локального прогона ARM64: `sha256:f8dcc6734136bc33c8db88a1b2d0e4a25645215f8598185ee9aec682f3c00d65`. nginx локального прогона ARM64: `sha256:9852447a436d645f5af3e44766e58e1c5977561abf9ab948ffe9810c8b62923f`. PostgreSQL ARM64: `sha256:c036cddc65be9be724fda196fab521ccb7885e6be05602b01dba58418a1a18fb`. Redis использует закреплённый multiarch digest из Compose.
 
 Actual public frontend build: `717cc3da9d8e4587d757f333`, manifest SHA-256 `6edefd0add93fe9a64d24ba508e22ead474e799f135b89f6dceab7333c9361a3`. Проверены отсутствующие worker/vendor engine, включая retained graphs; JSON logger запускается без native Expat/SQLite, API — без FFmpeg/libxml2/Expat/SQLite/UV/pip. Это подтверждает конкретные кандидатные bytes, а не идентичность будущей VPS-сборки.
 
@@ -43,4 +43,6 @@ Expat upstream не объявляется исправленным: согла�
 
 10 декабря 2026, 16:40 MSK: авторитетный сервер зоны `.ru` возвращает делегирование на `ns1.firstvds.ru` и `ns2.firstvds.ru`; FirstVDS, системный resolver и Google DNS возвращают A `80.74.28.238`. Обычный HTTP-запрос к `http://analyst-lab.ru/` получает ожидаемый `503` от предварительного nginx vhost. Это проверка DNS/маршрута до заглушки; HTTPS-сертификат и публикация приложения этой проверкой не подтверждаются.
 
-Дополнительно после основной локальной приёмки: 172 операторских/инвентаризационных/offline-review теста PASS; актуальные offline probes точных ARM64 API/nginx подтвердили отсутствие native XML/SQLite и исключённых assets. Эти проверки не выдают release admission.
+Дополнительно после основной локальной приёмки: 204 операторских/инвентаризационных/offline-review теста PASS; актуальные offline probes точных ARM64 API/nginx подтвердили отсутствие native XML/SQLite и исключённых assets. Эти проверки не выдают release admission.
+
+Защита от устаревших образов: публичная приёмка требует чистый Git HEAD и соответствующие project revision labels API/nginx/PostgreSQL до offline image probes. Локальные image IDs выше относятся к функциональному прогону до добавления финальных labels; они не являются допущенными production-образами. Redis проверяется как отдельно закреплённый upstream.
