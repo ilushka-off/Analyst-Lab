@@ -6,7 +6,7 @@
 
 Серверный стек: **Python/FastAPI, PostgreSQL 18.7, Redis 8.12.1, MinIO, ClamAV, nginx и локальная Ollama**. nginx отдаёт отдельную сборку frontend и проксирует `/api/` в Python; отдельный worker проверяет материалы и готовит HLS-видео. Node.js нужен для сборки frontend, локальных инструментов и прежних регрессионных тестов. Учебные SQL-движки SQLite и PostgreSQL работают в браузере и независимы от серверной PostgreSQL.
 
-Текущая установка в `/Users/ilyagorbunov/Documents/analyst-lab`: **[http://127.0.0.1:8088/learning](http://127.0.0.1:8088/learning)**. [Локальный запуск и логи](docs/local-run-logs.md), [Grafana и трассы](docs/observability.md), [Bearer API](docs/api-bearer-auth.md). Пароли приложения — приватный `.local/demo-credentials.md`, Grafana — `.local/observability/grafana-credentials.md`. Историческая отдельная установка на 8080 не переносится и не изменяется этими командами. Проверки выполняются на localhost, без ngrok. Команды ниже описывают запуск; результаты переноса и статус переключения приведены в [отчёте миграции](docs/fastapi-migration.md).
+Текущий рабочий стенд: **[https://stage.localhost:8443/learning](https://stage.localhost:8443/learning)**. [Установка Broker Lab/импорта и живая приёмка](docs/catalog-stage-release-2026-12-10.md). Учётные записи стенда — приватный `.local/stage/local/credentials.md`. [Отдельный native-профиль и логи](docs/local-run-logs.md), [Grafana и трассы](docs/observability.md), [Bearer API](docs/api-bearer-auth.md).
 
 [Проверка нового релиза и порядок установки Broker Lab/импорта](docs/catalog-import-release-2026-12-09.md).
 
@@ -14,7 +14,7 @@
 
 Архив предыдущего релиза [source/deployment ZIP от 9 декабря](releases/analyst-lab-stage-source-20261209.zip) содержит 680 файлов без private state. [Локальное закрытие, тесты и ресурсный блокер Customer](docs/stage-closeout.md), [production-шаблоны и офлайн preflight](docs/production-setup.md). Историческая очистка и состав поставки — в [отчёте этапа 2](docs/stage-release.md); developer tests/legacy/reference сохраняются в Git отдельно от runtime.
 
-Новый чистый stage: **[https://stage.localhost:8443/learning](https://stage.localhost:8443/learning)**. [Архитектура C4, сетевые зоны, команды, TLS и backup runbook](docs/stage.md), [QA](docs/stage-qa.md), [security review](docs/stage-security-review.md). Только новые admin/teacher/student; credentials — приватный `.local/stage/local/credentials.md`. CA остаётся файлом по выбору пользователя; для UI используйте `npm run stage:browser` с отдельным профилем и exact leaf SPKI. Обычный браузер показывает предупреждение неизвестного issuer; Keychain не изменялся. Прежние установки ниже независимы.
+Рабочий stage: **[https://stage.localhost:8443/learning](https://stage.localhost:8443/learning)**. [Архитектура C4, сетевые зоны, команды, TLS и backup runbook](docs/stage.md), [QA](docs/stage-qa.md), [security review](docs/stage-security-review.md). Только новые admin/teacher/student; credentials — приватный `.local/stage/local/credentials.md`. CA остаётся файлом по выбору пользователя; для UI используйте `npm run stage:browser` с отдельным профилем и exact leaf SPKI. Обычный браузер показывает предупреждение неизвестного issuer; Keychain не изменялся. Прежние установки ниже независимы.
 
 ## Проверенный Docker-контур
 

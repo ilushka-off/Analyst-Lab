@@ -21,7 +21,7 @@
 
 ## Локальный рабочий стенд
 
-На `https://stage.localhost:8443/learning` установлена и проверена базовая `v2` без нового Broker Lab и импорта, frontend build `bd6985fab454be03240aa1cc`. Обновлён только frontend-образ. Старый образ и его immutable-ресурсы сохранены для отката. Результаты установки и проверки: [отчёт релиза](training-stage-release-2026-12-09.md).
+На `https://stage.localhost:8443/learning` установлена и проверена `v2` с Broker Lab и импортом, frontend build `aec69b8f0032f27485c1f2c3`, схема PostgreSQL 001–009. Обновлены backend/worker/relay и frontend. [Установка и приёмка 10 декабря](catalog-stage-release-2026-12-10.md); [первый frontend-релиз](training-stage-release-2026-12-09.md).
 
 Размещение на VPS является следующим этапом. Для самостоятельных установок версий нужно использовать отдельные Compose projects, конфигурации, секреты и хранилища данных.
 
