@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ACCOUNT_ROLE_TITLES, canUsePersonalPractice } from '../frontend/src/role-permissions.js';
 import { MENTOR_MODULE_ENABLED, allowedLearningViews, defaultLearningView, resolveLearningView } from '../frontend/src/learning-sections.js';
 
 test('training is the student entry and administration starts with the catalog', () => {
@@ -32,4 +33,25 @@ test('enabling mentoring restores its routes without a data migration', () => {
   assert.equal(defaultLearningView('teacher', options), 'courses');
   assert.equal(resolveLearningView('#catalog', 'student', options), 'courses');
   assert.ok(allowedLearningViews('admin', options).includes('editor'));
+});
+
+
+test('interviewers enter interview tools and can use only their own practice, including with mentoring enabled', () => {
+  for (const options of [{ mentoring: false }, { mentoring: true }]) {
+    assert.deepEqual(allowedLearningViews('interviewer', options), ['overview', 'practice']);
+    assert.equal(defaultLearningView('interviewer', options), 'overview');
+    assert.equal(resolveLearningView('#practice', 'interviewer', options), 'practice');
+    for (const view of ['users', 'catalog', 'imports', 'courses', 'lessons', 'groups', 'reviews', 'statistics', 'editor', 'runs', 'progress', 'lesson-private']) {
+      assert.equal(resolveLearningView('#' + view, 'interviewer', options), 'overview', view);
+    }
+  }
+});
+
+
+test('personal practice is an explicit capability for students and interviewers', () => {
+  for (const role of ['student', 'interviewer']) assert.equal(canUsePersonalPractice({ role }), true);
+  for (const value of [null, undefined, {}, { role: 'admin' }, { role: 'teacher' }, { role: 'observer' }, { role: 'Interviewer' }, 'interviewer']) {
+    assert.equal(canUsePersonalPractice(value), false);
+  }
+  assert.equal(ACCOUNT_ROLE_TITLES.interviewer, 'Собеседующий');
 });

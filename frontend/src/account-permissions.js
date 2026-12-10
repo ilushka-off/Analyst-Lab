@@ -36,7 +36,7 @@ export async function refreshSharingPermissions({ force = false, loadAccount = b
 export async function requireSharingPermission(options) {
   const user = await refreshSharingPermissions(options);
   if (!canShareAssignments(user)) {
-    const error = new Error(user ? 'Создавать задания и делиться ссылками могут преподаватель и администратор.' : 'Войдите как преподаватель или администратор, чтобы поделиться заданием.');
+    const error = new Error(user ? 'Создавать задания и делиться ссылками могут собеседующий, преподаватель и администратор.' : 'Войдите как собеседующий, преподаватель или администратор, чтобы поделиться заданием.');
     error.status = user ? 403 : 401; throw error;
   }
   return user;

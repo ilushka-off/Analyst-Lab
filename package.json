@@ -59,7 +59,10 @@
     "pilot:admin": "python3 backend/tools/pilot.py admin",
     "pilot:teacher": "python3 backend/tools/pilot.py teacher",
     "pilot:student": "python3 backend/tools/pilot.py student",
-    "pilot:backup": "python3 backend/tools/pilot.py backup"
+    "pilot:backup": "python3 backend/tools/pilot.py backup",
+    "pilot:interviewer": "python3 backend/tools/pilot.py interviewer",
+    "pilot:migrate": "python3 backend/tools/pilot.py migrate",
+    "pilot:verify-backup": "python3 backend/tools/pilot.py verify-backup"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.1",

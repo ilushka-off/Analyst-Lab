@@ -42,13 +42,13 @@ test('first same-account permission refresh preserves the title and two-stage dr
   assert.equal(p.state.builderEpoch, 0); assert.equal(p.fields.templatesDialog.open, true);
   assert.deepEqual(p.calls, { clear: 0, render: 0, profile: 0, close: 0, templateClear: 0 });
 });
-for (const next of [{ id: 'admin-b', role: 'admin' }, { id: 'admin-a', role: 'student' }]) {
+for (const next of [{ id: 'admin-b', role: 'admin' }, { id: 'interviewer-a', role: 'interviewer' }, { id: 'admin-a', role: 'student' }]) {
   test(`a real account or role change still discards the previous actor draft: ${next.id}/${next.role}`, () => {
     const p = page(); p.state.sharingState.user = next; p.refresh();
     assert.equal(p.state.builderStages.length, 0); assert.equal(p.state.builderEpoch, 1);
     assert.equal(p.fields.interviewTitle.value, 'Собеседование системного аналитика');
     assert.equal(p.fields.templatesDialog.open, false); assert.equal(p.calls.clear, 1);
     assert.equal(p.calls.render, 1); assert.equal(p.calls.close, 1); assert.equal(p.calls.templateClear, 1);
-    assert.equal(p.calls.profile, next.role === 'admin' ? 1 : 0);
+    assert.equal(p.calls.profile, canShareAssignments(next) ? 1 : 0);
   });
 }

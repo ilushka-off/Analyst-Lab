@@ -47,8 +47,8 @@ const liveTask = { version: 1, kind: 'task', task: { id: 'share-qa', title: 'ÐœÐ
 const creations = () => [['/api/interviews', { config: config() }, 'interview_sessions'], ['/api/live/rooms', { lab: 'er', taskPayload: liveTask }, 'live_rooms']];
 
 // Exercise the real handlers and real cookie lookup, not a mock role argument.
-test('only teacher and admin roles permit assignment sharing', () => {
-  for (const role of ['teacher', 'admin']) assert.equal(canShareAssignments({ role }), true);
+test('teacher, interviewer and admin roles permit assignment sharing', () => {
+  for (const role of ['teacher', 'interviewer', 'admin']) assert.equal(canShareAssignments({ role }), true);
   for (const value of [null, undefined, {}, { role: 'student' }, { role: 'observer' }, { role: 'owner' }, { role: 'Teacher' }, 'admin']) assert.equal(canShareAssignments(value), false);
 });
 

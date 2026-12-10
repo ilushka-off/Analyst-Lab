@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 from fastapi import Request
 
-from app.services.identity import account_parent_session_hash, js_length, js_trim, require_staff, require_user
+from app.services.identity import account_parent_session_hash, hash_token, js_length, js_trim, require_staff, require_user
 from app.storages.catalog import build_exercise, get_exercise
 from app.core.http import APIError, json_compact, now_ms, read_json, reply, same_origin
 
@@ -108,16 +108,18 @@ class LearningService:
         user = require_user(request, db, now=now)
         if request.method not in {"GET", "HEAD"}:
             same_origin(request)
+        if user["role"] == "interviewer" and path not in {"", "practice"}:
+            raise APIError(403, "Собеседующему доступны личная практика и собственные собеседования.")
         if not path and request.method == "GET":
             with db.transaction():
                 db.read_only_snapshot()
                 user = require_user(request, db, now=now)
                 rows = db.visible_lessons(user)
                 lessons = [lesson_view(db, row, user) for row in rows]
-                owned = db.practice_runs(user["id"]) if user["role"] == "student" else []
-                submitted = db.submitted_runs(user["role"], user["id"]) if user["role"] != "student" else []
+                owned = db.practice_runs(user["id"]) if user["role"] in {"student", "interviewer"} else []
+                submitted = db.submitted_runs(user["role"], user["id"]) if user["role"] in {"teacher", "admin"} else []
                 homework_runs = db.homework_runs(user['id']) if user['role'] == 'student' else []
-                return reply({"user": user, "lessons": lessons, "practiceRuns": [progress(row,user) for row in owned], 'homeworkRuns': [{**progress(row,user), 'homeworkTitle': row['homework_title'], 'lessonTitle': row['lesson_title']} for row in homework_runs], "runs": [{**progress(row,user), "studentName": row["student_name"], "studentEmail": row["student_email"], "homeworkTitle": row["homework_title"], "lessonTitle": row["lesson_title"]} for row in submitted], **structure_view(db, user)})
+                return reply({"user": user, "lessons": lessons, "practiceRuns": [progress(row,user) for row in owned], 'homeworkRuns': [{**progress(row,user), 'homeworkTitle': row['homework_title'], 'lessonTitle': row['lesson_title']} for row in homework_runs], "runs": [{**progress(row,user), "studentName": row["student_name"], "studentEmail": row["student_email"], "homeworkTitle": row["homework_title"], "lessonTitle": row["lesson_title"]} for row in submitted], **({"courses": [], "topics": [], "groups": []} if user["role"] == "interviewer" else structure_view(db, user))})
 
         from app.services.statistics import StatisticsService
         statistics_result=StatisticsService(db).handle(request,path)
@@ -221,8 +223,8 @@ class LearningService:
 
         start = re.fullmatch(r"homework/([a-f0-9-]+)/start", path)
         if (start or path == "practice") and request.method == "POST":
-            if user["role"] != "student":
-                raise APIError(403, "Открыть личную работу может курсант.")
+            if user["role"] not in ({"student"} if start else {"student", "interviewer"}):
+                raise APIError(403, "Открыть личную практику может курсант или собеседующий.")
             value = read_json(request, max_bytes=180000)
             with db.transaction():
                 db.lock_access(shared=True)
@@ -231,8 +233,8 @@ class LearningService:
                     if parent:
                         lesson_lock(db, parent["lesson_id"])
                 user = require_user(request, db, now=now, lock=True)
-                if user["role"] != "student":
-                    raise APIError(403, "Открыть личную работу может курсант.")
+                if user["role"] not in ({"student"} if start else {"student", "interviewer"}):
+                    raise APIError(403, "Открыть личную практику может курсант или собеседующий.")
                 token_hash = account_parent_session_hash(request, db, now=now)
                 if start:
                     existing = db.homework_run(user["id"], start[1])

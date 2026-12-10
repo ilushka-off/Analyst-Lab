@@ -171,12 +171,12 @@ def port(container, target):
     return int(bindings[0]["HostPort"])
 
 
-def request(base, path, *, headers=None, value=None, expected=200):
+def request(base, path, *, headers=None, value=None, expected=200, method=None):
     body = json.dumps(value, ensure_ascii=False).encode() if value is not None else None
     supplied = {**(headers or {})}
     if body is not None:
         supplied.update({"Content-Type": "application/json", "Origin": ORIGIN})
-    req = urllib.request.Request(base + path, data=body, headers=supplied)
+    req = urllib.request.Request(base + path, data=body, headers=supplied, method=method)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
         response = opener.open(req, timeout=10)
@@ -215,7 +215,7 @@ def test_api(base, api, private_values, owner, email_namespace=""):
     require(config == {"registrationEnabled": False, "deploymentProfile": "public",
                        "capabilities": {"customer": False, "media": False, "plantuml": False, "xlsx": False}}, "Public API capability contract differs")
     identities = {}
-    for role in ["admin", "student"]:
+    for role in ["admin", "student", "interviewer"]:
         password = secrets.token_urlsafe(32)
         private_values.add(password)
         email = email_namespace + role + "@public-ci.invalid"
@@ -228,7 +228,7 @@ def test_api(base, api, private_values, owner, email_namespace=""):
         require("; Secure" in cookie and "; HttpOnly" in cookie and "Domain=" not in cookie, "Public session cookie differs")
         private_values.update([body["accessToken"], cookie.split(";", 1)[0].split("=", 1)[1]])
         identities[role] = {"Cookie": cookie.split(";", 1)[0], "Authorization": "Bearer " + body["accessToken"], "Origin": ORIGIN}
-    admin, student = identities["admin"], identities["student"]
+    admin, student, interviewer = (identities[role] for role in ["admin", "student", "interviewer"])
     for kind in ["json", "csv"]:
         content, _, _ = request(base, "/api/catalog/imports/template?format=" + kind, headers=admin)
         wrapper = {"format": kind, "fileName": "template." + kind, "content": base64.b64encode(content).decode()}
@@ -237,6 +237,23 @@ def test_api(base, api, private_values, owner, email_namespace=""):
         published = json.loads(request(base, "/api/catalog/imports", headers=admin, value=wrapper, expected={200, 201})[0])
         require(published["package"]["packageHash"] == preview["packageHash"], "Published import differs: " + kind)
         request(base, "/api/catalog/imports/template?format=" + kind, headers=student, expected=403)
+    for path in ["/api/account/users", "/api/catalog/imports/template?format=json"]:
+        request(base, path, headers=interviewer, expected=403)
+    interview_config = {"title": "CI interview", "domainId": "bookstore", "stages": [
+        {"id": "one", "lab": "er", "title": "ER model", "description": "Design entities and relations", "level": "middle", "minutes": 15, "exerciseId": "er-bookstore-middle"}]}
+    interviews = {}
+    for actor in ["admin", "interviewer"]:
+        interviews[actor] = json.loads(request(base, "/api/interviews", headers=identities[actor],
+                                               value={"config": interview_config}, expected=201)[0])
+    own = interviews["interviewer"]
+    observer = {**interviewer, "X-Interview-Access": own["observerToken"]}
+    assessed = json.loads(request(base, "/api/interviews/" + own["id"], headers=observer, method="PUT",
+        value={"action": "assessment", "revision": 0, "mutationId": str(uuid.uuid4()),
+               "assessment": {"summary": "CI feedback", "stages": {}}})[0])
+    require(assessed["assessment"]["summary"] == "CI feedback", "Interviewer feedback was not saved")
+    foreign = interviews["admin"]
+    request(base, "/api/interviews/" + foreign["id"],
+            headers={**interviewer, "X-Interview-Access": foreign["observerToken"]}, expected=403)
     request(base, "/api/catalog/imports/template?format=xlsx", headers=admin, expected=503)
     refused = json.loads(request(base, "/api/catalog/imports/validate", headers=admin,
                                 value={"format": "xlsx", "content": "ordinary-input"}, expected=503)[0])
@@ -247,7 +264,10 @@ def test_api(base, api, private_values, owner, email_namespace=""):
                                  value={"lab": "broker", "domainId": "bookstore", "level": "middle"}, expected=201)[0])
     base = restart_api(api, owner)
     request(base, "/api/interviews/" + created["id"], headers=student)
+    reloaded = json.loads(request(base, "/api/interviews/" + own["id"], headers=observer)[0])
+    require(reloaded["assessment"]["summary"] == "CI feedback", "Interviewer feedback differs after API restart")
     return {"loginSecureCookies": True, "jsonCsvPublish": True, "studentImportDenied": True,
+            "interviewerOwnFeedbackAndRestart": True, "interviewerForeignAndAdminDenied": True,
             "xlsxGuardBeforeParser": True, "customerAndRegistrationDisabled": True, "accountAndPracticeAfterRestart": True}
 
 
@@ -255,6 +275,39 @@ def pg_sql(container, source, database="analyst"):
     require(re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", database), "Invalid synthetic database name")
     return run(["docker", "exec", "-i", container, "psql", "-X", "-qAt", "--set", "ON_ERROR_STOP=1",
                 "-U", "analyst_owner", "-d", database], input=source.encode())
+
+
+
+def interviewer_schema_upgrade(container):
+    """Exercise the exact nine-migration VPS schema before any new account API."""
+    pilot = module("ci_interviewer_upgrade", "backend/tools/pilot.py")
+    available = pilot.migration_sources()
+    require([entry[0] for entry in available[:9]][-1] == "009_catalog_imports"
+            and [entry[0] for entry in available[9:]] == ["010_interviewer_role"],
+            "Review the explicit VPS migration acceptance before extending its baseline")
+    database = "qa_interviewer_upgrade"
+    pg_sql(container, 'CREATE DATABASE "' + database + '" TEMPLATE template0;', "postgres")
+    try:
+        statements = ["BEGIN;", "CREATE TABLE schema_migrations(version TEXT PRIMARY KEY,checksum TEXT NOT NULL,applied_at BIGINT NOT NULL);"]
+        for version, checksum, source in available[:9]:
+            statements += [source, "INSERT INTO schema_migrations VALUES('" + version + "','" + checksum + "',0);"]
+        for role in ["admin", "teacher", "student"]:
+            statements.append("INSERT INTO account_users(id,email,name,password_hash,role,auth_version,created_at,updated_at) VALUES('preserved-" + role + "','" + role + "@upgrade.invalid','Preserved','synthetic-private-hash','" + role + "',7,1,1);")
+        statements.append("COMMIT;")
+        pg_sql(container, "\n".join(statements), database)
+        account_sql = "SELECT json_agg(a ORDER BY id) FROM account_users a;"
+        before = pg_sql(container, account_sql, database)
+        rows = [[version, checksum] for version, checksum, _ in available[:9]]
+        pg_sql(container, pilot.migration_sql(rows, available), database)
+        require(pg_sql(container, account_sql, database) == before, "VPS role upgrade changed existing account credentials or identities")
+        actual = json.loads(pg_sql(container, "SELECT json_agg(json_build_array(version,checksum) ORDER BY version) FROM schema_migrations;", database))
+        require(actual == [[version, checksum] for version, checksum, _ in available]
+                and pilot.migration_sql(actual, available) == "", "VPS migration ledger or idempotency differs")
+        pg_sql(container, "INSERT INTO account_users(id,email,name,password_hash,role,auth_version,created_at,updated_at) VALUES('new-interviewer','interviewer@upgrade.invalid','Interviewer','synthetic-private-hash','interviewer',0,1,1);", database)
+        return {"baselineMigrationCount": 9, "applied": ["010_interviewer_role"],
+                "existingAccountsAndPasswordHashesPreserved": True, "idempotent": True, "interviewerConstraintAccepted": True}
+    finally:
+        pg_sql(container, 'DROP DATABASE "' + database + '";', "postgres")
 
 
 def wait_postgres(container):
@@ -808,6 +861,7 @@ print(json.dumps({'buildId':manifest['buildId'],'graphs':len(graphs),'plantumlEx
         postgres = run(pg_args, env=environment, private_values=private_values).decode().strip()
         run(["docker", "start", postgres])
         wait_postgres(postgres)
+        proof["interviewerSchemaUpgrade"] = interviewer_schema_upgrade(postgres)
         # The mount root is traversable; initdb still protects the actual
         # PGDATA directory as postgres-owned 0700 after dropping privileges.
         data_mode = run(["docker", "exec", postgres, "stat", "-c", "%u:%a", "/var/lib/postgresql/18/docker"]).decode().strip()
@@ -843,7 +897,7 @@ print(json.dumps({'buildId':manifest['buildId'],'graphs':len(graphs),'plantumlEx
         raw_junit = workspace / "tests.xml"
         test_env = {**os.environ, "ANALYST_TEST_DATABASE_URL": db_url, "PYTHONPATH": str(ROOT / "backend"), "PYTHONDONTWRITEBYTECODE": "1"}
         tests = ["backend/tests/test_public_runtime.py", "backend/tests/test_pilot_runtime.py", "backend/tests/test_statistics.py", "backend/tests/test_statistics_qa.py", "backend/tests/test_public_uploads.py", "backend/tests/test_catalog_imports.py", "backend/tests/test_catalog_uploads.py",
-                 "backend/tools/tests/test_pilot.py", "backend/tools/tests/test_public_cli.py", "backend/tools/tests/test_public_release.py", "backend/tools/tests/test_public_image_inventory.py", "backend/tools/tests/test_public_database.py", "backend/tools/tests/test_public_ci.py"]
+                 "backend/tools/tests/test_pilot.py", "backend/tools/tests/test_public_cli.py", "backend/tools/tests/test_pilot_migrations.py", "backend/tests/test_interviewer_role.py", "backend/tests/test_interviews_live.py", "backend/tests/test_accounts_learning.py", "backend/tools/tests/test_public_release.py", "backend/tools/tests/test_public_image_inventory.py", "backend/tools/tests/test_public_database.py", "backend/tools/tests/test_public_ci.py"]
         try:
             run([str(uv), "run", "--project", "backend", "--frozen", "--no-sync", "python", "-m", "pytest", "-p", "no:cacheprovider", "-c", "backend/pytest.ini", *tests, "--junitxml", str(raw_junit)],
                 timeout=600, env=test_env, log=output / "tests.log", private_values=private_values)

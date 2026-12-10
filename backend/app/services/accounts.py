@@ -182,7 +182,7 @@ class AccountService:
             value = read_json(request, allowed=["role"], max_bytes=8192)
             role = value.get("role")
             if not isinstance(role, str) or role not in ACCOUNT_ROLES:
-                raise APIError(400, "Выберите роль student, teacher или admin.")
+                raise APIError(400, "Выберите роль student, teacher, interviewer или admin.")
             role = AccountRoleSchema(role=role).role
             rate_limit(db, "roles-admin", actor["id"], 30, 60000, now)
             with db.transaction():

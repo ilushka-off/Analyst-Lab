@@ -416,7 +416,7 @@ def control_lock():
 ACCOUNT_SCRIPT = r'''import json,os,sys,time,uuid
 import psycopg
 from app.accounts.service import hash_password,normalize_email,normalize_name
-p=json.loads(sys.stdin.read(8193));assert p['role'] in ['admin','teacher','student']
+p=json.loads(sys.stdin.read(8193));assert p['role'] in ['admin','teacher','student','interviewer']
 email=normalize_email(p['email']);name=normalize_name(p['name']);hashed=hash_password(p['password']);p.pop('password')
 identity=str(uuid.uuid4());now=int(time.time()*1000)
 with psycopg.connect(os.environ['DATABASE_URL']) as db:
@@ -564,6 +564,94 @@ def verify_backup(data, values, name):
     print(json.dumps({"restoreVerified": True, "qaDatabaseRemoved": True, "liveDatabaseModified": False, "proof": str(proof_path)}))
 
 
+def migration_sources():
+    """Return reviewed checkout migrations without importing application dependencies."""
+    folder = ROOT / "backend/migrations"
+    require(not folder.is_symlink() and folder.is_dir(), "Migration sources are unavailable")
+    paths = sorted(folder.glob("*.sql"))
+    require(1 <= len(paths) <= 64, "Unexpected migration inventory")
+    available = []
+    for path in paths:
+        require(not path.is_symlink() and path.is_file() and path.stat().st_size <= 1024**2
+                and re.fullmatch(r"[0-9]{3}_[a-z][a-z0-9_]*", path.stem), "Unsafe migration source")
+        raw = path.read_bytes()
+        available.append((path.stem, hashlib.sha256(raw).hexdigest(), raw.decode("utf-8")))
+    return available
+
+
+def migration_sql(rows, available):
+    """Recheck the observed prefix under the same advisory lock as upgrade_db.py."""
+    expected = [[version, checksum] for version, checksum, _source in available]
+    require(isinstance(rows, list) and rows and rows == expected[:len(rows)],
+            "Existing migration history differs; no upgrade applied")
+    missing = available[len(rows):]
+    if not missing:
+        return ""
+    # Version/checksum values and the ledger literal come only from bounded,
+    # validated source filenames and SHA-256 digests, never operator SQL input.
+    recorded = json.dumps(rows, separators=(",", ":"))
+    require("'" not in recorded and "$" not in recorded, "Unsafe migration ledger")
+    statements = ["BEGIN;", "SET LOCAL lock_timeout='10s';", "SET LOCAL statement_timeout='60s';",
+        "SELECT pg_advisory_xact_lock(hashtextextended('analyst-lab-migration:public',0));",
+        "SET LOCAL search_path TO public, pg_catalog;",
+        "DO $pilot_guard$ BEGIN IF (SELECT jsonb_agg(jsonb_build_array(version,checksum) ORDER BY version) FROM public.schema_migrations) IS DISTINCT FROM '" + recorded + "'::jsonb THEN RAISE EXCEPTION 'Existing migration history changed; no upgrade applied'; END IF; END $pilot_guard$;"]
+    for version, checksum, source in missing:
+        statements.extend([source, "INSERT INTO schema_migrations(version,checksum,applied_at) VALUES('" + version + "','" + checksum + "',(extract(epoch FROM clock_timestamp()) * 1000)::BIGINT);"])
+    statements.append("COMMIT;")
+    return "\n".join(statements)
+
+
+def verified_migration_backup(data, name):
+    require(BACKUP_NAME.fullmatch(name or ""), "Migration requires --backup with an exact verified pilot backup filename")
+    dest = safe_directory(directory() / "backups")
+    path = dest / name
+    metadata = json.loads(private_read(path.with_suffix(".json")))
+    require(metadata.get("format") == 1 and metadata.get("kind") == "analyst-pilot-backup"
+            and metadata.get("project") == data["project"] and metadata.get("installationId") == data["installationId"]
+            and metadata.get("rootSha256") == root_hash() and metadata.get("filename") == name,
+            "Backup belongs to another pilot")
+    require(path.stat().st_size == metadata.get("bytes") and file_hash(path) == metadata.get("sha256"),
+            "Backup checksum differs")
+    proof_name = metadata.get("restoreProof")
+    require(metadata.get("restoreVerified") is True and isinstance(proof_name, str)
+            and re.fullmatch(re.escape(name[:-7]) + r"-restore-[a-f0-9]{8}\.json", proof_name),
+            "Run verify-backup before applying migrations")
+    proof = json.loads(private_read(dest / proof_name))
+    require(proof.get("kind") == "analyst-pilot-restore" and proof.get("source") == name
+            and proof.get("installationId") == data["installationId"] and proof.get("status") == "verified"
+            and proof.get("qaDatabaseRemoved") is True and proof.get("liveDatabaseModified") is False,
+            "Backup restore proof is incomplete")
+    return metadata
+
+
+def migrate(data, values, name):
+    """Upgrade the existing PG container only; keep writers stopped for the release."""
+    before = own_resources(data, values)
+    require("postgres" in before and before["postgres"]["State"]["Status"] == "running",
+            "Pilot PostgreSQL is not running")
+    available = migration_sources()
+    rows = json.loads(sql(data, values, "SELECT json_agg(json_build_array(version,checksum) ORDER BY version) FROM public.schema_migrations;"))
+    source = migration_sql(rows, available)
+    if not source:
+        print(json.dumps({"migrated": [], "alreadyCurrent": True, "servicesChanged": False}))
+        return
+    metadata = verified_migration_backup(data, name)
+    running = [service for service in ["nginx", "api"] if service in before and before[service]["State"]["Status"] == "running"]
+    if running:
+        run(compose(data) + ["stop", "--timeout", "30", *running], values, timeout=90)
+    fenced = own_resources(data, values)
+    require(all(fenced[service]["State"]["Status"] == "exited" for service in ["nginx", "api"] if service in fenced),
+            "Pilot writers were not fenced; migration refused")
+    # Writers deliberately stay stopped on success or error. Restart only the
+    # checked release, rather than automatically resuming the previous API.
+    require(snapshot(data, values) == metadata.get("snapshot"),
+            "Pilot data changed after the verified backup; writers remain stopped, create and verify a fresh backup")
+    sql(data, values, source)
+    print(json.dumps({"migrated": [version for version, _checksum, _source in available[len(rows):]],
+                      "writersRemainStopped": True, "databaseImageChanged": False,
+                      "next": "Configure, build and start the checked release"}))
+
+
 def status(data, values):
     rows = own_resources(data, values)
     configured = runtime_values(data)
@@ -584,10 +672,10 @@ def build_revision(values):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "build", "start", "status", "stop", "logs", "admin", "teacher", "student", "backup", "verify-backup", "configure-public", "configure-private"])
+    parser.add_argument("action", choices=["prepare", "build", "start", "status", "stop", "logs", "admin", "teacher", "student", "interviewer", "backup", "verify-backup", "migrate", "configure-public", "configure-private"])
     parser.add_argument("--port", type=int, default=8180, help="Prepare-only private web port; match the SSH tunnel port")
     parser.add_argument("--network-prefix", default="172.29.96", help="Prepare-only private /24 prefix")
-    parser.add_argument("--backup", help="Exact filename for verify-backup")
+    parser.add_argument("--backup", help="Exact filename for verify-backup or the verified pre-migration backup")
     parser.add_argument("--origin", default=PUBLIC_ORIGIN, help="Public-only canonical HTTPS origin")
     args = parser.parse_args()
     if args.action == "prepare":
@@ -642,8 +730,10 @@ def main():
         elif args.action == "stop":
             run(command + ["stop", "--timeout", "30"], values, timeout=90)
             print("Owned pilot stopped; volumes, accounts, credentials and backups retained")
-        elif args.action in {"admin", "teacher", "student"}:
+        elif args.action in {"admin", "teacher", "student", "interviewer"}:
             create_account(data, values, args.action)
+        elif args.action == "migrate":
+            migrate(data, values, args.backup)
         elif args.action == "backup":
             backup(data, values)
         elif args.action == "verify-backup":

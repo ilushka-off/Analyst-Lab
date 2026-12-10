@@ -41,7 +41,7 @@ test('preview preserves a later exercise and its grade instead of selecting the 
 
 test('preview navigation is limited to administrators and exercises currently marked visible', () => {
   const exercise = row('er', 'bookstore', getExercises('er', 'bookstore')[0]);
-  for (const user of [null, {}, { role: 'student' }, { role: 'teacher' }]) assert.equal(trainingExercisePreview(exercise, user), null);
+  for (const user of [null, {}, { role: 'student' }, { role: 'teacher' }, { role: 'interviewer' }]) assert.equal(trainingExercisePreview(exercise, user), null);
   for (const hidden of [true, undefined, 'false', 0]) assert.equal(trainingExercisePreview({ ...exercise, hidden }, admin), null);
   assert.ok(trainingExercisePreview(exercise, admin));
 });

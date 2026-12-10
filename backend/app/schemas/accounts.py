@@ -8,7 +8,7 @@ class PublicAccountSchema(BaseModel):
     id: str
     email: str
     name: str
-    role: Literal["student", "teacher", "admin"]
+    role: Literal["student", "teacher", "interviewer", "admin"]
 
 
 class RegistrationSchema(BaseModel):
@@ -25,4 +25,4 @@ class LoginSchema(BaseModel):
 
 
 class AccountRoleSchema(BaseModel):
-    role: Literal["student", "teacher", "admin"]
+    role: Literal["student", "teacher", "interviewer", "admin"]

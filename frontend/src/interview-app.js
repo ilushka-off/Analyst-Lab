@@ -13,6 +13,7 @@ import { InterviewOutbox } from './interview-outbox.js';
 import { GRADES, isGrade, gradeTitle } from './grades.js';
 import { candidateSaveState, stageTiming, restorableArtifact, CandidateFrameState } from './candidate-workspace.js';
 import { stageDeadline, stageTimeExpired } from './stage-time.js';
+import { canUsePersonalPractice } from './role-permissions.js';
 import { requireSharingPermission, refreshSharingPermissions, canShareAssignments, sharingState } from './account-permissions.js';
 
 import { bootstrapRuntimeCatalog, installRoomCatalog } from './runtime-catalog.js';
@@ -59,7 +60,7 @@ const builderIdentity = () => sharingState.user?.id + ':' + sharingState.user?.r
 // Changing a catalog selection is atomic: editing/reordering cannot race its read.
 async function changeBuilder(prepare) {
   if (builderBusy) return false;
-  if (!canShareAssignments(sharingState.user)) throw new Error('Войдите как преподаватель или администратор.');
+  if (!canShareAssignments(sharingState.user)) throw new Error('Войдите как собеседующий, преподаватель или администратор.');
   const epoch = ++builderEpoch, identity = builderIdentity();
   const form = $('builderForm'), controls = [...form.querySelectorAll('button,input,select,textarea')].map(control => [control, control.disabled]);
   builderBusy = true; form.setAttribute('aria-busy', 'true');
@@ -128,11 +129,11 @@ async function renderCards() {
       await loadSelections([module.id], domainId, { refresh: true });
       const current = visibleExercises(module.id, domainId, level).find(item => item.id === exercise?.id);
       if (!current) throw new Error('Это задание больше недоступно. Обновите каталог или выберите другой грейд.');
-      if (user.role === 'student') {
+      if (canUsePersonalPractice(user)) {
         const run = await apiRequest('/api/learning/practice', { method: 'POST', body: { lab: module.id, domainId, level, exerciseId: exercise.id } });
         location.assign(run.url);
       } else location.assign(url.href);
-    }) }, el('div', { class: 'lab-card-top' }, el('h3', { text: module.title }), el('span', { class: 'module-symbol', text: labSymbols[module.id] })), el('p', { text: module.description }), el('small', { text: gradeTitle(level) + (exercise ? ' · ' + (sharingState.user?.role === 'student' ? 'личная практика · ' : exercise.minutes + ' мин · ') + exercise.title : sharingState.user ? ' · Нет доступных заданий' : ' · Войдите для выбора задания') }));
+    }) }, el('div', { class: 'lab-card-top' }, el('h3', { text: module.title }), el('span', { class: 'module-symbol', text: labSymbols[module.id] })), el('p', { text: module.description }), el('small', { text: gradeTitle(level) + (exercise ? ' · ' + (canUsePersonalPractice(sharingState.user) ? 'личная практика · ' : exercise.minutes + ' мин · ') + exercise.title : sharingState.user ? ' · Нет доступных заданий' : ' · Войдите для выбора задания') }));
   }));
 }
 function updateHubRoute() {

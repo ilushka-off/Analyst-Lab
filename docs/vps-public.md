@@ -16,28 +16,58 @@
 
 ## Обновление существующего VPS
 
-Все команды ниже выполняются в исходном checkout `/root/Analyst-Lab` тем же пользователем. Не переносите `.local/pilot` между каталогами и не повторяйте подготовку новой установки поверх существующей.
+Все команды выполняются в исходном checkout `/root/Analyst-Lab` тем же пользователем. Не переносите `.local/pilot` между каталогами и не повторяйте подготовку установки. Перед обновлением исходников сделайте копию текущей базы старым работающим CLI. Выполняйте блоки в одной SSH-сессии; переменная `analyst_backup` понадобится для миграции.
 
 ```bash
-cd ~/Analyst-Lab
-git switch v2
-git pull --ff-only origin v2
+set -eu
+cd /root/Analyst-Lab
+umask 077
 python3 backend/tools/pilot.py status
-python3 backend/tools/pilot.py backup
+analyst_backup_result=$(python3 backend/tools/pilot.py backup)
+printf '%s\n' "$analyst_backup_result"
+analyst_backup=$(python3 -c 'import json,pathlib,sys; print(pathlib.Path(json.load(sys.stdin)["backup"]).name)' <<<"$analyst_backup_result")
+python3 backend/tools/pilot.py verify-backup --backup "$analyst_backup"
+analyst_private_bundle="/root/analyst-lab-before-public-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+tar -C /root/Analyst-Lab -czf "$analyst_private_bundle" .local/pilot
+chmod 0600 "$analyst_private_bundle"
+printf 'Verified backup: %s\nPrivate recovery archive: %s\n' "$analyst_backup" "$analyst_private_bundle"
 ```
 
-Скопируйте точное имя созданной копии из результата, затем выполните `python3 backend/tools/pilot.py verify-backup --backup ИМЯ.pgdump`. Проверка восстанавливает копию в отдельную новую QA database, сравнивает данные, sequences, структуру и права, затем удаляет только её. Скопируйте backup и приватные metadata на отдельное устройство по SSH; текущий backup не является внешним автоматическим или зашифрованным хранилищем.
+Проверка восстанавливает копию в отдельную новую QA database, сравнивает данные, sequences, структуру и права, затем удаляет только её. Архив содержит и dump, и приватные данные установки для восстановления исходных паролей БД; не загружайте его в Git и не публикуйте. Перед продолжением скачайте напечатанный архив с VPS на свой компьютер по SCP. Например, в отдельном терминале Mac: `scp root@80.74.28.238:/root/ИМЯ_НАПЕЧАТАННОГО_АРХИВА.tar.gz ~/Downloads/`. Копия на VPS не является внешним автоматическим или зашифрованным резервным хранилищем.
+
+Продолжите в той же SSH-сессии. Не входите в приложение между backup и миграцией: изменение аккаунтов, сессий или тренировок делает копию устаревшей для этого допуска.
 
 ```bash
+test -z "$(git status --porcelain)"
+git fetch origin v2
+git switch v2
+git merge --ff-only origin/v2
+python3 backend/tools/pilot.py migrate --backup "$analyst_backup"
 python3 backend/tools/pilot.py configure-public --origin https://analyst-lab.ru
 python3 backend/tools/pilot.py build
+python3 backend/tools/pilot.py start
+python3 backend/tools/pilot.py status
 ```
 
-`configure-public` меняет только приватный manifest и создаёт `.local/pilot/analyst-lab-https.conf` (0600). Исходный manifest сохраняется один раз. Девять значений `compose.env`, пароли, данные и работающие контейнеры не меняются. Точный доверенный IP шлюза берётся из собственной сети `frontplane`; доверие целой подсети не допускается. Сборка использует отдельные теги `public-postgres`, `public-api`, `public-nginx`, поэтому приватные образы остаются для отката. Полная исходная сборка требует 8 GiB свободного места.
+`migrate` проверяет известный префикс migration ledger и SHA-256 исходных SQL, требует копию этой установки с успешным восстановлением, останавливает только API/nginx своей установки и сверяет текущие данные с backup. Недостающие миграции применяются одной транзакцией с тем же advisory lock, что у `upgrade_db.py`, и повторной проверкой ledger внутри неё. PostgreSQL container/image, volume и пароли не меняются. Если API/nginx уже остановлены для миграции, они остаются остановленными при успехе и ошибке до запуска проверенного релиза; при несовпадении снимка создайте и проверьте новую копию, не обходите допуск. Уже актуальная схема — безопасный повторный запуск без DDL. Не применяйте повторную инициализацию на существующую БД.
+
+Миграция `010_interviewer_role` добавляет роль `interviewer` и привязку создаваемых собеседований к автору. `configure-public` меняет только приватный manifest и создаёт `.local/pilot/analyst-lab-https.conf` (0600). Исходный manifest сохраняется один раз. Девять значений `compose.env`, пароли и данные сохраняются. Точный доверенный IP шлюза берётся из собственной сети `frontplane`; доверие целой подсети не допускается. Сборка использует отдельные теги `public-postgres`, `public-api`, `public-nginx`, поэтому приватные образы остаются. Полная исходная сборка требует 8 GiB свободного места.
+
+## Роль «Собеседующий»
+
+После успешного запуска создайте отдельную учётную запись:
+
+```bash
+python3 backend/tools/pilot.py interviewer
+```
+
+CLI запросит email, имя и дважды пароль скрытым вводом; пароль должен содержать 12–128 символов. Существующую учётную запись CLI не заменяет. Администратор также может назначить роль в управлении пользователями.
+
+Собеседующий получает каталог и свои тренировки, создание и проведение собственных собеседований, управление этапами и фидбэк. Привязка проверяется API по аккаунту автора. Управление пользователями и ролями, глобальная видимость заданий, импорт/архивация пакетов, настройки и менторские функции остаются недоступны. Роль не открывает чужие приватные тренировки или глобальную статистику учащихся.
 
 ## Сертификат и публикация
 
-Проверьте, что публичный DNS уже возвращает IP VPS, а порт 80 доступен извне. Предварительный vhost `/etc/nginx/conf.d/analyst-lab-acme.conf` должен отдавать `/.well-known/acme-challenge/` из `/var/www/letsencrypt`; временный ответ 503 на `/` ожидаем.
+Для новой установки, в которой сертификата ещё нет: проверьте, что публичный DNS уже возвращает IP VPS, а порт 80 доступен извне. Предварительный vhost `/etc/nginx/conf.d/analyst-lab-acme.conf` должен отдавать `/.well-known/acme-challenge/` из `/var/www/letsencrypt`; временный ответ 503 на `/` ожидаем.
 
 ```bash
 apt-get update
@@ -47,22 +77,37 @@ certbot certonly --webroot -w /var/www/letsencrypt -d analyst-lab.ru
 
 Certbot интерактивно запросит контактную почту и согласие с условиями. `certonly --webroot` сохраняет сертификат, не переписывая vhosts ISPmanager.
 
-После принятой приёмки зависимостей запустите публичные контейнеры на loopback. Сначала должен заработать публичный профиль, затем внешний proxy: так прежние приватные assets не окажутся доступны через домен.
+В этой установке сертификат уже выпущен, HTTP перенаправляет на HTTPS, а тестовое продление успешно. Повторно выпускать сертификат не требуется. После успешного `start` и статуса `healthy` всех четырёх контейнеров замените существующий HTTPS-vhost. Сначала сохраняется **текущий** рабочий файл с HTTPS и maintenance 503, затем проверяется новая конфигурация. При ошибке проверки или reload прежний файл возвращается автоматически.
 
 ```bash
-python3 backend/tools/pilot.py start
-if [ ! -e /root/analyst-lab-acme.before-https.conf ]; then
-  cp -p /etc/nginx/conf.d/analyst-lab-acme.conf /root/analyst-lab-acme.before-https.conf
+bash <<'SH'
+set -eu
+cd /root/Analyst-Lab
+analyst_conf=/etc/nginx/conf.d/analyst-lab-acme.conf
+test -s "$analyst_conf"
+test -s .local/pilot/analyst-lab-https.conf
+test -s /etc/letsencrypt/live/analyst-lab.ru/fullchain.pem
+test -s /etc/letsencrypt/live/analyst-lab.ru/privkey.pem
+nginx -t
+analyst_previous=$(mktemp /root/analyst-lab-before-app.XXXXXX)
+cp -p "$analyst_conf" "$analyst_previous"
+install -m 0644 .local/pilot/analyst-lab-https.conf "$analyst_conf"
+if nginx -t && systemctl reload nginx; then
+  printf 'Application proxy installed. Previous HTTPS vhost: %s\n' "$analyst_previous"
+else
+  cp -p "$analyst_previous" "$analyst_conf"
+  nginx -t && systemctl reload nginx
+  printf 'Proxy update failed; previous HTTPS vhost restored.\n' >&2
+  exit 1
 fi
-install -m 0644 .local/pilot/analyst-lab-https.conf /etc/nginx/conf.d/analyst-lab-acme.conf
-nginx -t && systemctl reload nginx
+SH
 ```
 
 Заменяется наш предварительный файл, а не добавляется второй vhost с тем же `server_name`. Панель ISPmanager на 1501 и стандартный сайт остаются отдельными. Сгенерированный proxy задаёт canonical Host/HTTPS и один реальный IP, очищает входные forwarded aliases; внутренний nginx доверяет только проверенному шлюзу и передаёт API один адрес.
 
 ## Продление и проверка
 
-Создайте `/etc/letsencrypt/renewal-hooks/deploy/analyst-lab-nginx.sh`:
+В этой установке hook продления уже создан и `certbot renew --dry-run` прошёл успешно. Для новой установки файл `/etc/letsencrypt/renewal-hooks/deploy/analyst-lab-nginx.sh` должен содержать:
 
 ```sh
 #!/bin/sh
@@ -79,18 +124,19 @@ curl -I http://analyst-lab.ru/learning
 curl -I https://analyst-lab.ru/learning
 ```
 
-HTTP должен перенаправлять на HTTPS, сертификат проходить обычную проверку без `-k`. Затем проверьте вход под существующими админом и студентом, права, импорт JSON/CSV, сохранённые тренировки, SQL/ER/Broker и повторное открытие после перезапуска. На новом домене потребуется снова войти; пароли остаются прежними. Регистрация закрыта, Customer/media/XLSX отвечают отказом, исключённые PlantUML assets возвращают 404.
+HTTP должен перенаправлять на HTTPS, сертификат проходить обычную проверку без `-k`. Затем проверьте вход под существующими админом и студентом и новой ролью собеседующего, отказ управления пользователями/импортом для собеседующего, доступ только к своим собеседованиям, импорт JSON/CSV, сохранённые тренировки, SQL/ER/Broker и повторное открытие после перезапуска. На новом домене потребуется снова войти; пароли остаются прежними. Регистрация закрыта, Customer/media/XLSX отвечают отказом, исключённые PlantUML assets возвращают 404.
 
 ## Откат
 
-Сначала восстановите предварительный vhost из `/root/analyst-lab-acme.before-https.conf`, проверьте `nginx -t` и перезагрузите nginx, чтобы вернуть временную внешнюю страницу. Затем:
+Сначала восстановите **точный файл**, напечатанный как `Previous HTTPS vhost` при публикации (`/root/analyst-lab-before-app.…`), в `/etc/nginx/conf.d/analyst-lab-acme.conf`, проверьте `nginx -t` и перезагрузите nginx. Это вернёт рабочий HTTPS с maintenance-страницей. Старый backup до первоначальной настройки HTTPS для этого не подходит. Затем:
 
 ```bash
 python3 backend/tools/pilot.py configure-private
+python3 backend/tools/pilot.py build
 python3 backend/tools/pilot.py start
 ```
 
-Возвращаются приватные теги и HTTP localhost origin. База и аккаунты не сбрасываются. Если приватные теги удалялись, соберите их перед стартом. Команды `down -v`, очистка volumes и повторная инициализация БД в этом процессе не используются.
+Возвращаются приватные теги и HTTP localhost origin. База и аккаунты не сбрасываются. После миграции 010 старый API со схемой 001–009 не подходит: приватные образы нужно пересобрать из актуальной v2, чтобы они поддерживали текущую схему и роль. Эта команда не откатывает SQL-миграции; возврат к старому коду потребует отдельного плана восстановления и оценки потери новых данных. Команды `down -v`, очистка volumes и повторная инициализация БД в этом процессе не используются.
 
 ## Приёмка на двух архитектурах
 

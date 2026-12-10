@@ -9,7 +9,7 @@ import re
 import secrets
 import uuid
 
-from app.services.identity import get_account, require_staff, hash_token, room_capability
+from app.services.identity import get_account, require_interview_staff, hash_token, room_capability
 from app.storages.catalog import get_exercise, build_exercise, get_rubric, get_materials, domain_known, domain_snapshot
 from app.db.session import get_db
 from app.db.repositories.interviews import InterviewRepository
@@ -37,7 +37,8 @@ def account_role(user, row):
         return None
     if user["id"] == row.get("owner_user_id"):
         return "candidate"
-    if user["role"] == "admin" or (user["role"] == "teacher" and user["id"] == row.get("teacher_user_id")):
+    if (user["role"] == "admin" or (user["role"] == "teacher" and user["id"] == row.get("teacher_user_id"))
+            or (user["role"] == "interviewer" and not row.get("homework_id") and user["id"] == row.get("created_by_user_id"))):
         return "observer"
     return None
 
@@ -58,7 +59,7 @@ def _authorize(request, db, row, now, *, lock=True):
         digest = hash_token(capability)
         role = "candidate" if secrets.compare_digest(digest, row["candidate_hash"]) else "observer" if secrets.compare_digest(digest, row["observer_hash"]) else None
         if role == "observer":
-            staff = require_staff(request, db, now=now, lock=lock)
+            staff = require_interview_staff(request, db, now=now, lock=lock, room=row)
             same_origin(request)
             row["_account_user_id"] = staff["id"]
     if not role:
@@ -109,7 +110,8 @@ def create_account_interview(db, *, user_id, account_token_hash, config, now,
     interview_id = str(uuid.uuid4())
     with db.transaction():
         db.lock_scope('analyst:work-owner:' + user_id)
-        actor = db.lock_active_student(account_token_hash, now, user_id)
+        actor = (db.lock_active_practice_owner(account_token_hash, now, user_id)
+                 if practice_key and not homework_id else db.lock_active_student(account_token_hash, now, user_id))
         if not actor:
             fail("Сессия или права изменились. Войдите в учётную запись заново.", 403)
         existing = db.find_owned_work(user_id, homework_id, practice_key)
@@ -130,7 +132,7 @@ def create_account_interview(db, *, user_id, account_token_hash, config, now,
 def _collection(request, db, now):
     if request.method != "POST":
         return response({"error": "Используйте POST."}, 405, {"Allow": "POST"})
-    require_staff(request, db, now=now)
+    require_interview_staff(request, db, now=now)
     same_origin(request)
     value = record(read_json(request, max_bytes=200000), "Запрос")
     config = normalize_interview_config(value.get("config") if value.get("config") is not None else value, database=db)
@@ -141,7 +143,7 @@ def _collection(request, db, now):
     with db.transaction():
         # Serialize the global COUNT + INSERT across independent client IPs.
         db.lock_scope('analyst:interview-global-limit')
-        require_staff(request, db, now=now, lock=True)
+        staff = require_interview_staff(request, db, now=now, lock=True)
         ensure_selections_visible(db, config_selections(config,db), domains=[config["domainId"]])
         db.delete_expired_invitation_history(now)
         db.delete_expired_invitations(now)
@@ -154,7 +156,7 @@ def _collection(request, db, now):
         if db.count_active_invitations(now)["count"] >= 2000:
             fail("Сейчас создано слишком много собеседований. Повторите позже.", 429)
         interview_id, candidate, observer = str(uuid.uuid4()), secrets.token_urlsafe(32), secrets.token_urlsafe(32)
-        db.insert_invitation(interview_id, json_compact(config), json_compact(initial_state(config)), hash_token(candidate), hash_token(observer), now, expires, report_expires, now)
+        db.insert_invitation(interview_id, json_compact(config), json_compact(initial_state(config)), hash_token(candidate), hash_token(observer), now, expires, report_expires, now, staff["id"])
         row = db.find_session(interview_id)
         return response({**public_session(db, row, "observer", now), "candidateToken": candidate, "observerToken": observer}, 201)
 

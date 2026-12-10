@@ -1,3 +1,4 @@
+import { ACCOUNT_ROLE_TITLES, canUsePersonalPractice } from './role-permissions.js';
 import { authFetch, bootstrapAccount, acknowledgeAccount } from './auth-client.js';
 import { availableModules, loadDeploymentPolicy } from './deployment-policy.js';
 await loadDeploymentPolicy();
@@ -19,7 +20,7 @@ import { MENTOR_MODULE_ENABLED, LEARNING_VIEWS, allowedLearningViews, resolveLea
 import { summarizePracticeRuns, filterPracticeRuns, practiceRunStatus, filterPracticeExercises } from './training-practice.js';
 
 const $ = id => document.getElementById(id);
-const roleTitles = { student: 'Студент', teacher: 'Преподаватель', admin: 'Администратор' };
+const roleTitles = ACCOUNT_ROLE_TITLES;
 const returnTo = safeLearningLabReturnTo(new URLSearchParams(location.search).get('returnTo'), location.origin, location.hash);
 const clone = value => JSON.parse(JSON.stringify(value));
 const canTeach = () => MENTOR_MODULE_ENABLED && user && ['teacher', 'admin'].includes(user.role);
@@ -114,11 +115,11 @@ function accountChanged(nextUser) {
   if (!user) { loadSerial++; return; }
   $('roleEyebrow').textContent = roleTitles[user.role] || '';
   $('welcomeHeading').textContent = user.role === 'student' ? 'Ваши тренировки' : user.role === 'admin' ? 'Управление тренировками' : 'Лаборатории и интервью';
-  $('welcomeText').textContent = user.role === 'student' ? 'Выбирайте задачи, продолжайте свои решения и следите за состоянием тренировок.' : user.role === 'admin' ? 'Управляйте каталогом, импортируйте свои области и задания, открывайте упражнения для просмотра и назначайте роли.' : 'Используйте лаборатории для подготовки и конструктор для практической части собеседования.';
+  $('welcomeText').textContent = user.role === 'student' ? 'Выбирайте задачи, продолжайте свои решения и следите за состоянием тренировок.' : user.role === 'admin' ? 'Управляйте каталогом, импортируйте свои области и задания, открывайте упражнения для просмотра и назначайте роли.' : user.role === 'interviewer' ? 'Проводите собеседования, сохраняйте оценки и готовьтесь в личных тренировках. Управление пользователями и каталогом доступно администратору.' : 'Используйте лаборатории для подготовки и конструктор для практической части собеседования.';
   $('courseScope').textContent = user.role === 'student' ? 'Опубликованные курсы, на которые зачислены ваши группы. Домашние задания выдаёт преподаватель.' : user.role === 'admin' ? 'Все курсы преподавателей, включая черновики и архив. Группа, курс и урок должны иметь одного владельца.' : 'Ваши курсы и темы, включая черновики и архив. Для доступа студентов зачислите группу на опубликованный курс.';
   $('groupsTab').hidden = !canTeach(); $('newCourse').hidden = !canTeach(); $('progressTab').hidden = user.role !== 'student';
   $('lessonScope').textContent = user.role === 'student' ? 'Уроки ваших курсов и отдельные опубликованные материалы. Запуск курсового задания доступен после назначения группе.' : user.role === 'admin' ? 'Все уроки преподавателей. Черновики видны только преподавателям и администратору.' : 'Ваши опубликованные уроки и черновики.';
-  $('practiceTab').hidden = user.role !== 'student'; $('lessonEditorTab').hidden = !canTeach(); $('studentRunsTab').hidden = !canTeach(); $('newLesson').hidden = !canTeach(); $('usersTab').hidden = user.role !== 'admin'; $('catalogTab').hidden = user.role !== 'admin'; $('statisticsTab').hidden = false; $('statisticsScope').textContent = user.role === 'student' ? 'Ваши назначенные домашние задания и сохранённые работы. Личная практика учитывается отдельно и не смешивается с зачётом.' : 'Домашние задания доступных вам курсантов, курсов и групп. Личная практика не смешивается с назначенными работами.'; $('reviewsTab').hidden = false; $('reviewsTab').textContent = user.role === 'student' ? 'Сдача и обратная связь' : 'Проверка работ'; $('reviewsScope').textContent = user.role === 'student' ? 'Здесь видны назначенные домашние работы, сданные версии и комментарии преподавателя. Личная практика не отправляется на зачёт.' : 'Проверяйте зафиксированные сдачи, оставляйте видимые курсанту комментарии, возвращайте на доработку и выставляйте зачёт. Приватная оценка интервьюера остаётся отдельно.';
+  $('practiceTab').hidden = !canUsePersonalPractice(user); $('lessonEditorTab').hidden = !canTeach(); $('studentRunsTab').hidden = !canTeach(); $('newLesson').hidden = !canTeach(); $('usersTab').hidden = user.role !== 'admin'; $('catalogTab').hidden = user.role !== 'admin'; $('statisticsTab').hidden = false; $('statisticsScope').textContent = user.role === 'student' ? 'Ваши назначенные домашние задания и сохранённые работы. Личная практика учитывается отдельно и не смешивается с зачётом.' : 'Домашние задания доступных вам курсантов, курсов и групп. Личная практика не смешивается с назначенными работами.'; $('reviewsTab').hidden = false; $('reviewsTab').textContent = user.role === 'student' ? 'Сдача и обратная связь' : 'Проверка работ'; $('reviewsScope').textContent = user.role === 'student' ? 'Здесь видны назначенные домашние работы, сданные версии и комментарии преподавателя. Личная практика не отправляется на зачёт.' : 'Проверяйте зафиксированные сдачи, оставляйте видимые курсанту комментарии, возвращайте на доработку и выставляйте зачёт. Приватная оценка интервьюера остаётся отдельно.';
   const allowed = allowedLearningViews(user.role);
   for (const button of document.querySelectorAll('[data-view]')) button.hidden = !allowed.includes(button.dataset.view);
 }
@@ -193,7 +194,7 @@ async function loadLearning() {
     if (serial !== loadSerial || accountId !== user?.id) return;
     if (result.user) accountChanged(result.user);
     model = Object.fromEntries(Object.keys(emptyModel()).map(key => [key, Array.isArray(result[key]) ? result[key] : []]));
-    if (MENTOR_MODULE_ENABLED) { program.render(); renderLessonFilters(); renderLessons(); renderRuns(); reviews.render(); }
+    if (MENTOR_MODULE_ENABLED && user.role !== 'interviewer') { program.render(); renderLessonFilters(); renderLessons(); renderRuns(); reviews.render(); }
     else renderPracticeRuns();
     if (canTeach() && editorUserId !== user.id) { editorUserId = user.id; restoreEditorDraft(); }
     if (canTeach()) { syncLessonTopics(); renderEditorMedia(); }
@@ -300,7 +301,7 @@ function renderRuns() {
 }
 
 function renderPracticeRuns() {
-  const all = user?.role === 'student' ? model.practiceRuns : [];
+  const all = canUsePersonalPractice(user) ? model.practiceRuns : [];
   const summary = summarizePracticeRuns(all);
   for (const [id, key] of [['practiceTotal', 'total'], ['practiceNotStarted', 'notStarted'], ['practiceInProgress', 'inProgress'], ['practiceFinished', 'finished']]) $(id).textContent = String(summary[key]);
   const runs = filterPracticeRuns(all, { query: $('practiceRunsSearch').value, lab: $('practiceRunsLab').value, status: $('practiceRunsStatus').value, sort: $('practiceRunsSort').value });
@@ -326,12 +327,12 @@ async function practiceExercises() {
   const selected = $('practiceExercise').value;
   practiceCatalog = []; practiceCatalogBusy = true; renderPracticeExercises(selected);
   message($('practiceError'), '');
-  if (!identity || user.role !== 'student') { practiceCatalogBusy = false; renderPracticeExercises(); return; }
+  if (!identity || !canUsePersonalPractice(user)) { practiceCatalogBusy = false; renderPracticeExercises(); return; }
   const lab = $('practiceLab').value, grade = $('practiceGrade').value, domainId = $('practiceDomain').value;
   try {
     const labs = lab ? availableModules(MODULES).filter(module => module.id === lab) : availableModules(MODULES);
     const lists = await Promise.all(labs.map(async module => (await fetchLabExercises(module.id, { domainId, ...(grade ? { grade } : {}) })).map(row => ({ ...row, lab: module.id }))));
-    if (serial !== practiceSerial || identity !== user?.id || user.role !== 'student') return;
+    if (serial !== practiceSerial || identity !== user?.id || !canUsePersonalPractice(user)) return;
     practiceCatalog = lists.flat(); practiceCatalogBusy = false; renderPracticeExercises(selected);
     message($('practiceError'), practiceCatalog.length ? '' : 'Для выбранных области, лаборатории и грейда задания пока недоступны. Выберите другой вариант.');
   } catch (error) {
@@ -347,7 +348,7 @@ for (const id of ['practiceRunsSearch', 'practiceRunsLab', 'practiceRunsStatus',
 $('practiceForm').addEventListener('submit', event => {
   event.preventDefault();
   const exercise = selectedPracticeExercise();
-  if (!exercise || practiceSubmitPending || practiceCatalogBusy || user?.role !== 'student') return;
+  if (!exercise || practiceSubmitPending || practiceCatalogBusy || !canUsePersonalPractice(user)) return;
   const epoch = practiceAccountEpoch;
   practiceSubmitPending = true;
   void action(event.currentTarget.querySelector('[type=submit]'), async () => {
@@ -536,7 +537,7 @@ for (const name of ['focus', 'pageshow']) window.addEventListener(name, () => { 
 async function refreshLearningSelections() {
   if (!user || document.hidden) return;
   try { if (!await refreshPracticeDomains()) return; } catch (error) { message($('pageStatus'), errorText(error), true); return; }
-  if (activeView === 'practice' && user.role === 'student') void practiceExercises();
+  if (activeView === 'practice' && canUsePersonalPractice(user)) void practiceExercises();
   if (activeView === 'editor' && canTeach()) homeworkRows().forEach(row => void row.refreshCatalog?.());
 }
 for (const name of ['focus', 'pageshow', 'analyst:catalog-changed']) window.addEventListener(name, refreshLearningSelections);

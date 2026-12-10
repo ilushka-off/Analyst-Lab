@@ -4,7 +4,7 @@
   "reviewedOn": "2026-12-10",
   "profile": "public",
   "publicOrigin": "https://analyst-lab.ru",
-  "productionReady": true,
+  "productionReady": false,
   "statusSemantics": "Only the four-service public profile; full-profile production gates remain independent. Gate closure requires hashed accepted public proofs and exact per-platform package inventory admission.",
   "gates": [
     {
@@ -22,10 +22,10 @@
     },
     {
       "id": "public-native-runtime",
-      "status": "closed",
+      "status": "open",
       "priority": "P0",
       "requiredForExternalProduction": true,
-      "reason": "Accepted only for the bound four-service public profile: C++ implementations and unsupported native consumers are excluded; exact per-platform package and compiled PostgreSQL ELF inventories plus offline probes are enforced. The supported glibc interface disposition is not a library patch or global OS risk waiver.",
+      "reason": "Interviewer role and explicit existing-database migration change bound application sources; native acceptance and source review must be renewed before public start.",
       "evidence": [
         {
           "path": "docs/evidence/public-native-readiness-2026-12-10.json",

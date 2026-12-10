@@ -2,7 +2,8 @@
 export const MENTOR_MODULE_ENABLED = false;
 export const LEARNING_VIEWS = Object.freeze(['courses', 'lessons', 'groups', 'progress', 'practice', 'editor', 'runs', 'users', 'catalog', 'imports', 'reviews', 'statistics', 'overview']);
 export function allowedLearningViews(role, { mentoring = MENTOR_MODULE_ENABLED } = {}) {
-  if (!['student', 'admin', 'teacher'].includes(role)) return [];
+  if (!['student', 'admin', 'teacher', 'interviewer'].includes(role)) return [];
+  if (role === 'interviewer') return ['overview', 'practice'];
   if (!mentoring) return role === 'student' ? ['practice'] : role === 'admin' ? ['catalog', 'imports', 'users'] : ['overview'];
   return ['courses', 'lessons', 'reviews', 'statistics', ...(role === 'student' ? ['practice', 'progress'] : ['groups', 'editor', 'runs']), ...(role === 'admin' ? ['users', 'catalog', 'imports'] : [])];
 }
