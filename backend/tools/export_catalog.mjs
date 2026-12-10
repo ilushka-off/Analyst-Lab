@@ -51,7 +51,7 @@ export function exportCatalog() {
 }
 
 const catalog = exportCatalog();
-if (catalog.counts.modules !== 17 || catalog.counts.domains !== 5 || catalog.counts.grades !== 4 || catalog.counts.exercises !== 348) {
+if (catalog.counts.modules !== 17 || catalog.counts.domains !== 5 || catalog.counts.grades !== 4 || catalog.counts.exercises !== 368) {
   throw new Error(`Unexpected catalogue coverage: ${JSON.stringify(catalog.counts)}`);
 }
 const serialized = JSON.stringify(catalog, null, 2) + '\n';

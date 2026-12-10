@@ -38,7 +38,7 @@ function starter(c, level) {
 }
 
 /** Public briefs and neutral JSON scenarios. No assessor answers are embedded. */
-export function buildBrokerExercise(domainId, level, domainMetadata) {
+function buildLegacyBrokerExercise(domainId, level, domainMetadata) {
   const c = context(domainId, domainMetadata);
   if (!c || !isGrade(level)) return undefined;
   const variants = {
@@ -73,6 +73,63 @@ export function buildBrokerExercise(domainId, level, domainMetadata) {
   };
 }
 
+const LEGACY_BROKERS = Object.freeze({ junior: 'kafka', middle: 'rabbitmq', middle_plus: 'kafka', senior: 'rabbitmq' });
+
+function counterpartStarter(c, level, broker) {
+  const doc = createBrokerDocument(broker);
+  if (broker === 'kafka') {
+    doc.config.topic = c.topic;
+    doc.config.partitions = level === 'senior' ? 3 : 2;
+    doc.config.consumers = [{ id: 'consumer-1', group: c.worker }, { id: 'consumer-2', group: c.worker }];
+    if (level === 'senior') doc.config.consumers.push({ id: 'consumer-3', group: c.worker }, { id: 'observer', group: c.reader });
+  } else {
+    doc.config.exchange = c.topic;
+    doc.config.bindings = [{ queue: c.worker, routingKey: c.event }];
+    doc.config.consumers = [{ id: 'consumer-1', queue: c.worker }];
+    doc.config.prefetch = level === 'junior' ? 1 : 2;
+    doc.config.deadLetter = level !== 'junior';
+    if (level === 'middle_plus') doc.config.consumers.push({ id: 'consumer-2', queue: c.worker });
+  }
+  return JSON.stringify(doc, null, 2);
+}
+
+/** Both brokers are selectable at every grade. Legacy defaults and IDs stay stable. */
+export function buildBrokerExercise(domainId, level, domainMetadata, broker = LEGACY_BROKERS[level]) {
+  if (!isGrade(level) || !['kafka', 'rabbitmq'].includes(broker)) return undefined;
+  const legacy = buildLegacyBrokerExercise(domainId, level, domainMetadata);
+  if (!legacy || broker === LEGACY_BROKERS[level]) return legacy;
+  const c = context(domainId, domainMetadata);
+  const counterparts = {
+    junior: {
+      title: 'RabbitMQ: exchange, очередь и ack',
+      task: `Сервис публикует событие ${c.event} об объекте «${c.object}». Изучите direct exchange и binding единственной очереди. Опубликуйте два сообщения с разными eventId и точным routing key из конфигурации, затем одно сообщение с другим routing key. Получите первое сообщение, отдельно выполните бизнес-обработку и ack. Сравните ready и unacked до получения, после него и после подтверждения. Объясните судьбу публикации с другим routing key и где в этой модели можно увидеть её результат. Не меняйте конфигурацию между этими шагами.`,
+      checklist: ['Маршрут связывает exchange, routing key и очередь.', 'Основной путь воспроизведён на разных eventId.', 'Получение, бизнес-обработка и ack показаны отдельно.', 'Наблюдения ready/unacked и публикация с другим ключом объяснены по журналу.'],
+    },
+    middle: {
+      title: 'Kafka: commit и повтор после сбоя',
+      task: `Обработчик событий ${c.event} работает в группе ${c.worker}; ${c.fault}. Опубликуйте три сообщения с устойчивыми eventId. По назначениям партиций выберите владельца одной записи, получите и обработайте её без commit, затем остановите этого потребителя. Проследите повторное получение другим владельцем и сравните позицию чтения с committed offset. Верните остановленный экземпляр через join. Отдельно воспроизведите commit до process с последующим сбоем. Сопоставьте риск повторного бизнес-эффекта и риск пропуска обработки; предложите, какие данные приложение должно хранить для безопасного повтора.`,
+      checklist: ['Позиция потребителя и committed offset группы показаны раздельно.', 'Для сбоя выбран фактический владелец партиции.', 'Сравнены оба порядка process/commit и их последствия после сбоя.', 'Обоснована защита бизнес-эффекта с устойчивым eventId.'],
+    },
+    middle_plus: {
+      title: 'RabbitMQ: конкурирующие потребители и DLQ',
+      task: `Два потребителя конкурируют за события ${c.event} в очереди ${c.worker} с prefetch=2; ${c.fault}. Опубликуйте минимум три сообщения. Проверьте ограничение unacked для каждого канала и распределение доставок. Остановите потребителя с незавершёнными доставками и восстановите обработку другим. Покажите nack с возвратом и без возврата в настроенную DLQ, затем сравните с публикацией без подходящего binding. Объясните, где могла повториться бизнес-обработка, чем конкуренция в одной очереди отличается от независимой подписки и какие ограничения повторов нужны вне этого симулятора.`,
+      checklist: ['Prefetch и delivery tag рассматриваются в границах канала.', 'Возврат unacked после сбоя проверен на конкурирующих потребителях.', 'Requeue, настроенная DLQ и unroutable различаются по наблюдениям.', 'Предложены защита повторного эффекта и ограничение повторных попыток.'],
+    },
+    senior: {
+      title: 'Kafka: перекос ключей и восстановление групп',
+      task: `События объекта «${c.object}» обрабатываются тремя экземплярами группы ${c.worker}; группа ${c.reader} читает журнал независимо. Подготовьте два отдельных прогона с одинаковой последовательностью ключей: на двух и на трёх партициях. Перед каждым прогоном очистите actions; после публикации конфигурацию прогона не меняйте. Используйте несколько событий одного активного объекта и редкие события других объектов. Сопоставьте распределение ключей, назначения и простаивающих потребителей. На одном прогоне воспроизведите сбой владельца после process до commit и восстановление через crash/join; сравните offsets обеих групп. Обоснуйте ключ и число партиций через порядок по объекту и параллельность. Опишите наблюдения, нужные для восстановления отстающей группы и предотвращения повторного бизнес-эффекта: ${c.fault}. Не выводите реальную пропускную способность из этого учебного прогона; реплики брокеров и ISR здесь не моделируются.`,
+      checklist: ['Сравниваются независимые прогоны, а изменение конфигурации не выдаётся за миграцию живого топика.', 'Ключ и число партиций связаны с порядком, перекосом нагрузки и доступной параллельностью.', 'Восстановление владельца и независимость offsets групп подтверждены журналом.', 'Граница идемпотентности и ограничения учебной модели явно обоснованы.'],
+    },
+  };
+  const item = counterparts[level];
+  const scope = legacy.description.slice(legacy.description.indexOf('\n\nПредметная область:'));
+  return { ...legacy, id: `broker-${domainId}-${broker}-${level}`, title: item.title,
+    description: item.task + scope, starter: counterpartStarter(c, level, broker), checklist: item.checklist };
+}
+
 export function getBrokerExercises(domainId, domainMetadata) {
-  return GRADES.map(({ id }) => buildBrokerExercise(domainId, id, domainMetadata)).filter(Boolean);
+  return GRADES.flatMap(({ id }) => [
+    buildBrokerExercise(domainId, id, domainMetadata),
+    buildBrokerExercise(domainId, id, domainMetadata, LEGACY_BROKERS[id] === 'kafka' ? 'rabbitmq' : 'kafka'),
+  ]).filter(Boolean);
 }

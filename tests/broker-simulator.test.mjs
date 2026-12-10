@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { BROKER_LIMITS, BrokerSimulationError, createBrokerDocument, parseBrokerDocument, replayBrokerSimulation, appendBrokerAction } from '../frontend/src/broker-simulator.js';
 import { buildBrokerExercise, getBrokerExercises } from '../frontend/src/broker-exercises.js';
 
@@ -264,22 +265,61 @@ test('object-input API rejects sparse arrays and accessors without executing the
   assert.equal(invoked, false);
 });
 
-test('all built-in areas get four neutral broker exercises with valid alternating profiles', () => {
+const BROKER_DOMAINS = ['bookstore', 'booking', 'delivery', 'learning', 'warehouse'];
+const BROKER_GRADES = ['junior', 'middle', 'middle_plus', 'senior'];
+const ORIGINAL_BROKERS = { junior: 'kafka', middle: 'rabbitmq', middle_plus: 'kafka', senior: 'rabbitmq' };
+
+test('all built-in areas offer both brokers at every grade with neutral bounded scenarios', () => {
   const ids = new Set();
-  for (const domainId of ['bookstore', 'booking', 'delivery', 'learning', 'warehouse']) {
+  for (const domainId of BROKER_DOMAINS) {
     const exercises = getBrokerExercises(domainId);
-    assert.deepEqual(exercises.map(x => x.level), ['junior', 'middle', 'middle_plus', 'senior']);
-    assert.deepEqual(exercises.map(x => parseBrokerDocument(x.starter).broker), ['kafka', 'rabbitmq', 'kafka', 'rabbitmq']);
+    assert.equal(exercises.length, 8);
+    assert.deepEqual(exercises.map(x => x.level), BROKER_GRADES.flatMap(grade => [grade, grade]));
+    for (const grade of BROKER_GRADES) {
+      const pair = exercises.filter(x => x.level === grade);
+      assert.deepEqual(new Set(pair.map(x => parseBrokerDocument(x.starter).broker)), new Set(['kafka', 'rabbitmq']));
+      assert.equal(pair[0].id, `broker-${domainId}-${grade}`);
+      assert.equal(parseBrokerDocument(pair[0].starter).broker, ORIGINAL_BROKERS[grade]);
+      for (const broker of ['kafka', 'rabbitmq']) assert.deepEqual(
+        buildBrokerExercise(domainId, grade, undefined, broker),
+        pair.find(x => parseBrokerDocument(x.starter).broker === broker));
+    }
     for (const exercise of exercises) {
+      const document = parseBrokerDocument(exercise.starter);
       assert.equal(exercise.lab, 'broker'); assert.equal(exercise.domainId, domainId); assert.equal(exercise.format, 'json');
-      assert.equal(replayBrokerSimulation(exercise.starter).log.length, 0);
+      assert.deepEqual(document.actions, []);
+      assert.equal(replayBrokerSimulation(document).log.length, 0);
       assert.ok(exercise.description.length < 6000); assert.ok(exercise.title.length <= 100);
       assert.equal(ids.has(exercise.id), false); ids.add(exercise.id);
     }
   }
-  assert.equal(ids.size, 20);
+  assert.equal(ids.size, 40);
+});
+
+test('all twenty original broker defaults retain their complete public DTO bytes', () => {
+  const originals = BROKER_DOMAINS.flatMap(domainId => BROKER_GRADES.map(grade => buildBrokerExercise(domainId, grade)));
+  assert.equal(createHash('sha256').update(JSON.stringify(originals)).digest('hex'), 'b49718b6442b664e70b5606b2d921b47a79ed5fa8a37a940303aa94c54470480');
+});
+
+test('new broker profiles exercise distinct grade-appropriate configurations', () => {
+  const scenario = (grade, broker) => parseBrokerDocument(buildBrokerExercise('bookstore', grade, undefined, broker).starter);
+  const junior = scenario('junior', 'rabbitmq');
+  assert.equal(junior.config.consumers.length, 1); assert.equal(junior.config.prefetch, 1); assert.equal(junior.config.deadLetter, false);
+  const middle = scenario('middle', 'kafka');
+  assert.equal(middle.config.partitions, 2); assert.equal(new Set(middle.config.consumers.map(x => x.group)).size, 1);
+  const plus = scenario('middle_plus', 'rabbitmq');
+  assert.equal(plus.config.consumers.length, 2); assert.equal(plus.config.prefetch, 2); assert.equal(plus.config.deadLetter, true);
+  const senior = scenario('senior', 'kafka');
+  assert.equal(senior.config.partitions, 3); assert.equal(senior.config.consumers.length, 4);
+  assert.equal(new Set(senior.config.consumers.map(x => x.group)).size, 2);
+  assert.match(buildBrokerExercise('bookstore', 'senior', undefined, 'kafka').description, /два отдельных прогона/);
+  assert.match(buildBrokerExercise('bookstore', 'senior', undefined, 'kafka').description, /реплики брокеров и ISR здесь не моделируются/);
+});
+
+test('broker exercise choice rejects unsupported domains, grades and broker names', () => {
   assert.deepEqual(getBrokerExercises('unknown'), []);
   assert.equal(buildBrokerExercise('bookstore', 'invalid'), undefined);
+  for (const value of ['Kafka', 'other', '', null, {}, []]) assert.equal(buildBrokerExercise('bookstore', 'junior', undefined, value), undefined);
 });
 
 test('custom-domain exercise uses its metadata and never falls back to bookstore', () => {
