@@ -21,7 +21,7 @@
 
 ## Локальный рабочий стенд
 
-На `https://stage.localhost:8443/learning` установлена и проверена `v2`: оба брокера на каждом грейде, 40 Broker-заданий, frontend build `02397d02441e4362284a90e2`, схема PostgreSQL 001–009. [Релиз по грейдам](broker-grades-release-2026-12-10.md), [установка импорта](catalog-stage-release-2026-12-10.md), [первый frontend-релиз](training-stage-release-2026-12-09.md).
+На `https://stage.localhost:8443/learning` установлена и проверена `v2`: оба брокера на каждом грейде и Kafka Cluster с репликацией/отказами, 60 Broker-заданий, frontend build `69486c4fab3b062c67235809`, схема PostgreSQL 001–009. [Kafka Cluster и приёмка](kafka-cluster-release-2026-12-10.md), [релиз по грейдам](broker-grades-release-2026-12-10.md), [установка импорта](catalog-stage-release-2026-12-10.md), [первый frontend-релиз](training-stage-release-2026-12-09.md).
 
 Размещение на VPS является следующим этапом. Для самостоятельных установок версий нужно использовать отдельные Compose projects, конфигурации, секреты и хранилища данных.
 
