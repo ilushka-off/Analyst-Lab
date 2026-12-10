@@ -80,6 +80,7 @@ jobs:
             ${{ runner.temp }}/public-profile/images/*-sbom.spdx.json
             ${{ runner.temp }}/public-profile/images/postgres-gosu-*
             ${{ runner.temp }}/public-profile/build-*.log
+            ${{ runner.temp }}/public-profile/*-startup.log
             ${{ runner.temp }}/public-profile/postgres-parser-provenance.json
             ${{ runner.temp }}/public-profile/host-environment.log
             ${{ runner.temp }}/public-profile/tests.log

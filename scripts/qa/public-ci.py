@@ -109,6 +109,25 @@ def cleanup(output):
     save(output, proof)
 
 
+def startup_diagnostics(output, owner, private_values):
+    collected = []
+    for role in ["postgres", "redis", "api", "ingress"]:
+        name = owner + "-" + role
+        result = subprocess.run(["docker", "container", "inspect", name], capture_output=True, timeout=15)
+        if result.returncode:
+            continue
+        rows = json.loads(result.stdout)
+        require(len(rows) == 1 and rows[0].get("Config", {}).get("Labels", {}).get(OWNER_LABEL) == owner,
+                "Startup diagnostic ownership differs")
+        logs = subprocess.run(["docker", "logs", "--tail", "120", name], capture_output=True, timeout=15)
+        state = rows[0].get("State", {})
+        summary = {key: state.get(key) for key in ["Status", "OOMKilled", "ExitCode", "Error"]}
+        path = output / (role + "-startup.log")
+        path.write_text(scrub(json.dumps(summary).encode() + b"\n" + logs.stdout + logs.stderr, private_values))
+        collected.append(path.name)
+    return collected
+
+
 def image_metadata(role, tag, expected_arch):
     value = inspect("image", tag)
     require(IMAGE_ID.fullmatch(value.get("Id", "")) and value.get("Os") == "linux"
@@ -403,7 +422,7 @@ print(json.dumps({'buildId':manifest['buildId'],'graphs':len(graphs),'plantumlEx
         environment = {**os.environ, "POSTGRES_PASSWORD": owner_password, "POSTGRES_APP_PASSWORD": app_password}
         pg_args = container_args(owner, "postgres", network=owner, memory="768m")
         pg_args += ["--network-alias", "postgres", "--publish", "127.0.0.1::5432", "--cap-add=CHOWN", "--cap-add=DAC_OVERRIDE", "--cap-add=FOWNER", "--cap-add=SETGID", "--cap-add=SETUID",
-                    "--tmpfs", "/var/lib/postgresql:rw,noexec,nosuid,size=768m,mode=0700", "--tmpfs", "/var/run/postgresql:rw,noexec,nosuid,size=8m,mode=0777",
+                    "--tmpfs", "/var/lib/postgresql:rw,noexec,nosuid,size=768m,mode=0755", "--tmpfs", "/var/run/postgresql:rw,noexec,nosuid,size=8m,mode=0777",
                     "--env", "POSTGRES_PASSWORD", "--env", "POSTGRES_APP_PASSWORD", "--env", "LC_ALL=C.UTF-8", "--env", "POSTGRES_USER=analyst_owner", "--env", "POSTGRES_DB=analyst", "--env", "PGDATA=/var/lib/postgresql/18/docker",
                     "--mount", "type=bind,source=" + str(ROOT / "configs/postgres/01-init.sh") + ",target=/docker-entrypoint-initdb.d/01-analyst.sh,readonly",
                     "--mount", "type=bind,source=" + str(ROOT / "backend/migrations") + ",target=/opt/analyst/migrations,readonly", tags["postgres"],
@@ -419,6 +438,12 @@ print(json.dumps({'buildId':manifest['buildId'],'graphs':len(graphs),'plantumlEx
             time.sleep(1)
         else:
             raise RuntimeError("CI PostgreSQL failed readiness")
+        # The mount root is traversable; initdb still protects the actual
+        # PGDATA directory as postgres-owned 0700 after dropping privileges.
+        data_mode = run(["docker", "exec", postgres, "stat", "-c", "%u:%a", "/var/lib/postgresql/18/docker"]).decode().strip()
+        pg_uid = run(["docker", "exec", postgres, "id", "-u", "postgres"]).decode().strip()
+        require(data_mode == pg_uid + ":700", "CI PostgreSQL data-directory ownership or mode differs")
+        proof["postgresDataDirectory"] = {"mode": "0700", "owner": "postgres"}
         pg_port = port(postgres, 5432)
         parser_provenance = json.loads(run(["docker", "exec", postgres, "cat", "/usr/share/analyst-parser/provenance.json"]))
         require(parser_provenance.get("accepted") is True and parser_provenance.get("sourceRevision") == revision
@@ -466,6 +491,12 @@ print(json.dumps({'buildId':manifest['buildId'],'graphs':len(graphs),'plantumlEx
         require(suites and all(int(s.attrib.get(key, "0")) == 0 for s in suites for key in ["failures", "errors", "skipped"]), "Host runtime/operator regression is incomplete")
         proof["hostTests"] = {"passed": sum(int(s.attrib["tests"]) for s in suites), "failures": 0, "errors": 0, "skipped": 0, "privateXlsxPreserved": True}
         proof["passed"] = True
+    except BaseException:
+        try:
+            proof["startupDiagnostics"] = startup_diagnostics(output, owner, private_values)
+        except Exception as diagnostic_error:
+            proof["diagnosticCollectionError"] = type(diagnostic_error).__name__
+        raise
     finally:
         proof["finishedAt"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
         save(output, proof)

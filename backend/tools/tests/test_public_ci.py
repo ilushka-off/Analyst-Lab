@@ -102,3 +102,22 @@ def test_pinned_tool_download_is_bounded(tmp_path, monkeypatch):
     monkeypatch.setattr(ci.urllib.request, "urlopen", lambda *_args, **_kwargs: io.BytesIO(b"ordinary-tool-bytes"))
     with pytest.raises(RuntimeError, match="bound"):
         ci.download_verified("https://example.invalid/tool.tar.gz", tmp_path / "tool.tar.gz", hashlib.sha256(b"ordinary-tool-bytes").hexdigest(), limit=4)
+
+
+def test_startup_diagnostics_are_owned_and_strip_credentials(tmp_path, monkeypatch):
+    import subprocess
+    owner = "public-ci-012345abcdef"
+    def run(args, **kwargs):
+        if args[:3] == ["docker", "container", "inspect"]:
+            if args[-1] != owner + "-postgres":
+                return subprocess.CompletedProcess(args, 1, b"", b"not present")
+            value = [{"Config": {"Labels": {ci.OWNER_LABEL: owner}, "Env": ["PASSWORD=must-not-be-exported"]},
+                      "State": {"Status": "exited", "ExitCode": 1, "OOMKilled": False, "Error": ""}}]
+            return subprocess.CompletedProcess(args, 0, json.dumps(value).encode(), b"")
+        assert args[:2] == ["docker", "logs"]
+        return subprocess.CompletedProcess(args, 0, b"ordinary startup\n", b"secret-canary postgresql://owner:other@db/analyst")
+    monkeypatch.setattr(ci.subprocess, "run", run)
+    assert ci.startup_diagnostics(tmp_path, owner, {"secret-canary"}) == ["postgres-startup.log"]
+    content = (tmp_path / "postgres-startup.log").read_text()
+    assert "ordinary startup" in content and '"ExitCode": 1' in content
+    assert "secret-canary" not in content and "other@db" not in content and "must-not-be-exported" not in content
