@@ -189,9 +189,19 @@ def wait_api(base):
         try:
             request(base, "/healthz")
             return
-        except (RuntimeError, urllib.error.URLError, TimeoutError):
+        except (RuntimeError, urllib.error.URLError, TimeoutError, ConnectionError):
             time.sleep(1)
     raise RuntimeError("Owned API failed readiness")
+
+
+def restart_api(api, owner):
+    require(inspect("container", api)["Config"]["Labels"].get(OWNER_LABEL) == owner, "API restart ownership differs")
+    run(["docker", "restart", "--time", "15", api])
+    # Docker can allocate a new host port for an ephemeral publication on
+    # restart. Re-read it while preserving the loopback-only publication guard.
+    base = "http://127.0.0.1:" + str(port(api, 3001))
+    wait_api(base)
+    return base
 
 
 def test_api(base, api, private_values, owner):
@@ -230,9 +240,7 @@ def test_api(base, api, private_values, owner):
     request(base, "/api/account/register", value={}, expected=403)
     created = json.loads(request(base, "/api/learning/practice", headers=student,
                                  value={"lab": "broker", "domainId": "bookstore", "level": "middle"}, expected=201)[0])
-    require(inspect("container", api)["Config"]["Labels"].get(OWNER_LABEL) == owner, "API restart ownership differs")
-    run(["docker", "restart", "--time", "15", api])
-    wait_api(base)
+    base = restart_api(api, owner)
     request(base, "/api/interviews/" + created["id"], headers=student)
     return {"loginSecureCookies": True, "jsonCsvPublish": True, "studentImportDenied": True,
             "xlsxGuardBeforeParser": True, "customerAndRegistrationDisabled": True, "accountAndPracticeAfterRestart": True}

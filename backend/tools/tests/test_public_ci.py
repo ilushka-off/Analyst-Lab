@@ -121,3 +121,54 @@ def test_startup_diagnostics_are_owned_and_strip_credentials(tmp_path, monkeypat
     content = (tmp_path / "postgres-startup.log").read_text()
     assert "ordinary startup" in content and '"ExitCode": 1' in content
     assert "secret-canary" not in content and "other@db" not in content and "must-not-be-exported" not in content
+
+
+@pytest.mark.parametrize("startup_error", [ConnectionResetError, ConnectionAbortedError])
+def test_api_readiness_retries_transient_startup_socket_failures(monkeypatch, startup_error):
+    attempts = []
+    def request(base, path):
+        attempts.append((base, path))
+        if len(attempts) == 1:
+            raise startup_error("listener is still starting")
+        return b"ok", {}, 200
+    monkeypatch.setattr(ci, "request", request)
+    monkeypatch.setattr(ci.time, "sleep", lambda _: None)
+    ci.wait_api("http://127.0.0.1:12345")
+    assert attempts == [("http://127.0.0.1:12345", "/healthz")] * 2
+
+
+def test_api_readiness_socket_failure_still_expires_at_deadline(monkeypatch):
+    clock = iter([0, 0, 121])
+    monkeypatch.setattr(ci.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(ci.time, "sleep", lambda _: None)
+    def request(*_args):
+        raise ConnectionResetError("listener never became ready")
+    monkeypatch.setattr(ci, "request", request)
+    with pytest.raises(RuntimeError, match="failed readiness"):
+        ci.wait_api("http://127.0.0.1:12345")
+
+
+
+def test_api_restart_rereads_ephemeral_loopback_publication(monkeypatch):
+    owner = "public-ci-012345abcdef"
+    calls = []
+    def inspect(kind, identity):
+        assert (kind, identity) == ("container", "owned-api")
+        current_port = "54322" if calls else "54321"
+        return {"Config": {"Labels": {ci.OWNER_LABEL: owner}},
+                "NetworkSettings": {"Ports": {"3001/tcp": [{"HostIp": "127.0.0.1", "HostPort": current_port}]}}}
+    monkeypatch.setattr(ci, "inspect", inspect)
+    monkeypatch.setattr(ci, "run", lambda args: calls.append(args))
+    ready = []
+    monkeypatch.setattr(ci, "wait_api", ready.append)
+    assert ci.restart_api("owned-api", owner) == "http://127.0.0.1:54322"
+    assert calls == [["docker", "restart", "--time", "15", "owned-api"]]
+    assert ready == ["http://127.0.0.1:54322"]
+
+
+def test_api_restart_refuses_foreign_container_before_restart(monkeypatch):
+    monkeypatch.setattr(ci, "inspect", lambda *_args: {"Config": {"Labels": {ci.OWNER_LABEL: "foreign"}}})
+    monkeypatch.setattr(ci, "run", lambda *_args: pytest.fail("Foreign container must not be restarted"))
+    monkeypatch.setattr(ci, "wait_api", lambda *_args: pytest.fail("Foreign container must not be contacted"))
+    with pytest.raises(RuntimeError, match="ownership"):
+        ci.restart_api("foreign-api", "public-ci-012345abcdef")
