@@ -3,7 +3,7 @@ import { appendBrokerAction, parseBrokerDocument, replayBrokerSimulation, BROKER
 /** All state-changing controls append JSON actions to the existing lab source. */
 export function mountBrokerSimulator(container, { getSource, setSource, isLocked = () => true }) {
   const document = container.ownerDocument;
-  let disposed = false, autoEventId = '', profileFingerprint = '';
+  let disposed = false, autoEventId = '', profileFingerprint = '', renderedKey = '', renderedRoot = null;
   const element = (tag, cls, value) => { const e = document.createElement(tag); if (cls) e.className = cls; if (value !== undefined) e.textContent = String(value); return e; };
   const read = name => container.querySelector(`[data-broker-field="${name}"]`)?.value;
   function field(name, label, type, value, options = []) {
@@ -98,12 +98,22 @@ export function mountBrokerSimulator(container, { getSource, setSource, isLocked
   function render() {
     if (disposed) return;
     let values = Object.fromEntries(['eventId', 'key', 'partition', 'routingKey', 'payload', 'consumer', 'deliveryTag'].map(name => [name, read(name)]));
-    container.classList.add('broker-simulator'); container.replaceChildren();
-    const root = element('div', 'broker-content'); container.append(root);
+    let root;
     try {
-      const result = replayBrokerSimulation(getSource());
-      const fingerprint = JSON.stringify([result.broker, result.config]);
-      if (profileFingerprint !== fingerprint) { values = {}; autoEventId = ''; profileFingerprint = fingerprint; }
+      const scenario = parseBrokerDocument(getSource());
+      const fingerprint = JSON.stringify([scenario.broker, scenario.config]);
+      const profileChanged = profileFingerprint !== fingerprint;
+      if (profileChanged) values = {};
+      const consumer = scenario.config.consumers.some(item => item.id === values.consumer) ? values.consumer : scenario.config.consumers[0].id;
+      const key = JSON.stringify([scenario, Boolean(isLocked()), consumer]);
+      // Formatting and parent save/lock notifications often repeat the same
+      // scenario. Keep native controls and their focus while their view is unchanged.
+      if (key === renderedKey && renderedRoot?.parentNode === container) return;
+      const result = replayBrokerSimulation(scenario);
+      container.classList.add('broker-simulator'); container.replaceChildren();
+      root = element('div', 'broker-content'); container.append(root);
+      if (profileChanged) autoEventId = '';
+      profileFingerprint = fingerprint;
       root.append(element('h2', '', result.broker === 'kafka' ? 'Симулятор Kafka' : 'Симулятор RabbitMQ'));
       root.append(element('p', 'broker-scope', result.broker === 'kafka' ? 'Учебная модель classic consumer groups: одна запись за poll, eager rebalance. Ключ использует учебную хеш-функцию. Порядок сохраняется внутри партиции. Репликация и транзакции не моделируются.' : 'Учебная модель AMQP 0-9-1: direct exchange, manual ack и prefetch. Возврат помещает сообщение в начало очереди. Репликация, TTL и publisher confirms не моделируются.'));
       const error = element('p', 'broker-error'); error.dataset.brokerError = ''; error.setAttribute('role', 'alert'); error.hidden = true; root.append(error);
@@ -118,7 +128,13 @@ export function mountBrokerSimulator(container, { getSource, setSource, isLocked
       if (result.log.length) { const list = element('ol', 'broker-log'); const recent = result.log.slice(-50); list.start = recent[0].step; for (const entry of recent) { const li = element('li', entry.accepted ? '' : 'broker-rejected', `${entry.type}: ${entry.message}`); li.dataset.brokerStep = String(entry.step); list.append(li); } root.append(list); }
       else root.append(element('p', 'broker-muted', 'Опубликуйте сообщение и выполните действия потребителя. Каждый шаг сохранится в JSON сценария.'));
       root.append(element('p', 'broker-muted', `${result.log.length} из ${BROKER_LIMITS.actions} шагов. В журнале показаны последние 50.`));
-    } catch (error) { const message = element('p', 'broker-error', error.message || 'Не удалось прочитать сценарий'); message.setAttribute('role', 'alert'); root.append(message, element('p', 'broker-muted', 'Исправьте JSON в редакторе. Предыдущий текст решения остаётся в редакторе.')); }
+      renderedKey = key; renderedRoot = root;
+    } catch (error) {
+      renderedKey = ''; renderedRoot = null;
+      container.classList.add('broker-simulator'); container.replaceChildren();
+      root = element('div', 'broker-content'); container.append(root);
+      const message = element('p', 'broker-error', error.message || 'Не удалось прочитать сценарий'); message.setAttribute('role', 'alert'); root.append(message, element('p', 'broker-muted', 'Исправьте JSON в редакторе. Предыдущий текст решения остаётся в редакторе.'));
+    }
   }
   render();
   return { render, dispose() { if (disposed) return; disposed = true; container.replaceChildren(); container.classList.remove('broker-simulator'); } };
