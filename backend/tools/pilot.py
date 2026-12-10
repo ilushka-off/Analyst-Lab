@@ -26,7 +26,7 @@ SERVICES = {"postgres", "redis", "api", "nginx"}
 SECRETS = {"POSTGRES_PASSWORD", "POSTGRES_APP_PASSWORD", "REDIS_PASSWORD", "MEDIA_RELAY_TOKEN"}
 ENV_KEYS = SECRETS | {"PILOT_PROJECT", "PILOT_PORT", "PILOT_INSTALLATION_ID", "PILOT_ROOT_SHA256", "PILOT_NETWORK_PREFIX"}
 RUNTIME_ENV_KEYS = {"PILOT_DEPLOYMENT_PROFILE", "PILOT_PUBLIC_ORIGIN", "PILOT_EDGE_PROXY_IP",
-                    "PILOT_IMAGE_PREFIX", "PILOT_BUILD_PROFILE", "PILOT_BACKEND_TARGET"}
+                    "PILOT_IMAGE_PREFIX", "PILOT_BUILD_PROFILE", "PILOT_BACKEND_TARGET", "PILOT_POSTGRES_DOCKERFILE"}
 PUBLIC_ORIGIN = "https://analyst-lab.ru"
 PUBLIC_FIELDS = {"deploymentProfile", "publicOrigin", "edgeProxyIp"}
 IDENTIFIER = re.compile(r"[a-z_][a-z0-9_]{0,62}\Z")
@@ -141,11 +141,12 @@ def runtime_values(data):
         require(str(address) == data["edgeProxyIp"], "Public edge proxy address must be canonical")
         return {"PILOT_DEPLOYMENT_PROFILE": "public", "PILOT_PUBLIC_ORIGIN": PUBLIC_ORIGIN,
                 "PILOT_EDGE_PROXY_IP": str(address), "PILOT_IMAGE_PREFIX": "public-",
-                "PILOT_BUILD_PROFILE": "public", "PILOT_BACKEND_TARGET": "public"}
+                "PILOT_BUILD_PROFILE": "public", "PILOT_BACKEND_TARGET": "public",
+                "PILOT_POSTGRES_DOCKERFILE": "configs/docker/postgres-public.Dockerfile"}
     require(not {"publicOrigin", "edgeProxyIp"} & data.keys(), "Private metadata contains public proxy settings")
     return {"PILOT_DEPLOYMENT_PROFILE": "pilot", "PILOT_PUBLIC_ORIGIN": "http://localhost:" + str(data["port"]),
             "PILOT_EDGE_PROXY_IP": "", "PILOT_IMAGE_PREFIX": "", "PILOT_BUILD_PROFILE": "full",
-            "PILOT_BACKEND_TARGET": "reduced"}
+            "PILOT_BACKEND_TARGET": "reduced", "PILOT_POSTGRES_DOCKERFILE": "configs/docker/postgres.Dockerfile"}
 
 
 def load():
@@ -233,6 +234,8 @@ def docker_preflight(data, values):
                 "Public database connection selectors differ")
         postgres = config["services"]["postgres"]
         require(postgres.get("environment", {}).get("LC_ALL") == "C.UTF-8", "Public PostgreSQL locale differs")
+        require(postgres.get("build", {}).get("dockerfile") == "configs/docker/postgres-public.Dockerfile",
+                "Public PostgreSQL build recipe differs")
         command = postgres.get("command", [])
         require(isinstance(command, list) and all(isinstance(item, str) for item in command),
                 "Public PostgreSQL command differs")
@@ -358,6 +361,27 @@ def start_release_check(data, values):
             "Frontplane gateway changed; run configure-public before starting")
     from public_release import check_release
     check_release(ROOT, data, values, runner=run, command=compose(data))
+    public_database_check(data, values)
+
+
+def public_database_check(data, values):
+    from public_database import COMPATIBILITY_SQL, validate_inventory
+    rows = own_resources(data, values)
+    require("postgres" in rows, "Initialize the private PostgreSQL installation before the public transition")
+    if rows["postgres"]["State"]["Status"] != "running":
+        writers = [name for name in ["nginx", "api"] if name in rows and rows[name]["State"]["Status"] == "running"]
+        if writers:
+            run(compose(data) + ["stop", "--timeout", "30", *writers], values, timeout=90)
+        # Resume the already-owned database container, preserving its original
+        # image and PGDATA. App writers stay fenced until compatibility passes.
+        run(compose(data) + ["start", "postgres"], values, timeout=90)
+        wait_ready(data, values, services=["postgres"])
+    inventory = json.loads(sql(data, values, COMPATIBILITY_SQL))
+    validate_inventory(ROOT, inventory)
+    private_write(directory() / "public-database-compatibility.json",
+                  {"schemaVersion": 1, "installationId": data["installationId"],
+                   "project": data["project"], "checkedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                   "accepted": True, "scope": "public-postgresql-existing-database", "inventory": inventory}, replace=True)
 
 
 def wait_ready(data, values, *, timeout=180, services=SERVICES):

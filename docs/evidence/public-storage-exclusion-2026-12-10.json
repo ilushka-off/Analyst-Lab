@@ -8,7 +8,7 @@
   "sourceSha256": {
     "backend/app/core/config.py": "d089be840ff2e296deaf95fe86863a4c2e4307cc447b975d6b9b82c163185fb8",
     "backend/app/core/deployment.py": "9e4361acdc7aa5465ac7cf0e4f2dc5a14f9b951b3b0b7c3915d364f59af124a7",
-    "configs/pilot/compose.yml": "d83ec4444b2dfa3d9036c850b99d826a67202ea590cfaac5cd57d888f06a3f59"
+    "configs/pilot/compose.yml": "1fb4543e4ef805d784a13535493d8470b6bdbd52dc85ac678822198aaaff4054"
   },
   "composition": [
     "api",

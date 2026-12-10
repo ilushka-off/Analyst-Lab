@@ -9,6 +9,12 @@
 !configs/dependencies/
 !configs/dependencies/libxml2/
 !configs/dependencies/libxml2/**
+!configs/dependencies/postgres-public/
+!configs/dependencies/postgres-public/**
+!configs/dependencies/public-runtime/
+!configs/dependencies/public-runtime/**
+!configs/dependencies/public-api/
+!configs/dependencies/public-api/**
 !configs/redis/
 !configs/stage/
 !.dockerignore
@@ -31,6 +37,7 @@
 !configs/docker/backend-reduced.Dockerfile
 !configs/docker/libxml2-backport.Dockerfile
 !configs/docker/postgres.Dockerfile
+!configs/docker/postgres-public.Dockerfile
 !configs/docker/clamav.Dockerfile
 !configs/docker/frontend.Dockerfile
 !configs/docker/nginx-entrypoint.sh

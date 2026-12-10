@@ -4,8 +4,9 @@
   "gateId": "public-native-runtime",
   "accepted": false,
   "reviewedOn": "2026-12-10",
-  "status": "blocked-unresolved-native-consumer-applicability",
+  "status": "public-c-only-candidates-await-native-ci-and-final-vendor-review",
   "sourceSha256": {
+    ".dockerignore": "424f462639db047891e7c1291ec8cff29738f080c7cda32965cf7392abbe3bf2",
     "backend/app/__init__.py": "11343ea7b50112aaa018a6e6d3687561a1db5e64062f3ea603b232dff18020cb",
     "backend/app/accounts/__init__.py": "ee478e304560d5afdbe2251d3f6d66bd94220a8329ec259ee9e33a41f28f43e9",
     "backend/app/accounts/router.py": "6c320b51483d7c699cb8056dc482b6cab7019f82272a82cd7a1fceb7f877f52c",
@@ -99,18 +100,36 @@
     "backend/app/workers/__init__.py": "2fd30be9ddf2e297ad01547ba3ee2425d542ccdbc8d53b6d272308ac2c41ba05",
     "backend/app/workers/heartbeat.py": "784978a840ea0fd3bb97c55194d2c74df03f545be36b69500739f376afd2eeb1",
     "backend/app/workers/media.py": "aa14d8fa1433a98bd6985e8e9fa9143c84367cb0f702f46a6a85d651783867f8",
+    "backend/migrations/001_initial.sql": "723d219c5a62479a44199bd1aaddeeb7bd4f99c50809aa0fbdcd3a495b4ab3f6",
+    "backend/migrations/002_media.sql": "78ff744f2ddee844ad653ecef93bf9d2a23b0363d59ac9a7d74454b33867a528",
+    "backend/migrations/003_media_hls.sql": "370aece7b7041f4aac73c752d41482bed653dd05713501ab18f2cba4827abf9e",
+    "backend/migrations/004_learning_courses.sql": "a2813958d4047bd816a6219c3e97083d69f4f0fb745d7a9638caa0ed9e3aa23d",
+    "backend/migrations/005_lab_visibility.sql": "473d8f6fb318a02715bdfa37e711f1683d6d3bfff257d415e48ef2d0fb6f15c0",
+    "backend/migrations/006_work_submissions.sql": "c94e34a669395e278ed2b96d0a418aa8d6a3cc87d5870bdee02bb6eefea696d9",
+    "backend/migrations/007_statistics_indexes.sql": "4e4f21513d9decdc15f5e8a97e53a320d146c15733248295f412a3195279028f",
+    "backend/migrations/008_account_access_tokens.sql": "ce4e9c4ce8517c5160075bb7588db54e7e9fbd6769d7bcc5cfd992fd223b8f0f",
+    "backend/migrations/009_catalog_imports.sql": "43f25cfcc84ae3a45d6760057e0a48b4f4430fe679d9bab14c122f596dfe2ad1",
     "backend/pyproject.toml": "d1e340d81be7466eecf7c5ae7c31eb2b65ba38a58079adaf681671a1396aea6a",
-    "backend/tools/pilot.py": "10f3380fb60107c0ec7717f655183407a843219abb367141419b067e4ab8e47b",
-    "backend/tools/public_release.py": "58c6b77eb593b9fe2ea9da814b0150b31912ea8fa77a9fc978935800c2a8e54e",
+    "backend/tools/pilot.py": "0e82d66f013d9497e55afa043b09d132a36be2ead978ab2a741e373b0ef908a7",
+    "backend/tools/public_database.py": "3bd73a05442639d9183e3e88582129c43583dddcb73a18d26c626df16cb4abb3",
+    "backend/tools/public_release.py": "8447592e8e7544afee0ea53de469e21bff65a9920834e7f27fd0ce44040bbbff",
     "backend/tools/serve.py": "ce2767d7894c8703902c464810f1e56587b7a5a434fc19e3006ae6d88574f004",
     "backend/uv.lock": "efb523d638b450e1c843ae8ceb0037080009b47c0ea7acd917a06e6bca3b1d27",
     "configs/dependencies/libxml2/bootstrap.sh": "9ff613069417c106097298582e5a34f31a9b7668ca120d7e1036640380dc4c60",
     "configs/dependencies/libxml2/sources.lock.json": "bf47ebc6357c3f2fe1c561587b2e079773257f480044dbe9026028c7dcb99416",
-    "configs/docker/backend-reduced.Dockerfile": "0b0c06e921bfafcd5b7b2197565fce1d9bcb778408d17e47101249fea72d6743",
+    "configs/dependencies/postgres-public/bootstrap.py": "c4d5292f7b5d1c23610da0f2de206ec6bec91feef9f3b9510b79e473bbbaed5c",
+    "configs/dependencies/postgres-public/sources.lock.json": "60410d6d3311af8c7c7098cf8c59b005f6ad69b2323dd7cd29cad6d63fde1125",
+    "configs/dependencies/public-api/verify.py": "a55b802ac19a52d45d918cc2b2f53fa7168cca5a8492ee8f200f3e9e4330f118",
+    "configs/dependencies/public-runtime/native_cpp.py": "a054127bb1408b7ed5eea283db6a7b7bb99518b32064bed4eca65f417dde3f77",
+    "configs/docker/backend-reduced.Dockerfile": "4e72f46407bf77c48c22afdb2aa093306096dd338223e9a2a5aacb50df71144d",
     "configs/docker/frontend.Dockerfile": "29b01a67d2e5c3acfeb2124bb9981ee2ce5795163b47292900786ecd691fa87b",
+    "configs/docker/nginx-entrypoint.sh": "96fcc7d051ee2cf99da5df7aabd4a3db9c44f53b938168784305b8c0c7459a03",
+    "configs/docker/nginx_runner.py": "54960763636d566928e0085e94944e8582f3758ce75122a79891e8a79fc5d1e4",
+    "configs/docker/postgres-public.Dockerfile": "83c9137cb2f7a77a02463f78263d6c0f31733ee118d81c0e964f2e2d1d03caf1",
     "configs/docker/postgres.Dockerfile": "967d4b6632f15533b1345ff79f6db70ec15ca0d1ad2e6dbe0315bd8c1029ec49",
     "configs/nginx/render.mjs": "c50706c9c83ee6c2c0a91bbaa17d7b7eed7f1d87647ec0d3bf1990842f840a39",
-    "configs/pilot/compose.yml": "d83ec4444b2dfa3d9036c850b99d826a67202ea590cfaac5cd57d888f06a3f59",
+    "configs/pilot/compose.yml": "1fb4543e4ef805d784a13535493d8470b6bdbd52dc85ac678822198aaaff4054",
+    "configs/postgres/01-init.sh": "a8675f28c26d62500465a08dcf384f695f8917b67acdffcb5ca7f263953117c4",
     "configs/redis/entrypoint.sh": "6819a7728946a731de4fb6f11104473cb4b503ebad4e22fcccd459e63373f2c8"
   },
   "acceptedPackageInventories": {},
@@ -149,6 +168,10 @@
     {
       "path": "docs/evidence/public-vendor-feed-review-2026-12-10.json",
       "sha256": "1e0b31e8330ff6cf85a433819d924f5faa1e448921eb719f646b4add2d5f2237"
+    },
+    {
+      "path": "docs/evidence/public-api-cpp-exclusion-2026-12-10.json",
+      "sha256": "b92a176d43d6f83601d19d3113b9d5e40ca6cd805465d9f77b2b9c8f434a9c2d"
     }
   ],
   "limitations": [
@@ -191,5 +214,12 @@
       ]
     },
     "semantics": "Unresolved applicability candidates, not demonstrated exploitable public vulnerabilities. Successful CI is not a disposition or a release waiver."
+  },
+  "acceptedPostgresELFInventories": {},
+  "candidateRemediation": {
+    "api": "Supported pure-Python protobuf; native UPB, C++ runtime and unused APT ELF consumers removed with guarded audit.",
+    "postgres": "Locked PostgreSQL18.7 public C-only source build on bookworm; original libc/en_US.utf8 retained, native XML/ICU/LLVM/readline/GSS/LDAP excluded.",
+    "dataCompatibility": "Read-only actual locale/extensions/ICU/XML/migration guard plus mandatory native transition/rollback and backup-restore acceptance.",
+    "status": "ARM64 full recipe API/PG builds, whole ELF audits, actual old-PGDATA transition/rollback and gzip/lz4/zstd restore passed. Awaiting fresh amd64/arm64 CI and final vendor review."
   }
 }

@@ -18,17 +18,21 @@ SCOPE = "analyst-public-v1"
 ORIGIN = "https://analyst-lab.ru"
 SERVICES = {"postgres", "redis", "api", "nginx"}
 SOURCE_ROOT = Path(__file__).resolve().parents[2]
-BACKEND_APPLICATION_SOURCES = {path.relative_to(SOURCE_ROOT).as_posix() for path in (SOURCE_ROOT / "backend/app").rglob("*.py")}
+NATIVE_SOURCE_TREES = ("backend/app", "backend/migrations", "configs/dependencies/postgres-public", "configs/dependencies/public-api", "configs/dependencies/public-runtime")
+NATIVE_SUFFIXES = {".py", ".sql", ".json", ".sh"}
+BACKEND_APPLICATION_SOURCES = {path.relative_to(SOURCE_ROOT).as_posix() for name in NATIVE_SOURCE_TREES
+                               for path in (SOURCE_ROOT / name).rglob("*") if path.is_file() and path.suffix in NATIVE_SUFFIXES}
 GATE_SOURCES = {
     "public-storage-exclusion": {
         "configs/pilot/compose.yml", "backend/app/core/config.py", "backend/app/core/deployment.py",
     },
     "public-native-runtime": {
-        "configs/pilot/compose.yml", "configs/docker/backend-reduced.Dockerfile",
-        "configs/docker/postgres.Dockerfile", "configs/docker/frontend.Dockerfile",
+        ".dockerignore", "configs/pilot/compose.yml", "configs/docker/backend-reduced.Dockerfile",
+        "configs/docker/postgres.Dockerfile", "configs/docker/postgres-public.Dockerfile", "configs/docker/frontend.Dockerfile",
+        "configs/docker/nginx_runner.py", "configs/docker/nginx-entrypoint.sh",
         "configs/dependencies/libxml2/sources.lock.json", "configs/dependencies/libxml2/bootstrap.sh",
         "backend/tools/serve.py", "backend/pyproject.toml", "backend/uv.lock", "backend/tools/pilot.py",
-        "backend/tools/public_release.py", "configs/nginx/render.mjs", "configs/redis/entrypoint.sh",
+        "backend/tools/public_release.py", "backend/tools/public_database.py", "configs/postgres/01-init.sh", "configs/nginx/render.mjs", "configs/redis/entrypoint.sh",
     } | BACKEND_APPLICATION_SOURCES,
     "public-diagram-exclusion": {
         "configs/pilot/compose.yml", "configs/docker/frontend.Dockerfile", "frontend/build.mjs",
@@ -86,12 +90,12 @@ def public_bytes(root, relative, *, limit=1024 * 1024):
 def required_gate_sources(root, identifier):
     sources = set(GATE_SOURCES[identifier])
     if identifier == "public-native-runtime":
-        app = Path(root) / "backend/app"
-        require(not app.is_symlink() and not any(path.is_symlink() for path in app.rglob("*")),
-                "Public backend source tree cannot use symlinks")
-        # Include files added after module import too, so a newly introduced API
-        # handler cannot inherit acceptance from an older source inventory.
-        sources.update(path.relative_to(root).as_posix() for path in app.rglob("*.py"))
+        for name in NATIVE_SOURCE_TREES:
+            directory = Path(root) / name
+            require(directory.is_dir() and not directory.is_symlink() and not any(path.is_symlink() for path in directory.rglob("*")),
+                    "Public runtime source tree cannot use symlinks")
+            sources.update(path.relative_to(root).as_posix() for path in directory.rglob("*")
+                           if path.is_file() and path.suffix in NATIVE_SUFFIXES)
     return sources
 
 
@@ -101,6 +105,7 @@ def validate_gates(root):
             and isinstance(document.get("gates"), list), "Invalid public release-gate document")
     seen = set()
     native_inventories = {}
+    postgres_elf_inventories = {}
     for gate in document["gates"]:
         require(isinstance(gate, dict) and isinstance(gate.get("id"), str) and gate.get("id") in GATE_SOURCES and gate["id"] not in seen,
                 "Unknown or duplicate public release gate")
@@ -138,10 +143,20 @@ def validate_gates(root):
                     require(platform not in native_inventories or native_inventories[platform] == roles,
                             "Conflicting native package-inventory acceptances")
                     native_inventories[platform] = roles
+            if identifier == "public-native-runtime" and "acceptedPostgresELFInventories" in proof:
+                inventories = proof["acceptedPostgresELFInventories"]
+                require(isinstance(inventories, dict) and inventories, "PostgreSQL ELF-inventory acceptance is empty")
+                for platform, fingerprint in inventories.items():
+                    require(platform in {"linux/amd64", "linux/arm64"} and isinstance(fingerprint, str) and HEX.fullmatch(fingerprint),
+                            "Invalid accepted PostgreSQL ELF inventory")
+                    require(platform not in postgres_elf_inventories or postgres_elf_inventories[platform] == fingerprint,
+                            "Conflicting PostgreSQL ELF inventory acceptances")
+                    postgres_elf_inventories[platform] = fingerprint
         require(required_gate_sources(root, identifier) <= covered, "Public release evidence omits required sources: " + identifier)
     require(seen == set(GATE_SOURCES), "Required public release gates are missing")
     require(native_inventories, "Accepted exact native package inventories are missing")
-    return native_inventories
+    require(set(postgres_elf_inventories) == set(native_inventories), "Accepted exact PostgreSQL ELF inventories are missing")
+    return native_inventories, postgres_elf_inventories
 
 
 def public_settings(data):
@@ -229,7 +244,13 @@ assert not pathlib.Path('/usr/local/bin/uv').exists()
 assert not any(pathlib.Path('/usr/local/bin').glob('pip*'))
 for base in ('/usr/lib','/usr/local/lib','/app/backend/.venv'):
     assert not any(pathlib.Path(base).glob('**/libxml2*.so*'))
-print(json.dumps({'accepted':True,'scope':'public-api-excluded-xml-consumers','xmlConsumersAbsent':True}))
+import sys
+sys.path.insert(0,'/usr/local/lib/analyst-public-runtime')
+from verify_api import verify_api
+native=verify_api()
+assert native['accepted'] is True and native['ordinarySmoke']['protobufImplementation']=='python'
+assert native['ordinarySmoke']['libgccRetained'] is True
+print(json.dumps({'accepted':True,'scope':'public-api-excluded-xml-consumers','xmlConsumersAbsent':True,'nativeCpp':native}))
 '''
 NGINX_PROBE = XML_ABSENCE_PROBE + r'''
 root=pathlib.Path('/srv/analyst/frontend/dist')
@@ -257,14 +278,52 @@ for item in manifest['files']:
     assert hashlib.sha256(p.read_bytes()).hexdigest()==item['sha256']
 print(json.dumps({'accepted':True,'scope':'public-ingress-excluded-xml-and-layout','xmlConsumersAbsent':True,'forbiddenAssetsAbsent':True,'buildId':manifest['buildId'],'files':count,'manifestSha256':hashlib.sha256((root/'asset-manifest.json').read_bytes()).hexdigest()}))
 '''
-PG_PROBE = "dpkg-query -W -f='${Version}\\n' libxml2 | grep -Eq '\\+analyst1$'; test -r /usr/share/analyst-parser/provenance.json; exec /usr/local/bin/analyst-xml-probe"
+PG_PROBE = r'''set -eu
+[ "$ANALYST_PUBLIC_POSTGRES" = 1 ]
+[ "$(pg_config --version)" = 'PostgreSQL 18.7' ]
+[ "$(postgres --version)" = 'postgres (PostgreSQL) 18.7' ]
+flags=$(pg_config --configure)
+for flag in --without-libxml --without-icu --without-llvm --without-readline --without-gssapi --without-ldap; do
+  case "$flags" in *"$flag"*) :;; *) exit 1;; esac
+done
+for directory in /usr/lib /usr/local/lib /lib /lib64; do
+  if [ -d "$directory" ]; then
+    test -z "$(find "$directory" -type f \( -name 'libstdc++*' -o -name 'libsupc++*' -o -name 'libicu*.so*' -o -name 'libLLVM*.so*' -o -name 'libxml2*.so*' \) -print -quit)"
+  fi
+done
+locale -a | grep -Fx en_US.utf8 >/dev/null
+locale -a | grep -Fx C.utf8 >/dev/null
+cat /usr/share/analyst-postgres-public/provenance.json
+'''
 
 
-def probe_command(image, entrypoint, args, *, postgres=False):
+def postgres_elf_fingerprint(records):
+    require(isinstance(records, list) and 7 <= len(records) <= 512, "Invalid PostgreSQL ELF inventory")
+    normalized = []
+    for row in records:
+        require(isinstance(row, dict) and isinstance(row.get("path"), str)
+                and re.fullmatch(r"/usr/lib/postgresql/18/(?:bin|lib)/[A-Za-z0-9_./+-]+", row["path"])
+                and ".." not in Path(row["path"]).parts and HEX.fullmatch(str(row.get("sha256", "")))
+                and isinstance(row.get("needed"), list) and all(isinstance(item, str) for item in row["needed"]),
+                "Unsafe PostgreSQL ELF record")
+        require(not any(re.match(r"lib(?:stdc\+\+|supc\+\+|icu|LLVM|xml|xslt|gssapi|krb5|ldap|readline|curl|numa|uring)", item) for item in row["needed"]),
+                "An excluded PostgreSQL native consumer remains")
+        normalized.append({"path": row["path"], "sha256": row["sha256"], "needed": sorted(row["needed"])})
+    paths = {row["path"] for row in normalized}
+    require(len(paths) == len(normalized) and all('/usr/lib/postgresql/18/bin/'+name in paths
+            for name in ['postgres','psql','pg_dump','pg_restore','initdb','pg_ctl','pg_isready']),
+            "PostgreSQL executable inventory is incomplete")
+    raw = json.dumps(sorted(normalized,key=lambda row: row['path']),sort_keys=True,separators=(',',':')).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def probe_command(image, entrypoint, args, *, postgres=False, root_audit=False):
     command = ["docker", "run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges:true", "--memory", "128m", "--pids-limit", "32", "--cpus", "0.25",
             "--env", "PYTHONDONTWRITEBYTECODE=1",
             "--label", "com.docker.compose.project=", "--label", "com.docker.compose.service="]
+    if root_audit:
+        command += ["--user", "0:0"]
     if postgres:
         command += ["--tmpfs", "/var/lib/postgresql:rw,noexec,nosuid,size=1m,mode=1777"]
     return command + ["--entrypoint", entrypoint, image, *args]
@@ -331,7 +390,7 @@ def record_images(root, report):
 
 def check_release(root, data, values, *, runner=None, command=None):
     public_settings(data)
-    accepted_inventories = validate_gates(root)
+    accepted_inventories, accepted_postgres_elfs = validate_gates(root)
     if runner is None or command is None:
         from pilot import run, compose
         runner = runner or run
@@ -364,6 +423,8 @@ def check_release(root, data, values, *, runner=None, command=None):
         if name == "nginx":
             require(isinstance(row["Config"].get("Labels"), dict) and row["Config"]["Labels"].get("org.analyst.image.profile") == "public",
                     "Public ingress image marker is missing")
+        if name == "postgres":
+            require(image_env(row).get("ANALYST_PUBLIC_POSTGRES") == "1", "Public PostgreSQL image marker is missing")
         if name != "redis":
             labels = row["Config"].get("Labels")
             require(isinstance(labels, dict) and labels.get("org.opencontainers.image.revision") == revision,
@@ -385,18 +446,44 @@ def check_release(root, data, values, *, runner=None, command=None):
         ("nginx", "/usr/bin/python3", ["-c", NGINX_PROBE]),
         ("postgres", "/bin/sh", ["-ec", PG_PROBE]),
     ]:
-        proof = strict_json(runner(probe_command(inventory[name]["imageId"], entrypoint, args, postgres=name == "postgres"), values, timeout=30))
-        require(isinstance(proof, dict) and proof.get("accepted") is True, "Exact public image probe failed")
+        proof = strict_json(runner(probe_command(inventory[name]["imageId"], entrypoint, args, postgres=name == "postgres", root_audit=name == "api"), values, timeout=60))
+        require(isinstance(proof, dict) and (proof.get("accepted") is True if name != "postgres" else proof.get("buildVerified") is True), "Exact public image probe failed")
         if name == "api":
             require(proof.get("scope") == "public-api-excluded-xml-consumers" and proof.get("xmlConsumersAbsent") is True,
                     "Public API exclusion proof differs")
+            native = proof.get("nativeCpp", {})
+            require(native.get("accepted") is True and native.get("nativeCppFiles") == [] and native.get("libstdcppConsumers") == []
+                    and native.get("cppSymbolFiles") == [] and native.get("ordinarySmoke", {}).get("protobufImplementation") == "python"
+                    and native.get("ordinarySmoke", {}).get("libgccRetained") is True,
+                    "Public API C++ consumer exclusion differs")
         if name == "nginx":
             require(proof.get("scope") == "public-ingress-excluded-xml-and-layout" and proof.get("xmlConsumersAbsent") is True
                     and proof.get("forbiddenAssetsAbsent") is True, "Public ingress exclusion proof differs")
         if name == "postgres":
-            require(type(proof.get("ordinaryXmlCases")) is int and proof["ordinaryXmlCases"] > 0
-                    and proof.get("externalResources") is False and isinstance(proof.get("runtimeVersion"), str)
-                    and isinstance(proof.get("compiledHeaderVersion"), str), "Patched PostgreSQL XML consumer proof differs")
+            lock = strict_json(public_bytes(root, "configs/dependencies/postgres-public/sources.lock.json"))
+            require(proof.get("kind") == "analyst-public-postgres-source-build" and proof.get("version") == "18.7"
+                    and proof.get("sourceRevision") == revision and proof.get("architecture") == inventory[name]["architecture"]
+                    and proof.get("sourceLockSHA256") == hashlib.sha256(public_bytes(root, "configs/dependencies/postgres-public/sources.lock.json")).hexdigest()
+                    and proof.get("source") == lock["source"], "Public PostgreSQL source provenance differs")
+            fingerprint = postgres_elf_fingerprint(proof.get("compiledPostgresELF"))
+            platform = inventory[name]["os"] + "/" + inventory[name]["architecture"]
+            require(fingerprint == accepted_postgres_elfs[platform], "PostgreSQL compiled ELF inventory differs from accepted review")
+            paths = [row["path"] for row in proof["compiledPostgresELF"]]
+            hashes = runner(probe_command(inventory[name]["imageId"], "/usr/bin/sha256sum", ["--", *paths], postgres=True), values, timeout=30).decode()
+            expected = {row["path"]: row["sha256"] for row in proof["compiledPostgresELF"]}
+            observed = {}
+            for line in hashes.splitlines():
+                match = re.fullmatch(r"([a-f0-9]{64})  (.+)", line)
+                require(match and match[2] not in observed, "Invalid runtime PostgreSQL ELF checksum output")
+                observed[match[2]] = match[1]
+            require(observed == expected, "Runtime PostgreSQL ELF bytes differ from reviewed build")
+            raw = runner(probe_command(inventory[name]["imageId"], "/bin/cat", ["/usr/share/analyst-postgres-public/native-cpp.json"], postgres=True), values, timeout=30)
+            native = strict_json(raw)
+            require(hashlib.sha256(raw).hexdigest() == proof.get("nativeCppAuditSHA256") and native.get("accepted") is True
+                    and native.get("nativeCppFiles") == [] and native.get("libstdcppConsumers") == [] and native.get("cppSymbolFiles") == [],
+                    "Public PostgreSQL C++ exclusion proof differs")
+            proof["accepted"] = True
+            proof["compiledPostgresELFInventorySha256"] = fingerprint
         probes[name] = proof
     record_images(root, {"schemaVersion": 1, "scope": SCOPE, "accepted": True, "sourceRevision": revision,
                         "observedAt": datetime.now(timezone.utc).isoformat(), "images": inventory, "probes": probes,

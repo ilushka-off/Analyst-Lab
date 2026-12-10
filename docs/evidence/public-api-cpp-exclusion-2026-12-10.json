@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "gateId": "public-api-cpp-exclusion",
+  "scope": "analyst-public-v1-api-native-cpp-exclusion",
+  "accepted": true,
+  "reviewedOn": "2026-12-10",
+  "publicReleaseApproved": false,
+  "nativeGateClosed": false,
+  "disposition": "The seven matched public API libstdc++ candidates are addressed by removing the native C++ implementation and its consumers from this explicit public-only candidate, not by accepting an unknown reachable vulnerability.",
+  "addresses": [
+    "CVE-2026-102010",
+    "CVE-2026-114690",
+    "CVE-2026-114691",
+    "CVE-2026-115455",
+    "CVE-2026-115456",
+    "CVE-2026-125709",
+    "CVE-2026-95619"
+  ],
+  "sourceSha256": {
+    "configs/docker/backend-reduced.Dockerfile": "4e72f46407bf77c48c22afdb2aa093306096dd338223e9a2a5aacb50df71144d",
+    "configs/dependencies/public-runtime/native_cpp.py": "a054127bb1408b7ed5eea283db6a7b7bb99518b32064bed4eca65f417dde3f77",
+    "configs/dependencies/public-api/verify.py": "a55b802ac19a52d45d918cc2b2f53fa7168cca5a8492ee8f200f3e9e4330f118",
+    "backend/tools/tests/test_public_api_cpp.py": "7f924cf3411ea365f5bd47eba6f022ec5a199537ae4865509563c10ad69f7cad",
+    "backend/pyproject.toml": "d1e340d81be7466eecf7c5ae7c31eb2b65ba38a58079adaf681671a1396aea6a",
+    "backend/uv.lock": "efb523d638b450e1c843ae8ceb0037080009b47c0ea7acd917a06e6bca3b1d27"
+  },
+  "unchangedReducedStagePrefixSha256": "696ac5b73e8bc5ca76546a53dfe166ef807a752cf54ca178ad448fd4eb6468a4",
+  "candidate": {
+    "imageId": "sha256:75c595b266459f35bcd712e017754aad1fbadd3c1848f770e3621f5ce75b708c",
+    "architecture": "arm64",
+    "user": "10001:10001",
+    "proofs": {
+      "full": {
+        "sha256": "4331efbe6a13f3323c2ade94100905b9e0e88352d494c2771f2986f6b7c885e3",
+        "scope": "public-api-native-cpp-exclusion-and-ordinary-smoke",
+        "accepted": true
+      },
+      "nonroot": {
+        "sha256": "4201e7ba574051de9e736a9ec9890354c9273959334fd24b1668f09bd1d5fc04",
+        "scope": "public-api-ordinary-smoke",
+        "accepted": true
+      }
+    },
+    "buildCommand": "docker build --pull=false --target public --build-arg SOURCE_REVISION=working-tree --file configs/docker/backend-reduced.Dockerfile --tag analyst-api-cpp-candidate:20261210 .",
+    "fullRecipeBuilt": true,
+    "nativeAuditUser": "0:0 in an offline read-only probe; no deployment secrets or data volumes",
+    "ordinaryRuntimeUser": "10001:10001"
+  },
+  "baseline": {
+    "imageId": "sha256:f8dcc6734136bc33c8db88a1b2d0e4a25645215f8598185ee9aec682f3c00d65",
+    "architecture": "arm64",
+    "elfFilesChecked": 761,
+    "directCppConsumerCount": 21,
+    "directCppConsumers": [
+      "/usr/bin/apt-mark",
+      "/usr/bin/apt",
+      "/usr/bin/apt-cdrom",
+      "/usr/bin/apt-cache",
+      "/usr/bin/apt-get",
+      "/usr/bin/apt-config",
+      "/usr/lib/apt/apt-extracttemplates",
+      "/usr/lib/apt/apt-helper",
+      "/usr/lib/apt/solvers/dump",
+      "/usr/lib/apt/methods/mirror",
+      "/usr/lib/apt/methods/rred",
+      "/usr/lib/apt/methods/http",
+      "/usr/lib/apt/methods/store",
+      "/usr/lib/apt/methods/file",
+      "/usr/lib/apt/methods/cdrom",
+      "/usr/lib/apt/methods/sqv",
+      "/usr/lib/apt/methods/copy",
+      "/usr/lib/apt/methods/gpgv",
+      "/usr/lib/aarch64-linux-gnu/libapt-pkg.so.7.0.0",
+      "/usr/lib/aarch64-linux-gnu/libapt-private.so.0.0.0",
+      "/app/backend/.venv/lib/python3.14/site-packages/google/_upb/_message.abi3.so"
+    ],
+    "rawInspectionSha256": "9da4ae3977c49d62878657d4eeca1f665676c21965636d7d0e41dc08b19739ec"
+  },
+  "nativeAudit": {
+    "accepted": true,
+    "cppSymbolFiles": [],
+    "elfFilesChecked": 740,
+    "elfInventorySha256": "d7690b2a94fb5dfd76c8745af593222d02f915a397867bb56919650ffe4eee3f",
+    "libgccFiles": [
+      "/usr/lib/aarch64-linux-gnu/libgcc_s.so.1"
+    ],
+    "libstdcppConsumers": [],
+    "limits": "Merged runtime filesystem and ELF dependency/symbol inspection; not a claim that every GCC-source-group binary is vulnerable or that libgcc_s should be removed.",
+    "nativeCppFiles": [],
+    "ordinarySmoke": {
+      "applicationImport": true,
+      "databaseLifespanStarted": false,
+      "externalRequestsPerformed": false,
+      "inProcessDatabaseDependencyStub": true,
+      "libgccRetained": true,
+      "nativeCppMapped": false,
+      "otlpRoundtripBytes": 71,
+      "protobufImplementation": "python",
+      "protobufRoundtripBytes": 11,
+      "psycopgImport": true,
+      "publicHttpBoundaries": true,
+      "pydanticValidation": true
+    },
+    "schemaVersion": 1,
+    "scope": "public-api-native-cpp-exclusion-and-ordinary-smoke"
+  },
+  "ordinaryUnprivilegedSmoke": {
+    "accepted": true,
+    "cppFilesystemAuditPerformed": false,
+    "effectiveUid": 10001,
+    "ordinarySmoke": {
+      "applicationImport": true,
+      "databaseLifespanStarted": false,
+      "externalRequestsPerformed": false,
+      "inProcessDatabaseDependencyStub": true,
+      "libgccRetained": true,
+      "nativeCppMapped": false,
+      "otlpRoundtripBytes": 71,
+      "protobufImplementation": "python",
+      "protobufRoundtripBytes": 11,
+      "psycopgImport": true,
+      "publicHttpBoundaries": true,
+      "pydanticValidation": true
+    },
+    "schemaVersion": 1,
+    "scope": "public-api-ordinary-smoke"
+  },
+  "packageMetadataComparison": {
+    "before": {
+      "imageId": "sha256:f8dcc6734136bc33c8db88a1b2d0e4a25645215f8598185ee9aec682f3c00d65",
+      "packageInventorySha256": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e",
+      "packages": 87
+    },
+    "after": {
+      "imageId": "sha256:75c595b266459f35bcd712e017754aad1fbadd3c1848f770e3621f5ce75b708c",
+      "packageInventorySha256": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e",
+      "packages": 87
+    }
+  },
+  "implementedBoundary": [
+    "Use protobuf's supported PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python backend only in the public target.",
+    "Remove compiled protobuf UPB/legacy Python C++ extensions before importing protobuf.",
+    "Remove only native ELF files and native aliases owned by apt/libapt-pkg/libstdc++ packages, because normal APT simulation marks their removal Essential. No forced purge and no package metadata edits.",
+    "Fail the build before deletion if any unrecognized native C++ runtime consumer, std/PBDS/parallel symbol implementation, or runtime library is found.",
+    "Retain libgcc_s, required by Pydantic Core. These advisories identify libstdc++ implementation files and do not establish corresponding libgcc_s defects.",
+    "Keep full and reduced/private recipe stages unchanged."
+  ],
+  "verification": {
+    "helperTestsPassed": 12,
+    "hostPublicPolicyUploadAndHelperTestsPassed": 69,
+    "hostDatabaseDependentCasesDeselected": 3,
+    "hostWarning": "Existing Starlette/httpx deprecation warning only",
+    "offlineProbeMemoryBytes": 134217728,
+    "offlineProbeNetwork": "none",
+    "offlineProbeRootFilesystem": "read-only",
+    "offlineProbeCapabilities": "all dropped",
+    "publicHttpChecks": [
+      "account/config200",
+      "closed registration403",
+      "foreign Origin403"
+    ],
+    "databaseCheckScope": "HTTP dependency provider is explicitly stubbed; no database lifecycle or real database persistence is claimed by this component proof."
+  },
+  "primaryReferences": [
+    "https://github.com/protocolbuffers/protobuf/blob/main/python/google/protobuf/internal/api_implementation.py",
+    "https://security-tracker.debian.org/tracker/CVE-2026-102010",
+    "https://security-tracker.debian.org/tracker/CVE-2026-114690",
+    "https://security-tracker.debian.org/tracker/CVE-2026-114691",
+    "https://security-tracker.debian.org/tracker/CVE-2026-115455",
+    "https://security-tracker.debian.org/tracker/CVE-2026-115456",
+    "https://security-tracker.debian.org/tracker/CVE-2026-125709",
+    "https://security-tracker.debian.org/tracker/CVE-2026-95619"
+  ],
+  "limits": [
+    "This exact candidate and its local runtime probes are ARM64. A fresh AMD64 CI build, whole-image audit and compatibility run are required before approving that architecture.",
+    "PostgreSQL and other remaining dependency conditions are separate; this proof does not close the whole public native gate.",
+    "APT package metadata remains honest while its deliberately unused native runtime tooling is unavailable. Package updates require an image rebuild; the full/private targets keep their tooling.",
+    "The proof concerns the merged runtime filesystem and active native implementations, not erased bytes in historical Docker base layers or a zero-CVE claim.",
+    "This component task did not update existing services, modify data volumes, commit, push or deploy."
+  ]
+}

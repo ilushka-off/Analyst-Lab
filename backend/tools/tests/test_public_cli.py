@@ -38,6 +38,7 @@ def public_config(data, values):
     document["services"]["api"]["environment"].update(ANALYST_DEPLOYMENT_PROFILE="public", PUBLIC_ORIGIN=pilot.PUBLIC_ORIGIN,
         DATABASE_URL="postgresql://analyst_app:" + values["POSTGRES_APP_PASSWORD"] + "@postgres:5432/analyst?gssencmode=disable&client_encoding=UTF8")
     document["services"]["postgres"]["environment"] = {"LC_ALL": "C.UTF-8"}
+    document["services"]["postgres"]["build"] = {"dockerfile": "configs/docker/postgres-public.Dockerfile"}
     document["services"]["postgres"]["command"] = ["postgres", "-c", "jit=off"]
     for name in ["postgres", "api", "nginx"]:
         document["services"][name]["image"] = data["project"] + ":public-" + name
@@ -60,6 +61,7 @@ def test_public_transition_preserves_identity_original_env_and_compose_path(conf
     assert all(p.values[key] == "public" for key in ["PILOT_DEPLOYMENT_PROFILE", "PILOT_BUILD_PROFILE", "PILOT_BACKEND_TARGET"])
     assert p.values["PILOT_IMAGE_PREFIX"] == "public-"
     assert p.values["PILOT_EDGE_PROXY_IP"] == "172.30.0.1"
+    assert p.values["PILOT_POSTGRES_DOCKERFILE"] == "configs/docker/postgres-public.Dockerfile"
     assert all(not set(call) & {"up", "start", "stop", "build", "rm", "down"} for call in p.calls)
 
 
@@ -83,6 +85,7 @@ def test_private_configuration_restores_original_metadata_without_docker_or_secr
     assert pilot.private_read(pilot.directory() / "compose.env") == p.original_env
     assert values["PILOT_DEPLOYMENT_PROFILE"] == "pilot" and values["PILOT_IMAGE_PREFIX"] == ""
     assert values["PILOT_BUILD_PROFILE"] == "full" and values["PILOT_BACKEND_TARGET"] == "reduced"
+    assert values["PILOT_POSTGRES_DOCKERFILE"] == "configs/docker/postgres.Dockerfile"
     assert pilot.private_read(pilot.directory() / "manifest.before-public.json") == p.original_manifest
 
 
@@ -157,9 +160,10 @@ def test_caller_cannot_override_public_interpolation_or_inject_new_environment(c
     assert "caller-canary" not in observed.values()
 
 
-@pytest.mark.parametrize("mutation", ["private-tag", "backend-recipe", "backend-target", "backend-profile", "frontend-profile", "edge", "origin", "public-bind"])
+@pytest.mark.parametrize("mutation", ["private-tag", "postgres-recipe", "backend-recipe", "backend-target", "backend-profile", "frontend-profile", "edge", "origin", "public-bind"])
 def test_public_preflight_refuses_wrong_images_build_targets_or_proxy_boundary(configured, monkeypatch, mutation):
     p = configured; document = public_config(p.data, p.values)
+    if mutation == "postgres-recipe": document["services"]["postgres"]["build"]["dockerfile"] = "configs/docker/postgres.Dockerfile"
     if mutation == "private-tag": document["services"]["postgres"]["image"] = p.data["project"] + ":postgres"
     if mutation == "backend-recipe": document["services"]["api"]["build"]["dockerfile"] = "configs/docker/backend.Dockerfile"
     if mutation == "backend-target": document["services"]["api"]["build"]["target"] = "reduced"
@@ -181,6 +185,7 @@ def test_public_preflight_accepts_exact_reviewed_build_contract(configured, monk
 
 def test_public_start_requires_unchanged_gateway_and_release_proof(configured, monkeypatch):
     p = configured; calls = []
+    monkeypatch.setattr(pilot, "public_database_check", lambda *_args: None)
     monkeypatch.setattr(pilot, "public_gateway", lambda *_args: p.data["edgeProxyIp"])
     def accepted(root, data, values, *, runner, command):
         calls.append((root, data, values, runner, command))
@@ -253,3 +258,42 @@ def test_public_database_boundary_cannot_be_reconfigured_by_selectors(configured
     fake_docker(monkeypatch, p.data, document)
     with pytest.raises(RuntimeError):
         pilot.docker_preflight(p.data, p.values)
+
+
+def test_public_database_check_is_read_only_on_running_owned_database(configured, monkeypatch):
+    p = configured; inventory = {'ordinary': 'metadata'}; calls = []
+    monkeypatch.setattr(pilot, 'own_resources', lambda *_args: {'postgres': {'State': {'Status': 'running'}}})
+    monkeypatch.setitem(sys.modules, 'public_database', SimpleNamespace(COMPATIBILITY_SQL='SELECT ordinary_metadata',
+        validate_inventory=lambda root, value: calls.append((root, value))))
+    monkeypatch.setattr(pilot, 'sql', lambda data, values, query: json.dumps(inventory).encode())
+    monkeypatch.setattr(pilot, 'run', lambda *_args, **_kwargs: pytest.fail('A healthy database needs no service changes'))
+    pilot.public_database_check(p.data, p.values)
+    proof = json.loads(pilot.private_read(pilot.directory() / 'public-database-compatibility.json'))
+    assert proof['accepted'] is True and proof['inventory'] == inventory
+    assert proof['installationId'] == p.data['installationId'] and calls == [(pilot.ROOT, inventory)]
+    assert (pilot.directory() / 'public-database-compatibility.json').stat().st_mode & 0o777 == 0o600
+
+
+def test_stopped_database_resumes_its_existing_container_with_writers_fenced(configured, monkeypatch):
+    p = configured; calls = []
+    monkeypatch.setattr(pilot, 'own_resources', lambda *_args: {
+        name: {'State': {'Status': 'exited' if name == 'postgres' else 'running'}} for name in ['postgres', 'api', 'nginx']})
+    monkeypatch.setitem(sys.modules, 'public_database', SimpleNamespace(COMPATIBILITY_SQL='SELECT ordinary_metadata', validate_inventory=lambda *_args: None))
+    monkeypatch.setattr(pilot, 'sql', lambda *_args: b'{}')
+    monkeypatch.setattr(pilot, 'run', lambda args, *_args, **_kwargs: calls.append(args))
+    monkeypatch.setattr(pilot, 'wait_ready', lambda data, values, **kwargs: calls.append(kwargs))
+    pilot.public_database_check(p.data, p.values)
+    assert calls == [pilot.compose(p.data) + ['stop', '--timeout', '30', 'nginx', 'api'],
+                     pilot.compose(p.data) + ['start', 'postgres'], {'services': ['postgres']}]
+
+
+def test_unsupported_running_database_cannot_trigger_public_up(configured, monkeypatch):
+    p = configured; calls = []
+    monkeypatch.setattr(pilot, 'own_resources', lambda *_args: {'postgres': {'State': {'Status': 'running'}}})
+    def refused(*_args): raise RuntimeError('Existing database uses ICU')
+    monkeypatch.setitem(sys.modules, 'public_database', SimpleNamespace(COMPATIBILITY_SQL='SELECT ordinary_metadata', validate_inventory=refused))
+    monkeypatch.setattr(pilot, 'sql', lambda *_args: b'{}')
+    monkeypatch.setattr(pilot, 'run', lambda args, *_args, **_kwargs: calls.append(args))
+    with pytest.raises(RuntimeError, match='uses ICU'): pilot.public_database_check(p.data, p.values)
+    assert calls == []
+    assert not (pilot.directory() / 'public-database-compatibility.json').exists()

@@ -79,11 +79,11 @@ test('pilot persists only PostgreSQL, initializes new volumes with the full sche
 });
 
 test('pilot uses the existing patched runtime recipes and password-protected cache initialization', async () => {
-  assert.equal(services.postgres.build.dockerfile, 'configs/docker/postgres.Dockerfile');
+  assert.equal(services.postgres.build.dockerfile, '${PILOT_POSTGRES_DOCKERFILE:-configs/docker/postgres.Dockerfile}');
   assert.equal(services.api.build.dockerfile, 'configs/docker/backend-reduced.Dockerfile');
   assert.equal(services.nginx.build.dockerfile, 'configs/docker/frontend.Dockerfile');
   assert.deepEqual(services.redis.entrypoint, ['/bin/sh', '/opt/analyst/redis-entrypoint.sh']);
-  const postgresRecipe = await readFile(new URL(services.postgres.build.dockerfile, root), 'utf8');
+  const postgresRecipe = await readFile(new URL('configs/docker/postgres.Dockerfile', root), 'utf8');
   const backendRecipe = await readFile(new URL(services.api.build.dockerfile, root), 'utf8');
   assert.match(postgresRecipe, /analyst-parser-install\.sh/);
   assert.match(backendRecipe, /! command -v ffmpeg/);

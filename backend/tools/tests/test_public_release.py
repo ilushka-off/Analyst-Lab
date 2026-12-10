@@ -14,6 +14,13 @@ SPEC.loader.exec_module(release)
 sha = lambda value: hashlib.sha256(value).hexdigest()
 PACKAGE_INVENTORY = b"package\t1.0\tarm64\n"
 SOURCE_REVISION = "a" * 40
+SOURCE_LOCK_PATH = "configs/dependencies/postgres-public/sources.lock.json"
+SOURCE_LOCK_RAW = (release.SOURCE_ROOT / SOURCE_LOCK_PATH).read_bytes()
+SOURCE_LOCK = json.loads(SOURCE_LOCK_RAW)
+PG_ELFS = [{"path": "/usr/lib/postgresql/18/bin/" + name, "sha256": "e" * 64, "needed": ["libc.so.6"]}
+           for name in ["postgres","psql","pg_dump","pg_restore","initdb","pg_ctl","pg_isready"]]
+CPP_AUDIT = {"accepted": True, "nativeCppFiles": [], "libstdcppConsumers": [], "cppSymbolFiles": []}
+CPP_RAW = json.dumps(CPP_AUDIT).encode()
 
 
 def write_json(path, value):
@@ -25,6 +32,7 @@ def write_json(path, value):
 def accepted(tmp_path):
     for relative in set().union(*release.GATE_SOURCES.values()):
         path = tmp_path / relative; path.parent.mkdir(parents=True, exist_ok=True); path.write_text("source: " + relative)
+    (tmp_path / SOURCE_LOCK_PATH).write_bytes(SOURCE_LOCK_RAW)
     gates = []
     for identifier, sources in release.GATE_SOURCES.items():
         relative = "docs/evidence/" + identifier + ".json"
@@ -32,6 +40,7 @@ def accepted(tmp_path):
                  "sourceSha256": {name: sha((tmp_path / name).read_bytes()) for name in sources}}
         if identifier == "public-native-runtime":
             proof["acceptedPackageInventories"] = {"linux/arm64": {name: sha(PACKAGE_INVENTORY) for name in release.SERVICES}}
+            proof["acceptedPostgresELFInventories"] = {"linux/arm64": release.postgres_elf_fingerprint(PG_ELFS)}
         write_json(tmp_path / relative, proof)
         gates.append({"id": identifier, "status": "closed", "requiredForExternalProduction": True,
                       "evidence": [{"path": relative, "sha256": sha((tmp_path / relative).read_bytes())}]})
@@ -63,11 +72,15 @@ class Docker:
         self.rows[1]["Config"]["Labels"] = {"org.analyst.image.profile": "public"}
         for name, row in zip(sorted(release.SERVICES), self.rows):
             if name != "redis": row["Config"]["Labels"]["org.opencontainers.image.revision"] = SOURCE_REVISION
+        self.rows[2]["Config"]["Env"] = ["ANALYST_PUBLIC_POSTGRES=1"]
         self.inventories = {row["Id"]: PACKAGE_INVENTORY for row in self.rows}
         self.probes = [
-            {"accepted": True, "scope": "public-api-excluded-xml-consumers", "xmlConsumersAbsent": True},
+            {"accepted": True, "scope": "public-api-excluded-xml-consumers", "xmlConsumersAbsent": True,
+             "nativeCpp": {**CPP_AUDIT, "ordinarySmoke": {"protobufImplementation": "python", "libgccRetained": True}}},
             {"accepted": True, "scope": "public-ingress-excluded-xml-and-layout", "xmlConsumersAbsent": True, "forbiddenAssetsAbsent": True},
-            {"accepted": True, "ordinaryXmlCases": 4, "externalResources": False, "runtimeVersion": "20914", "compiledHeaderVersion": "2.9.14"},
+            {"buildVerified": True, "kind": "analyst-public-postgres-source-build", "version": "18.7",
+             "sourceRevision": SOURCE_REVISION, "architecture": "arm64", "sourceLockSHA256": sha(SOURCE_LOCK_RAW),
+             "source": SOURCE_LOCK["source"], "compiledPostgresELF": PG_ELFS, "nativeCppAuditSHA256": sha(CPP_RAW)},
         ]
 
     def __call__(self, command, values, **kwargs):
@@ -83,6 +96,9 @@ class Docker:
             return json.dumps(self.rows).encode()
         assert command[:2] == ["docker", "run"]
         entrypoint = command[command.index("--entrypoint") + 1]
+        if entrypoint == "/usr/bin/sha256sum":
+            return ''.join(row['sha256']+'  '+row['path']+'\n' for row in PG_ELFS).encode()
+        if entrypoint == "/bin/cat": return CPP_RAW
         if entrypoint in {"/usr/bin/dpkg-query", "/sbin/apk"}:
             return self.inventories[command[command.index("--entrypoint") + 2]]
         return json.dumps(self.probes.pop(0)).encode()
@@ -113,7 +129,7 @@ def test_closed_source_bound_gates_and_exact_images_write_only_private_attestati
         assert "--volume" not in command and "--mount" not in command and "--env-file" not in command
         assert "com.docker.compose.project=" in command and "com.docker.compose.service=" in command
         assert "must-not-appear" not in " ".join(command)
-        assert options["timeout"] == 30
+        assert options["timeout"] in {30, 60}
 
 
 @pytest.mark.parametrize("mutation", ["open", "missing", "duplicate", "unknown", "empty-evidence", "unrequired"])
@@ -308,3 +324,37 @@ def test_immutable_upstream_redis_revision_is_exempt_from_project_revision(accep
     docker.rows[sorted(release.SERVICES).index("redis")]["Config"]["Labels"] = {"org.opencontainers.image.revision": "upstream-vendor-revision"}
     admit(root, data, docker)
     assert json.loads((root / ".local/pilot/public-release-images.json").read_text())["accepted"] is True
+
+
+def test_new_migration_requires_new_source_bound_runtime_review(accepted):
+    root, _ = accepted
+    (root / "backend/migrations/999_new.sql").write_text("SELECT 1;\n")
+    with pytest.raises(RuntimeError, match="omits required sources"):
+        release.validate_gates(root)
+
+
+def test_absent_postgres_binary_acceptance_cannot_reuse_only_package_versions(accepted):
+    root, data = accepted; docker = Docker()
+    change_proof(root, "public-native-runtime", lambda proof: proof.pop("acceptedPostgresELFInventories"))
+    with pytest.raises(RuntimeError, match="PostgreSQL ELF inventories are missing"): admit(root, data, docker)
+    assert docker.calls == []
+
+
+def test_changed_compiled_postgres_bytes_fail_before_acceptance(accepted):
+    root, data = accepted; docker = Docker()
+    original = docker.__call__
+    def run(command, values, **kwargs):
+        if command[:2] == ['docker', 'run'] and '/usr/bin/sha256sum' in command:
+            return ''.join('f'*64+'  '+row['path']+'\n' for row in PG_ELFS).encode()
+        return original(command, values, **kwargs)
+    with pytest.raises(RuntimeError, match='Runtime PostgreSQL ELF bytes differ'):
+        release.check_release(root, data, {}, runner=run, command=['compose-test'])
+    assert not (root/'.local/pilot/public-release-images.json').exists()
+
+
+def test_public_api_full_audit_runs_as_root_only_inside_bare_offline_probe(accepted):
+    root, data = accepted; docker = Docker(); admit(root,data,docker)
+    probes = [command for command,_ in docker.calls if command[:2] == ['docker','run'] and release.API_PROBE in command]
+    assert len(probes)==1 and probes[0][probes[0].index('--user')+1]=='0:0'
+    assert '--read-only' in probes[0] and probes[0][probes[0].index('--network')+1]=='none'
+    assert '--mount' not in probes[0] and '--volume' not in probes[0] and '--env-file' not in probes[0]

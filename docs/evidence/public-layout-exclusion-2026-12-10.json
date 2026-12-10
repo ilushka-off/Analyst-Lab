@@ -8,7 +8,7 @@
   "fullProfileDependencyGateClosed": false,
   "sourceSha256": {
     "configs/docker/frontend.Dockerfile": "29b01a67d2e5c3acfeb2124bb9981ee2ce5795163b47292900786ecd691fa87b",
-    "configs/pilot/compose.yml": "d83ec4444b2dfa3d9036c850b99d826a67202ea590cfaac5cd57d888f06a3f59",
+    "configs/pilot/compose.yml": "1fb4543e4ef805d784a13535493d8470b6bdbd52dc85ac678822198aaaff4054",
     "frontend/build.mjs": "0d66685e202fc126dbc0b25b2549fd02893ef059fb5d1b064d500985ce5d180e",
     "frontend/src/build-capabilities.js": "56e346bab8a02004838079737f7c012436e5bda926e23793ce9827d44541efbb",
     "frontend/src/plantuml-renderer.js": "1f0dd5fd6bbd19b3f9182641b662cb7af1cf7cffc4328934ee717a5cfc25a923"

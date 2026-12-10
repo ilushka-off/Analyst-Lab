@@ -36,7 +36,8 @@ test('follow skips oversized continuation and an initial partial line until newl
  const dir=fixture();const log=path.join(dir,'.local/runtime/api.log');writeFileSync(log,'initial-partial-SyntheticBoundary');
  const child=spawn(process.execPath,[path.join(dir,'scripts/tail-local.mjs'),'api','--lines','0']);let output='';child.stdout.on('data',d=>output+=d);
  try{
-  await new Promise(resolve=>setTimeout(resolve,200));
+  for(let i=0;i<50&&!output.includes('Following local logs;');i++)await new Promise(resolve=>setTimeout(resolve,200));
+  assert.ok(output.includes('Following local logs;'), 'log follower must finish its initial offset before appending');
   appendFileSync(log,'Secret_123456789\n'+'X'.repeat(196608)+'SyntheticBoundarySecret_123456789\nСигнал ✓\n');
   for(let i=0;i<30&&!output.includes('Сигнал ✓');i++)await new Promise(resolve=>setTimeout(resolve,200));
   assert.ok(output.includes('Сигнал ✓'));assert.equal(output.includes('Secret_123456789'),false);assert.ok(output.includes('oversized'));

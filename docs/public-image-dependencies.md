@@ -103,3 +103,30 @@ is another implementation project: it requires its own dependency review,
 ordinary API/database acceptance, dump/restore, locale/collation and rollback
 checks. Moving stable runtime packages to testing/unstable is not an accepted
 substitute. Full/media gates and external backup acceptance remain separate.
+
+## Public C-only remediation candidate
+
+The new public API uses protobuf's supported Python implementation and excludes
+the compiled UPB backend, libstdc++ and unused package-owned APT ELF consumers.
+Essential package metadata is preserved honestly; no forced APT purge occurs.
+Pydantic/Rust retains libgcc_s. The full/private API target is unchanged.
+
+The public PostgreSQL recipe is separate: locked upstream18.7 source, same
+Debian bookworm/glibc family, both C.UTF8 and the historical en_US.utf8 locale.
+It excludes ICU/LLVM/readline/GSS/LDAP and native SQL/XML; application database
+queries use the retained C/core SQL/PLpgSQL/OpenSSL/zlib/LZ4/Zstd features and
+builtin pg_unicode_fast. Browser SQL laboratories continue to use their existing
+PGLite runtime. The private/full PostgreSQL recipe and its XML backport remain.
+
+Merged-runtime byte/ELF audits verify exclusion; retained dpkg metadata alone is
+not a claim that the corresponding native files remain. Existing-PGDATA catalogs,
+roles, credentials, data/schema/ACL, physical rollback and cross-image archives
+are checked. Before public image replacement the operator also validates actual
+locale/provider, collation versions (including pristine template0 semantics),
+extensions, ICU/XML usage, preloads, authentication methods and migration hashes.
+A stopped existing database is resumed with application writers fenced.
+
+ARM64 candidate builds and actual transition/rollback/restore passed locally.
+The native gate deliberately remains open until fresh amd64/arm64 CI, complete
+ELF/component dispositions and exact package/compiled-PostgreSQL fingerprints
+have been accepted. C++ source-group CVEs are not claimed fixed in Debian.

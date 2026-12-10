@@ -31,7 +31,7 @@ CMD ["uv", "run", "--project", "backend", "--frozen", "--no-sync", "python", "ba
 # retains private pilot XLSX; target selection is enforced by the operator CLI.
 FROM reduced AS public
 USER root
-ENV ANALYST_PUBLIC_IMAGE=1
+ENV ANALYST_PUBLIC_IMAGE=1 PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
 # Public runtime is immutable: no package installation or server SQLite path.
 # liblastlog2 makes SQLite a Debian essential-package dependency; retain package
 # metadata and exclude inactive native bytes instead of forcing an APT break.
@@ -48,5 +48,12 @@ RUN /usr/local/bin/python -m pip uninstall -y pip \
  && test -z "$(find /usr/lib /usr/local/lib /app/backend/.venv -type f \( -name 'libexpat*.so*' -o -name 'libexpat*.a' -o -name 'pyexpat*.so' -o -name 'libxml2*.so*' -o -name 'libxml2*.a' -o -name 'libsqlite3*.so*' -o -name 'libsqlite3*.a' \) -print -quit)" \
  && /app/backend/.venv/bin/python -c "import importlib.util; assert all(importlib.util.find_spec(name) is None for name in ['pyexpat', '_elementtree', '_sqlite3', 'pip', 'ensurepip'])" \
  && /usr/local/bin/python -c "import importlib.util; assert all(importlib.util.find_spec(name) is None for name in ['pip', 'ensurepip'])"
+# C++ protobuf is an optional backend. The public target keeps the supported
+# Python implementation and removes all compiled protobuf and APT C++ consumers.
+# APT is Essential in this Debian snapshot: retain its honest package metadata;
+# remove only guarded package-owned native tooling bytes, never force a purge.
+COPY configs/dependencies/public-runtime/native_cpp.py /usr/local/lib/analyst-public-runtime/native_cpp.py
+COPY configs/dependencies/public-api/verify.py /usr/local/lib/analyst-public-runtime/verify_api.py
+RUN ANALYST_PUBLIC_NATIVE_STRIP=1 /app/backend/.venv/bin/python /usr/local/lib/analyst-public-runtime/verify_api.py --strip
 USER 10001:10001
 CMD ["/app/backend/.venv/bin/python", "backend/tools/serve.py"]

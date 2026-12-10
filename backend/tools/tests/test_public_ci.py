@@ -31,10 +31,11 @@ def test_ci_requires_actual_native_xml_exclusion_not_only_image_labels(role):
             ci.check_inventory(role, clean + "MEDIA_PROGRAM_PRESENT=ffmpeg\n")
 
 
-def test_ci_requires_vendor_backport_inventory_for_postgres():
-    ci.check_inventory("postgres", "libxml2 2.9.14+analyst1\nNATIVE_XML_FILES_BEGIN\n/usr/lib/libxml2.so.2\nNATIVE_XML_FILES_END")
-    with pytest.raises(RuntimeError):
-        ci.check_inventory("postgres", "libxml2 2.9.14\nNATIVE_XML_FILES_BEGIN\n/usr/lib/libxml2.so.2\nNATIVE_XML_FILES_END")
+def test_ci_requires_native_xml_absence_for_public_postgres():
+    clean = "NATIVE_XML_FILES_BEGIN\nNATIVE_XML_FILES_END"
+    ci.check_inventory("postgres", clean)
+    with pytest.raises(RuntimeError, match="excluded native XML"):
+        ci.check_inventory("postgres", clean.replace("NATIVE_XML_FILES_BEGIN\n", "NATIVE_XML_FILES_BEGIN\n/usr/lib/libxml2.so.2\n"))
 
 
 def test_cleanup_refuses_foreign_labels_before_removing_anything(tmp_path, monkeypatch):
@@ -57,6 +58,8 @@ def test_successful_cleanup_is_limited_to_one_random_owner(tmp_path, monkeypatch
     calls = []
     def run(args, **kwargs):
         calls.append(args)
+        if args[:3] == ["docker", "volume", "ls"]:
+            return (owner + "-postgres-data\n").encode()
         return b"012345abcdef\n" if "--quiet" in args else b""
     monkeypatch.setattr(ci, "run", run)
     monkeypatch.setattr(ci, "inspect", lambda kind, _: {"Config": {"Labels": {ci.OWNER_LABEL: owner}}} if kind == "container" else {"Labels": {ci.OWNER_LABEL: owner}})
@@ -65,6 +68,7 @@ def test_successful_cleanup_is_limited_to_one_random_owner(tmp_path, monkeypatch
     assert [args for args in calls if "rm" in args] == [
         ["docker", "container", "rm", "--force", "--volumes", "012345abcdef"],
         ["docker", "network", "rm", "012345abcdef"],
+        ["docker", "volume", "rm", owner + "-postgres-data"],
     ]
     assert not any("prune" in args for args in calls)
 
@@ -201,3 +205,164 @@ def test_vendor_redis_image_does_not_claim_project_source_revision(monkeypatch):
     value = {"Id": "sha256:" + "a" * 64, "Os": "linux", "Architecture": "amd64", "Config": {"Labels": {}}}
     monkeypatch.setattr(ci, "inspect", lambda *_args: value)
     assert ci.image_metadata("redis", "pinned-vendor-image", "amd64", "1" * 40)["sourceRevision"] is None
+
+
+
+def valid_pg_catalog():
+    return {"encoding": "UTF8", "databases": [{"name": "analyst", "provider": "c", "encoding": "UTF8", "collate": "en_US.utf8", "ctype": "en_US.utf8"}],
+            "extensions": [{"name": "plpgsql", "version": "1.0", "schema": "pg_catalog"}], "languages": ["c", "internal", "plpgsql", "sql"],
+            "customCollations": [], "icuDependencies": [], "icuAttributes": [], "externalProcedures": [], "foreignServers": 0,
+            "tablespaces": ["pg_default", "pg_global"], "unicode": {"provider": "b", "fold": "курсант strasse σσ"}}
+
+
+@pytest.mark.parametrize("field,value", [("customCollations", ["custom-icu"]), ("icuDependencies", ["index"]), ("icuAttributes", ["column"]),
+                                         ("externalProcedures", ["python_function"]), ("extensions", [{"name": "xml2"}]),
+                                         ("foreignServers", 1), ("tablespaces", ["external"]), ("unicode", {"provider": "i"})])
+def test_pg_transition_refuses_unsupported_existing_dependencies(field, value):
+    catalog = valid_pg_catalog()
+    ci.validate_pg_catalog(catalog)
+    catalog[field] = value
+    with pytest.raises(RuntimeError):
+        ci.validate_pg_catalog(catalog)
+
+
+def test_pg_transition_does_not_replace_previous_database_locale_with_process_locale():
+    catalog = valid_pg_catalog()
+    catalog["databases"][0]["collate"] = "C.UTF-8"
+    with pytest.raises(RuntimeError, match="en_US.utf8"):
+        ci.validate_pg_catalog(catalog)
+    catalog["databases"][0]["collate"] = "en_US.utf8"
+    catalog["databases"][0]["provider"] = "i"
+    with pytest.raises(RuntimeError, match="ICU database"):
+        ci.validate_pg_catalog(catalog)
+
+
+def test_restore_database_keeps_explicit_previous_locale_and_refuses_unowned_name():
+    locale = valid_pg_catalog()["databases"][0]
+    result = ci.restore_database_sql("qa_ci_restore_" + "a" * 20, locale)
+    assert "LOCALE_PROVIDER libc LC_COLLATE 'en_US.utf8' LC_CTYPE 'en_US.utf8'" in result
+    with pytest.raises(RuntimeError, match="owned restore"):
+        ci.restore_database_sql("analyst", locale)
+
+
+def test_native_dependency_review_detects_transitive_glibc_tree_consumer():
+    root = {"path": "/bin/postgres", "soname": None, "needed": ["libordinary.so.1"], "treeImports": []}
+    library = {"path": "/lib/libordinary.so.1.0", "soname": "libordinary.so.1", "needed": [], "treeImports": ["tdelete"]}
+    with pytest.raises(RuntimeError, match="glibc tree"):
+        ci.native_dependency_review([root, library], [root["path"]])
+    library["treeImports"] = []
+    utility = {"path": "/bin/operator-only", "soname": None, "needed": [], "treeImports": ["tdelete"]}
+    result = ci.native_dependency_review([root, library, utility], [root["path"]])
+    assert result["dependencyClosure"] == ["/bin/postgres", "/lib/libordinary.so.1.0"]
+    assert utility["path"] not in result["dependencyClosure"]
+
+
+def test_native_dependency_review_refuses_unresolved_or_ambiguous_dependency():
+    root = {"path": "/bin/postgres", "soname": None, "needed": ["libmissing.so.1"], "treeImports": []}
+    with pytest.raises(RuntimeError, match="uniquely"):
+        ci.native_dependency_review([root], [root["path"]])
+
+
+def test_public_pg_sql_requires_xml_feature_not_supported_instead_of_silent_success(monkeypatch):
+    def sql(_container, source):
+        if source.startswith("SHOW"):
+            return b"180007"
+        if "jsonb_build_object" in source:
+            import hashlib
+            return json.dumps({"jsonb": True, "unicode": True, "sha256": hashlib.sha256(b"ordinary").hexdigest()}).encode()
+        return b"XML_SQLSTATE 00000\n"
+    monkeypatch.setattr(ci, "pg_sql", sql)
+    with pytest.raises(RuntimeError, match="SQL/XML exclusion"):
+        ci.public_pg_sql("owned-public-pg")
+
+
+@pytest.mark.parametrize("mutation", ["privileged", "compiled-protobuf", "cpp-mapped"])
+def test_ordinary_api_proof_requires_real_runtime_uid_and_python_protobuf(mutation):
+    value = {"accepted": True, "scope": "public-api-ordinary-smoke", "effectiveUid": 10001,
+             "ordinarySmoke": {"protobufImplementation": "python", "nativeCppMapped": False, "externalRequestsPerformed": False,
+                               "pydanticValidation": True, "psycopgImport": True, "applicationImport": True, "libgccRetained": True,
+                               "protobufRoundtripBytes": 11, "otlpRoundtripBytes": 71}}
+    ci.validate_api_ordinary(value)
+    if mutation == "privileged":
+        value["effectiveUid"] = 0
+    elif mutation == "compiled-protobuf":
+        value["ordinarySmoke"]["protobufImplementation"] = "upb"
+    else:
+        value["ordinarySmoke"]["nativeCppMapped"] = True
+    with pytest.raises(RuntimeError):
+        ci.validate_api_ordinary(value)
+
+
+
+def test_pg_transition_changes_exact_image_boundary_and_keeps_named_data_volume():
+    owner = "public-ci-012345abcdef"
+    volume = "type=volume,source=" + owner + "-postgres-data,target=/var/lib/postgresql"
+    original = ["docker", "create", "--name", owner + "-postgres-previous", "--network-alias", "postgres",
+                "--env", "LC_ALL=en_US.utf8", "--mount", volume, owner + ":postgres-previous", "postgres", "-c", "jit=off"]
+    public = "sha256:" + "a" * 64
+    changed = ci.public_pg_create_args(original, owner, public)
+    assert changed == ["docker", "create", "--name", owner + "-postgres", "--network-alias", "postgres",
+                       "--env", "LC_ALL=C.UTF-8", "--mount", volume, public, "postgres", "-c", "jit=off"]
+    assert original[3] == owner + "-postgres-previous" and original[7] == "LC_ALL=en_US.utf8"
+    with pytest.raises(RuntimeError, match="exact public"):
+        ci.public_pg_create_args(original, owner, "mutable-image:latest")
+
+
+
+def test_actual_open_native_gate_is_reported_without_fabricated_acceptance(tmp_path, monkeypatch):
+    class ActualRelease:
+        @staticmethod
+        def public_bytes(root, relative):
+            return json.dumps({"gates": [{"id": "public-native-runtime", "status": "open"}]}).encode()
+        strict_json = staticmethod(json.loads)
+        @staticmethod
+        def check_release(*args, **kwargs):
+            pytest.fail("Open candidate must not fabricate closed evidence or run image admission")
+    monkeypatch.setattr(ci, "module", lambda *_args: ActualRelease)
+    monkeypatch.setattr(ci, "run", lambda *_args, **_kwargs: pytest.fail("No Docker or Git expected for an open gate"))
+    result = ci.check_actual_release(tmp_path, {"images": {}})
+    assert result["accepted"] is False and result["exercised"] is False and "remains open" in result["reason"]
+
+
+def test_actual_closed_gate_validator_failure_is_not_converted_to_ci_success(tmp_path, monkeypatch):
+    class ActualRelease:
+        @staticmethod
+        def public_bytes(root, relative):
+            return json.dumps({"gates": [{"id": "public-native-runtime", "status": "closed"}]}).encode()
+        strict_json = staticmethod(json.loads)
+        @staticmethod
+        def check_release(*args, **kwargs):
+            raise RuntimeError("actual evidence fingerprint differs")
+    monkeypatch.setattr(ci, "module", lambda *_args: ActualRelease)
+    monkeypatch.setattr(ci, "ROOT", tmp_path)
+    proof = {"images": {role: {"imageId": "sha256:" + "a" * 64} for role in ["api", "postgres", "nginx", "redis"]}}
+    with pytest.raises(RuntimeError, match="actual evidence fingerprint differs"):
+        ci.check_actual_release(tmp_path, proof)
+
+
+@pytest.mark.parametrize("difference", ["bytes", "needed", "missing"])
+def test_compiled_postgres_provenance_must_match_actual_complete_image_elf(difference):
+    compiled = [{"path": "/usr/lib/postgresql/18/bin/postgres", "sha256": "a" * 64, "needed": ["libc.so.6"]}]
+    actual = [dict(compiled[0])]
+    ci.verify_compiled_pg_inventory(actual, compiled)
+    if difference == "bytes":
+        actual[0]["sha256"] = "b" * 64
+    elif difference == "needed":
+        actual[0]["needed"] = ["libstdc++.so.6"]
+    else:
+        actual = []
+    with pytest.raises(RuntimeError, match="Actual PostgreSQL ELF bytes"):
+        ci.verify_compiled_pg_inventory(actual, compiled)
+
+
+
+def test_api_native_roots_include_all_venv_extensions_and_only_loaded_stdlib():
+    paths = ["/usr/local/bin/python3.14", "/usr/local/lib/python3.14/lib-dynload/_ssl.so",
+             "/usr/local/lib/python3.14/lib-dynload/_tkinter.so", "/app/backend/.venv/lib/unused-sdk.so"]
+    rows = [{"path": path} for path in paths]
+    actual = ci.api_entrypoint_roots(rows, paths[:2])
+    assert paths[0] in actual and paths[1] in actual and paths[3] in actual
+    assert paths[2] not in actual
+    assert paths[2] in {row["path"] for row in rows}, "Optional native files remain in the full inventory"
+    with pytest.raises(RuntimeError, match="complete image"):
+        ci.api_entrypoint_roots(rows, ["/missing-mapped-lib.so"])

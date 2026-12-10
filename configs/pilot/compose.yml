@@ -23,7 +23,7 @@
       "image": "${PILOT_PROJECT:?Run pilot.py prepare first}:${PILOT_IMAGE_PREFIX:-}postgres",
       "build": {
         "context": "../..",
-        "dockerfile": "configs/docker/postgres.Dockerfile",
+        "dockerfile": "${PILOT_POSTGRES_DOCKERFILE:-configs/docker/postgres.Dockerfile}",
         "args": {
           "SOURCE_REVISION": "${PILOT_SOURCE_REVISION:-working-tree}"
         }

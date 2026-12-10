@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "version": "18.7",
+  "major": "18",
+  "sourceDateEpoch": 1794255725,
+  "source": {
+    "url": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2",
+    "sha256": "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd",
+    "bytes": 23155657,
+    "checksumURL": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2.sha256"
+  },
+  "bookwormBase": "debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e",
+  "upstreamToolsImage": "postgres:18.7-bookworm@sha256:e742a2668255221388004f3a42b6150a2103f5054ab3a4a93ae9e4f01e551c35",
+  "gosu": {
+    "version": "1.20",
+    "binarySHA256": {
+      "amd64": "b1892636c281590f34bc63c1118f058cd9de66c4ea463772e3909672d8b302ac",
+      "arm64": "c216cb762520edb5ab0acb21cb9bc4bcc5f1544d365e8952a21514f04ea233ee"
+    },
+    "license": {
+      "url": "https://raw.githubusercontent.com/tianon/gosu/1.20/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    }
+  },
+  "configureArguments": [
+    "--prefix=/usr", "--bindir=/usr/lib/postgresql/18/bin",
+    "--libdir=/usr/lib/postgresql/18/lib", "--datadir=/usr/share/postgresql/18",
+    "--includedir=/usr/include/postgresql/18", "--sysconfdir=/etc/postgresql-common",
+    "--docdir=/usr/share/doc/postgresql-18", "--mandir=/usr/share/postgresql/18/man",
+    "--with-system-tzdata=/usr/share/zoneinfo", "--with-ssl=openssl", "--with-lz4", "--with-zstd",
+    "--without-icu", "--without-readline", "--without-llvm", "--without-libxml", "--without-libxslt",
+    "--without-gssapi", "--without-ldap", "--without-pam", "--without-bsd-auth",
+    "--without-libcurl", "--without-libnuma", "--without-liburing",
+    "--without-perl", "--without-python", "--without-tcl", "--disable-nls"
+  ],
+  "operationalSourceDefaults": {
+    "src/include/pg_config_manual.h": {
+      "sha256": "3b513dda5408337ef7c31bca491844650b4ea2cdb1b688d6b99ab74ba3f06700",
+      "from": "#define DEFAULT_PGSOCKET_DIR  \"/tmp\"",
+      "to": "#define DEFAULT_PGSOCKET_DIR  \"/var/run/postgresql\""
+    },
+    "src/backend/utils/misc/postgresql.conf.sample": {
+      "sha256": "93e3da1fc8d667ba086ee239e5f053581739648a90566f191666cc63de16357f",
+      "from": "#listen_addresses = 'localhost'",
+      "to": "listen_addresses = '*'"
+    }
+  },
+  "limitations": [
+    "Public-only C runtime configuration; not an unchanged official PostgreSQL container image.",
+    "Native SQL/XML, ICU, JIT, GSS/LDAP/PAM and interactive psql editing are unavailable; private/full images retain their existing build.",
+    "No database locale conversion or collation refresh is performed.",
+    "Existing-volume compatibility requires actual catalog and native-architecture transition/rollback tests.",
+    "Source hashes and ordinary smoke checks alone do not close native dependency gates."
+  ]
+}
