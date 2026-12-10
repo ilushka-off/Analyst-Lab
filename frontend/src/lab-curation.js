@@ -1,3 +1,4 @@
+import { availableModules } from './deployment-policy.js';
 /** Administrator curation is mutable server state, never a browser catalog cache. */
 import { MODULES, DOMAINS } from './assessment-catalog.js';
 import { GRADES, gradeTitle } from './grades.js';
@@ -20,7 +21,7 @@ export function mountLabCuration({ getUser }) {
   const pending = new Set(), confirmed = new Map();
   const identity = () => getUser()?.role === 'admin' ? getUser().id : null;
   const fill = (id, items) => $(id).replaceChildren(...items.map(item => new Option(item.title, item.id)));
-  fill('curationLab', MODULES);
+  fill('curationLab', availableModules(MODULES));
   fill('curationDomain', DOMAINS);
   subscribeRuntimeCatalog(() => {
     const select = $('curationDomain'), selected = select.value;

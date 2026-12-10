@@ -10,6 +10,10 @@
 
 [Проверка нового релиза и порядок установки Broker Lab/импорта](docs/catalog-import-release-2026-12-09.md).
 
+## Бюджетный VPS-пилот
+
+Для выделенного VPS 2 vCPU / 4 ГБ / 60 ГБ есть [отдельный запуск через SSH-туннель](docs/vps-pilot.md): nginx, FastAPI, PostgreSQL и Redis. Доступны тренировки, интервью и импорт; локальная нейросеть и выдача учебных PDF/видео отключены. Профиль не публикует приложение в интернете и не заменяет production-приёмку.
+
 ## Изолированный stage
 
 Архив предыдущего релиза [source/deployment ZIP от 9 декабря](releases/analyst-lab-stage-source-20261209.zip) содержит 680 файлов без private state. [Локальное закрытие, тесты и ресурсный блокер Customer](docs/stage-closeout.md), [production-шаблоны и офлайн preflight](docs/production-setup.md). Историческая очистка и состав поставки — в [отчёте этапа 2](docs/stage-release.md); developer tests/legacy/reference сохраняются в Git отдельно от runtime.

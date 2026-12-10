@@ -49,6 +49,9 @@ class LabCatalogService:
         # Authenticate every read before querying even a previously cached catalogue.
         domain = request.query_params.get("domain")
         domain = self._authorize(request, lab, domain)
+        from app.core.deployment import ensure_lab_enabled
+        if not getattr(request.state, "catalog_room_config", None):
+            ensure_lab_enabled(request, lab)
         if request.method not in {"GET", "HEAD"}:
             same_origin(request)
             return reply({"error": "Используйте GET."}, 405, {"Allow": "GET, HEAD"})

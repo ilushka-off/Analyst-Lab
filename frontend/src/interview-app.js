@@ -1,3 +1,4 @@
+import { availableModules, availableProfile, labAvailable } from './deployment-policy.js';
 import { bindFrameEscape } from './ui-affordances.js';
 import './account-menu.js';
 import { installCustomerChatBridge } from './customer-chat.js';
@@ -90,10 +91,15 @@ const PROFILES = {
   process: [['requirements', 15], ['bpmn', 20], ['state', 15]],
   reasoning: [['requirements', 10], ['debug', 20], ['test-design', 15], ['change-impact', 20]],
   p2: [['customer', 20], ['observability', 25], ['data-flow', 25]],
-  all: MODULES.slice(0, 10).map(module => [module.id, module.id === 'review' || module.id === 'state' ? 15 : 20]),
+  all: availableModules(MODULES).slice(0, 10).map(module => [module.id, module.id === 'review' || module.id === 'state' ? 15 : 20]),
 };
+if (!labAvailable('customer')) {
+  const reduced = $('profileSelect').querySelector('option[value="p2"]');
+  if (reduced) reduced.textContent = 'Диагностика и потоки данных · 50 мин';
+}
 async function applyProfile() {
-  const profile = PROFILES[$('profileSelect').value], domainId = $('builderDomain').value, level = $('builderLevel').value;
+  const profile = availableProfile(PROFILES[$('profileSelect').value] || []), domainId = $('builderDomain').value, level = $('builderLevel').value;
+  if (!profile.length) throw new Error('В этом сценарии нет доступных лабораторий. Выберите другой сценарий.');
   return changeBuilder(async () => {
     await loadSelections(profile.map(([lab]) => lab), domainId, { refresh: true });
     const stages = profile.map(([lab, minutes]) => stageFrom(lab, minutes, level, domainId));
@@ -106,12 +112,12 @@ async function renderCards() {
   $('practiceGradeDescription').textContent = GRADES.find(grade => grade.id === level)?.description || '';
   if (sharingState.user) {
     $('labCards').setAttribute('aria-busy', 'true');
-    try { await loadSelections(MODULES.map(item => item.id), domainId, { refresh: true }); }
+    try { await loadSelections(availableModules(MODULES).map(item => item.id), domainId, { refresh: true }); }
     catch (error) { if (serial === cardsSerial) { $('labCards').removeAttribute('aria-busy'); $('labCards').replaceChildren(el('p', { class: 'muted', role: 'status', text: 'Не удалось загрузить доступные задания. Обновите страницу.' })); } return; }
     if (serial !== cardsSerial) return;
   }
   $('labCards').removeAttribute('aria-busy');
-  $('labCards').replaceChildren(...MODULES.map(module => {
+  $('labCards').replaceChildren(...availableModules(MODULES).map(module => {
     const url = window.AnalystNavigation.pageUrl(['er', 'sql', 'api'].includes(module.id) ? module.id : 'lab'); url.searchParams.set('domain', domainId);
     url.searchParams.set('level', level);
     const exercise = visibleExercises(module.id, domainId, level)[0]; if (exercise) url.searchParams.set('exercise', exercise.id);
@@ -168,7 +174,7 @@ for (const name of ['focus', 'pageshow']) window.addEventListener(name, () => { 
 addEventListener('hashchange', updateHubRoute);
 function renderBuilder() {
   $('stageBuilder').replaceChildren(...builderStages.map((stage, index) => {
-    const moduleSelect = el('select', { 'aria-label': 'Лаборатория этапа ' + (index + 1) }); options(moduleSelect, MODULES, stage.lab);
+    const moduleSelect = el('select', { 'aria-label': 'Лаборатория этапа ' + (index + 1) }); options(moduleSelect, availableModules(MODULES), stage.lab);
     const levelSelect = el('select', { 'aria-label': 'Грейд этапа ' + (index + 1) }); options(levelSelect, GRADES, stage.level);
     const taskSelect = el('select', { 'aria-label': 'Задание этапа ' + (index + 1) });
     options(taskSelect, visibleExercises(stage.lab, $('builderDomain').value, stage.level).map(item => ({ id: item.id, title: item.title })), stage.exerciseId);

@@ -1,0 +1,310 @@
+{
+  "name": "${PILOT_PROJECT:?Run pilot.py prepare first}",
+  "services": {
+    "postgres": {
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "unless-stopped",
+      "labels": {
+        "org.analyst.pilot.installation": "${PILOT_INSTALLATION_ID:?Run pilot.py prepare first}",
+        "org.analyst.pilot.root-sha256": "${PILOT_ROOT_SHA256:?Run pilot.py prepare first}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "3"
+        }
+      },
+      "image": "${PILOT_PROJECT:?Run pilot.py prepare first}:postgres",
+      "build": {
+        "context": "../..",
+        "dockerfile": "configs/docker/postgres.Dockerfile",
+        "args": {
+          "SOURCE_REVISION": "${PILOT_SOURCE_REVISION:-working-tree}"
+        }
+      },
+      "environment": {
+        "POSTGRES_DB": "analyst",
+        "POSTGRES_USER": "analyst_owner",
+        "POSTGRES_PASSWORD": "${POSTGRES_PASSWORD:?Run pilot.py prepare first}",
+        "POSTGRES_APP_PASSWORD": "${POSTGRES_APP_PASSWORD:?Run pilot.py prepare first}",
+        "PGDATA": "/var/lib/postgresql/18/docker"
+      },
+      "command": [
+        "postgres",
+        "-c",
+        "shared_buffers=64MB",
+        "-c",
+        "work_mem=4MB",
+        "-c",
+        "max_connections=30",
+        "-c",
+        "maintenance_work_mem=32MB",
+        "-c",
+        "log_statement=none",
+        "-c",
+        "log_min_messages=log",
+        "-c",
+        "log_min_error_statement=panic",
+        "-c",
+        "log_parameter_max_length=0",
+        "-c",
+        "log_parameter_max_length_on_error=0"
+      ],
+      "volumes": [
+        "analyst-pilot-postgres-data:/var/lib/postgresql",
+        "../postgres/01-init.sh:/docker-entrypoint-initdb.d/01-analyst.sh:ro",
+        "../../backend/migrations:/opt/analyst/migrations:ro"
+      ],
+      "expose": [
+        "5432"
+      ],
+      "networks": {
+        "backplane": {
+          "ipv4_address": "${PILOT_NETWORK_PREFIX:-172.29.96}.4"
+        }
+      },
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=32m,mode=1777",
+        "/var/run/postgresql:rw,noexec,nosuid,size=8m,uid=999,gid=999,mode=0775"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "SETGID",
+        "SETUID"
+      ],
+      "mem_limit": "768m",
+      "cpus": 0.75,
+      "pids_limit": 128,
+      "shm_size": "64m",
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -U analyst_owner -d analyst"
+        ],
+        "interval": "5s",
+        "timeout": "3s",
+        "retries": 30
+      },
+      "stop_grace_period": "30s"
+    },
+    "redis": {
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "unless-stopped",
+      "labels": {
+        "org.analyst.pilot.installation": "${PILOT_INSTALLATION_ID:?Run pilot.py prepare first}",
+        "org.analyst.pilot.root-sha256": "${PILOT_ROOT_SHA256:?Run pilot.py prepare first}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "3"
+        }
+      },
+      "image": "redis:8.12.1-alpine",
+      "user": "redis",
+      "entrypoint": [
+        "/bin/sh",
+        "/opt/analyst/redis-entrypoint.sh"
+      ],
+      "environment": {
+        "REDIS_PASSWORD": "${REDIS_PASSWORD:?Run pilot.py prepare first}"
+      },
+      "volumes": [
+        "../redis/entrypoint.sh:/opt/analyst/redis-entrypoint.sh:ro"
+      ],
+      "expose": [
+        "6379"
+      ],
+      "networks": {
+        "backplane": {
+          "ipv4_address": "${PILOT_NETWORK_PREFIX:-172.29.96}.5"
+        }
+      },
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=8m,mode=1777",
+        "/data:rw,noexec,nosuid,size=8m,mode=1777"
+      ],
+      "mem_limit": "128m",
+      "cpus": 0.125,
+      "pids_limit": 32,
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli --user analyst_cache -h 127.0.0.1 ping | grep -q \"^PONG$$\""
+        ],
+        "interval": "5s",
+        "timeout": "3s",
+        "retries": 15
+      }
+    },
+    "api": {
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "unless-stopped",
+      "labels": {
+        "org.analyst.pilot.installation": "${PILOT_INSTALLATION_ID:?Run pilot.py prepare first}",
+        "org.analyst.pilot.root-sha256": "${PILOT_ROOT_SHA256:?Run pilot.py prepare first}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "3"
+        }
+      },
+      "image": "${PILOT_PROJECT:?Run pilot.py prepare first}:api",
+      "build": {
+        "context": "../..",
+        "dockerfile": "configs/docker/backend.Dockerfile",
+        "args": {
+          "SOURCE_REVISION": "${PILOT_SOURCE_REVISION:-working-tree}"
+        }
+      },
+      "environment": {
+        "ANALYST_DEPLOYMENT_PROFILE": "pilot",
+        "DATABASE_URL": "postgresql://analyst_app:${POSTGRES_APP_PASSWORD:?Run pilot.py prepare first}@postgres:5432/analyst",
+        "REDIS_URL": "redis://analyst_cache:${REDIS_PASSWORD:?Run pilot.py prepare first}@redis:6379/0",
+        "PUBLIC_ORIGIN": "http://localhost:${PILOT_PORT:-8180}",
+        "TRUST_PROXY": "${PILOT_NETWORK_PREFIX:-172.29.96}.2",
+        "DB_POOL_MIN": "1",
+        "DB_POOL_MAX": "5",
+        "MEDIA_ENABLED": "0",
+        "MEDIA_RELAY_TOKEN": "${MEDIA_RELAY_TOKEN:?Run pilot.py prepare first}",
+        "CATALOG_PATH": "/app/backend/data/catalog.json",
+        "ANALYST_TELEMETRY_ENABLED": "0",
+        "CUSTOMER_MODEL_ENDPOINT": "http://127.0.0.1:11434",
+        "REGISTRATION_ENABLED": "0"
+      },
+      "depends_on": {
+        "postgres": {
+          "condition": "service_healthy"
+        },
+        "redis": {
+          "condition": "service_healthy"
+        }
+      },
+      "expose": [
+        "3001"
+      ],
+      "networks": {
+        "backplane": {
+          "ipv4_address": "${PILOT_NETWORK_PREFIX:-172.29.96}.3"
+        }
+      },
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=64m,uid=10001,gid=10001,mode=0700"
+      ],
+      "mem_limit": "768m",
+      "cpus": 1,
+      "pids_limit": 128,
+      "init": true,
+      "stop_grace_period": "30s"
+    },
+    "nginx": {
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "unless-stopped",
+      "labels": {
+        "org.analyst.pilot.installation": "${PILOT_INSTALLATION_ID:?Run pilot.py prepare first}",
+        "org.analyst.pilot.root-sha256": "${PILOT_ROOT_SHA256:?Run pilot.py prepare first}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "3"
+        }
+      },
+      "image": "${PILOT_PROJECT:?Run pilot.py prepare first}:nginx",
+      "build": {
+        "context": "../..",
+        "dockerfile": "configs/docker/frontend.Dockerfile",
+        "args": {
+          "S3_ENDPOINT_INTERNAL": "http://127.0.0.1:9",
+          "API_UPSTREAM": "${PILOT_NETWORK_PREFIX:-172.29.96}.3:3001"
+        }
+      },
+      "environment": {
+        "MEDIA_RELAY_TOKEN": "${MEDIA_RELAY_TOKEN:?Run pilot.py prepare first}",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "depends_on": {
+        "api": {
+          "condition": "service_healthy"
+        }
+      },
+      "ports": [
+        "127.0.0.1:${PILOT_PORT:-8180}:8080"
+      ],
+      "networks": {
+        "frontplane": {},
+        "backplane": {
+          "ipv4_address": "${PILOT_NETWORK_PREFIX:-172.29.96}.2"
+        }
+      },
+      "read_only": true,
+      "tmpfs": [
+        "/srv/analyst/nginx/runtime:rw,noexec,nosuid,size=32m,uid=101,gid=101,mode=0700"
+      ],
+      "mem_limit": "128m",
+      "cpus": 0.125,
+      "pids_limit": 64,
+      "init": true
+    }
+  },
+  "volumes": {
+    "analyst-pilot-postgres-data": {
+      "labels": {
+        "org.analyst.pilot.installation": "${PILOT_INSTALLATION_ID:?Run pilot.py prepare first}",
+        "org.analyst.pilot.root-sha256": "${PILOT_ROOT_SHA256:?Run pilot.py prepare first}"
+      }
+    }
+  },
+  "networks": {
+    "frontplane": {
+      "labels": {
+        "org.analyst.pilot.installation": "${PILOT_INSTALLATION_ID:?Run pilot.py prepare first}",
+        "org.analyst.pilot.root-sha256": "${PILOT_ROOT_SHA256:?Run pilot.py prepare first}"
+      }
+    },
+    "backplane": {
+      "internal": true,
+      "labels": {
+        "org.analyst.pilot.installation": "${PILOT_INSTALLATION_ID:?Run pilot.py prepare first}",
+        "org.analyst.pilot.root-sha256": "${PILOT_ROOT_SHA256:?Run pilot.py prepare first}"
+      },
+      "ipam": {
+        "config": [
+          {
+            "subnet": "${PILOT_NETWORK_PREFIX:-172.29.96}.0/24"
+          }
+        ]
+      }
+    }
+  }
+}

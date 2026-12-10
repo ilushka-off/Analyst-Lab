@@ -1,5 +1,6 @@
 /** Browser transport for the public runtime catalog; registry itself has no DOM/network. */
 import { apiRequest } from './interview-client.js';
+import { loadDeploymentPolicy } from './deployment-policy.js';
 import { DOMAINS } from './domains.js';
 import { installRuntimeCatalog, resetCatalogRegistry, subscribeCatalog, installRoomCatalog } from './catalog-registry.js';
 let epoch = 0, pending, loaded = false, context = '';
@@ -26,6 +27,7 @@ export function ensureRuntimeCatalog(options = {}) {
 /** Guest frames receive their scoped catalog in the parent configure message. */
 export async function bootstrapRuntimeCatalog({ request } = {}) {
   if (typeof location === 'undefined') return;
+  await loadDeploymentPolicy();
   const url = new URL(location.href);
   if (url.pathname.startsWith('/guest-lab/') || url.searchParams.get('embed') === '1') return;
   const room = url.searchParams.get('room');

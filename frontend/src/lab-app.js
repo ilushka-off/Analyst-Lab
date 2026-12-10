@@ -24,6 +24,7 @@ import { mountBrokerSimulator } from './broker-ui.js';
 
 import { bootstrapRuntimeCatalog } from './runtime-catalog.js';
 await bootstrapRuntimeCatalog();
+import { labAvailable } from './deployment-policy.js';
 
 const $ = id => document.getElementById(id);
 const supported = ['sequence', 'requirements', 'review', 'integration', 'state', 'bpmn', 'architecture', 'broker', ...REASONING_LABS, ...P2_LABS];
@@ -226,10 +227,10 @@ function updateLocks() {
   if (!canEdit && customerRequest) customerRequest.controller.abort();
   for (const id of ['labSource', 'labNotes', ...Object.keys(dataFields)]) $(id).readOnly = !canEdit;
   for (const id of ['labFormat', 'labImport', 'labSection', 'labValidateMessage']) $(id).disabled = !canEdit;
-  $('labCustomerAsk').disabled = !canEdit || !!customerRequest || (state.data.customer?.turns?.length || 0) >= 40;
+  $('labCustomerAsk').disabled = !labAvailable('customer') || !canEdit || !!customerRequest || (state.data.customer?.turns?.length || 0) >= 40;
   $('labCustomerAsk').textContent = customerRequest ? 'Заказчик отвечает…' : 'Отправить';
   $('labCustomerTranscript').setAttribute('aria-busy', String(!!customerRequest));
-  for (const button of $('labCustomerTopics').querySelectorAll('button')) button.disabled = !canEdit || !!customerRequest || (state.data.customer?.turns?.length || 0) >= 40;
+  for (const button of $('labCustomerTopics').querySelectorAll('button')) button.disabled = !labAvailable('customer') || !canEdit || !!customerRequest || (state.data.customer?.turns?.length || 0) >= 40;
   $('labFlowValidate').disabled = !canEdit; $('labFlowFormat').disabled = !canEdit;
   $('labMessageSchema').disabled = !canEdit; $('labAutoformat').disabled = !canEdit;
   for (const id of ['labModule', 'labDomain', 'labLevel', 'labExercise']) $(id).disabled = embedded || !!state.startedAt;
@@ -260,7 +261,7 @@ function renderCustomer() {
     const asked = data.turns.some(turn => turn.topicId === topic.id);
     const button = node('button', 'button outline', `${asked ? '✓ ' : ''}${topic.title}`);
     button.type = 'button'; button.dataset.topic = topic.id;
-    button.disabled = !editable() || !!customerRequest || data.turns.length >= 40;
+    button.disabled = !labAvailable('customer') || !editable() || !!customerRequest || data.turns.length >= 40;
     button.addEventListener('click', () => submitCustomer(topic.id)); return button;
   }));
   $('labCustomerTranscript').replaceChildren(...(data.turns.length ? data.turns.map(turn => {
@@ -271,9 +272,10 @@ function renderCustomer() {
   const revealed = scenario.topics.filter(topic => data.turns.some(turn => turn.topicId === topic.id));
   $('labCustomerFactsCount').textContent = isNeuralTranscript(data) ? `Ссылки на ответы: ${data.turns.length}` : `Факты прежнего сценария: ${data.confirmedFactIds.length}`;
   $('labCustomerFacts').replaceChildren(...(isNeuralTranscript(data) ? data.turns.map(turn => node('li', '', `Q${turn.id}: ${turn.question}`)) : revealed.map(topic => { const turn = data.turns.find(turn => turn.topicId === topic.id); return node('li', '', `Q${turn.id} · ${topic.title}: ${topic.answer}`); })));
-  $('labCustomerModel').textContent = data.model ? 'Локальная нейросеть · ' + data.model : 'Локальная нейросеть · диалог сохраняется вместе с решением';
+  $('labCustomerModel').textContent = !labAvailable('customer') ? 'Нейросеть отключена в этом пилоте · сохранённый диалог доступен для просмотра' : data.model ? 'Локальная нейросеть · ' + data.model : 'Локальная нейросеть · диалог сохраняется вместе с решением';
 }
 async function submitCustomer(topicId) {
+  if (!labAvailable('customer')) { $('labCustomerStatus').textContent = 'Нейросеть отключена в этом пилоте. Сохранённое решение доступно для просмотра.'; return; }
   if (!editable() || lab !== 'customer' || customerRequest) return;
   const scenario = getCustomerScenario(domainId, level);
   const question = topicId ? scenario.topics.find(topic => topic.id === topicId)?.question : $('labCustomerQuestion').value.trim();
@@ -584,7 +586,8 @@ function configure(payload = {}) {
   post('lab:configured', { artifact: getArtifact() });
 }
 
-$('labModule').append(...supported.map(id => option(id, moduleMeta(id).title)));
+$('labModule').append(...supported.filter(labAvailable).map(id => option(id, moduleMeta(id).title)));
+if (!labAvailable(lab)) { const unavailable = option(lab, moduleMeta(lab).title + ' · недоступен в пилоте'); unavailable.disabled = true; $('labModule').append(unavailable); }
 $('labDomain').append(...DOMAINS.map(domain => option(domain.id, domain.title)));
 $('labLevel').replaceChildren(...GRADES.map(grade => option(grade.id, grade.title))); $('labLevel').value = level;
 for (const [id, assign] of [['labModule', value => { lab = value; }], ['labDomain', value => { domainId = value; }], ['labLevel', value => { level = value; }]]) $(id).addEventListener('change', event => { if (state.startedAt || embedded) return; saveDraft(); assign(event.target.value); openExercise(); });

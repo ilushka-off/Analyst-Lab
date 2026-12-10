@@ -16,6 +16,7 @@ class Settings:
     public_origin: str = "http://localhost:8080"
     trust_proxy: str = ""
     registration_enabled: bool = True
+    deployment_profile: str = "full"
     catalog_path: Path = BACKEND_ROOT / "data" / "catalog.json"
     redis_prefix: str = "analyst:catalog:v1:"
     pool_min_size: int = 1
@@ -38,6 +39,13 @@ class Settings:
         for peer in filter(None, map(str.strip, self.trust_proxy.split(","))):
             if peer != "loopback":
                 ipaddress.ip_address(peer)
+        if self.deployment_profile not in {"full", "pilot"}:
+            raise ValueError("ANALYST_DEPLOYMENT_PROFILE must be full or pilot")
+        if self.deployment_profile == "pilot":
+            if self.registration_enabled:
+                raise ValueError("The pilot requires REGISTRATION_ENABLED=0")
+            if value.scheme != "http" or value.hostname not in {"127.0.0.1", "localhost", "::1"}:
+                raise ValueError("The SSH-only pilot requires an HTTP loopback PUBLIC_ORIGIN")
         if type(self.registration_enabled) is not bool:
             raise ValueError("REGISTRATION_ENABLED must be 0 or 1")
         if not 1 <= self.pool_min_size <= self.pool_max_size <= 100:
@@ -54,6 +62,7 @@ class Settings:
             public_origin=os.environ.get("PUBLIC_ORIGIN", "http://localhost:8080"),
             trust_proxy=os.environ.get("TRUST_PROXY", ""),
             registration_enabled=registration == "1",
+            deployment_profile=os.environ.get("ANALYST_DEPLOYMENT_PROFILE", "full"),
             catalog_path=Path(os.environ.get("CATALOG_PATH", str(BACKEND_ROOT / "data" / "catalog.json"))),
             pool_min_size=int(os.environ.get("DB_POOL_MIN", "1")),
             pool_max_size=int(os.environ.get("DB_POOL_MAX", "10")),

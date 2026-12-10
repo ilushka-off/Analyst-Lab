@@ -197,6 +197,8 @@ class LearningService:
                     prior = previous_by_id.get(item["id"])
                     previous_selection = canonical_selection(prior["lab"], prior["domain_id"], prior["exercise_id"], db) if prior and not prior["archived"] else None
                     if selection != previous_selection:
+                        from app.core.deployment import ensure_lab_enabled
+                        ensure_lab_enabled(request, item["lab"])
                         new_selections.append(selection)
                 ensure_selections_visible(db, new_selections)
                 kept = {item["id"] for item in lesson["homework"]}
@@ -240,6 +242,8 @@ class LearningService:
                     if not item or not db.can_start_homework(start[1], user['id']):
                         raise APIError(404, "Домашнее задание не опубликовано или не назначено вашей группе.")
                     config = {"title": item["title"], "domainId": item["domain_id"], "stages": [{"id": "work", "title": item["title"], "description": item["description"], "lab": item["lab"], "level": item["level"], "minutes": item["minutes"], "exerciseId": item["exercise_id"]}]}
+                    from app.core.deployment import ensure_config_enabled
+                    ensure_config_enabled(request, config)
                     interview_id = create_account_interview(db.database, user_id=user["id"], account_token_hash=token_hash, config=config, now=now, teacher_user_id=item["owner_id"], homework_id=item["id"])
                     return reply(run_url(interview_id), 201)
                 if not all(isinstance(value.get(key), str) for key in ("lab", "domainId", "level")):
@@ -255,6 +259,8 @@ class LearningService:
                 existing = db.practice_run(user["id"], key)
                 if existing:
                     return reply(run_url(existing["id"]))
+                from app.core.deployment import ensure_config_enabled
+                ensure_config_enabled(request, config)
                 interview_id = create_account_interview(db.database, user_id=user["id"], account_token_hash=token_hash, config=config, now=now, practice_key=key)
                 return reply(run_url(interview_id), 201)
 

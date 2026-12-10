@@ -134,6 +134,8 @@ def _collection(request, db, now):
     same_origin(request)
     value = record(read_json(request, max_bytes=200000), "Запрос")
     config = normalize_interview_config(value.get("config") if value.get("config") is not None else value, database=db)
+    from app.core.deployment import ensure_config_enabled
+    ensure_config_enabled(request, config)
     ttl = integer(nullish(value, "ttlSeconds", 10800), 300, 604800, "Срок действия ссылки")
     expires, report_expires = now + ttl * 1000, now + ttl * 1000 + config["reportRetentionDays"] * 86400000
     with db.transaction():

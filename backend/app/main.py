@@ -112,6 +112,8 @@ class RequestBoundary:
 
 def create_app(settings=None, *, clock=None):
     settings=settings or Settings.from_env()
+    from .core.deployment import validate_runtime_profile
+    validate_runtime_profile(settings)
     from .core.telemetry import Telemetry, TraceBoundary
     telemetry=Telemetry()
     @asynccontextmanager

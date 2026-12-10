@@ -224,6 +224,8 @@ def _collection(request, db, now):
     require_staff(request, db, now=now)
     same_origin(request)
     value = record(read_json(request, max_bytes=110000), "Запрос")
+    from app.core.deployment import ensure_lab_enabled
+    ensure_lab_enabled(request, value.get("lab"))
     ttl = integer(value.get("ttlSeconds", 10800), 300, 604800, "Срок действия ссылки")
     bounded_json(value.get("taskPayload"), 100000, "Задание")
     payload = normalize_task(value.get("lab"), value.get("taskPayload"), db)

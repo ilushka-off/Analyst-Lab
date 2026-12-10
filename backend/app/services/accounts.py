@@ -86,7 +86,8 @@ class AccountService:
             return Response(status_code=204 if user else 401, headers=headers)
 
         if path == "config" and request.method == "GET":
-            return reply({"registrationEnabled": request.app.state.settings.registration_enabled})
+            from app.core.deployment import account_policy
+            return reply(account_policy(request.app.state.settings))
 
         if path == "me" and request.method == "GET":
             return reply({"user": require_user(request, db, now=now)})

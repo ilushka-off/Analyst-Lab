@@ -1,4 +1,6 @@
 import { authFetch, bootstrapAccount, acknowledgeAccount } from './auth-client.js';
+import { availableModules, loadDeploymentPolicy } from './deployment-policy.js';
+await loadDeploymentPolicy();
 import './ui-affordances.js';
 import { MODULES, DOMAINS, getExercise } from './assessment-catalog.js';
 import { mountCatalogImport } from './catalog-import.js';
@@ -307,7 +309,7 @@ function renderPracticeRuns() {
   $('practiceRuns').replaceChildren(...runs.map(run => node('div', { class: 'learning-run-card' }, node('div', {}, node('h3', { text: run.title || MODULES.find(module => module.id === run.lab)?.title || 'Практическое задание' }), node('p', { text: MODULES.find(module => module.id === run.lab)?.title || run.lab || 'Лаборатория' }), node('p', { text: `${statuses[practiceRunStatus(run)]} · Обновлено ${date(run.updatedAt)}` })), node('a', { class: 'button outline', href: runLink(run.id), text: run.finishedAt ? 'Открыть решение' : run.startedAt ? 'Продолжить' : 'Начать', 'aria-label': (run.finishedAt ? 'Открыть решение: ' : run.startedAt ? 'Продолжить: ' : 'Начать: ') + (run.title || run.lab) }))));
   if (!runs.length) $('practiceRuns').append(empty(all.length ? 'По этим условиям тренировок нет. Измените поиск или фильтры.' : 'Выберите упражнение в каталоге. Ваша тренировка появится здесь после открытия.'));
 }
-options($('practiceLab'), [{ id: '', title: 'Все лаборатории' }, ...MODULES], ''); options($('practiceDomain'), DOMAINS, 'bookstore'); options($('practiceGrade'), [{ id: '', title: 'Все грейды' }, ...GRADES], '');
+options($('practiceLab'), [{ id: '', title: 'Все лаборатории' }, ...availableModules(MODULES)], ''); options($('practiceDomain'), DOMAINS, 'bookstore'); options($('practiceGrade'), [{ id: '', title: 'Все грейды' }, ...GRADES], '');
 options($('practiceRunsLab'), [{ id: '', title: 'Все лаборатории' }, ...MODULES], '');
 const practiceKey = row => row.lab + ':' + row.id;
 const selectedPracticeExercise = () => practiceCatalog.find(row => practiceKey(row) === $('practiceExercise').value);
@@ -327,7 +329,7 @@ async function practiceExercises() {
   if (!identity || user.role !== 'student') { practiceCatalogBusy = false; renderPracticeExercises(); return; }
   const lab = $('practiceLab').value, grade = $('practiceGrade').value, domainId = $('practiceDomain').value;
   try {
-    const labs = lab ? MODULES.filter(module => module.id === lab) : MODULES;
+    const labs = lab ? availableModules(MODULES).filter(module => module.id === lab) : availableModules(MODULES);
     const lists = await Promise.all(labs.map(async module => (await fetchLabExercises(module.id, { domainId, ...(grade ? { grade } : {}) })).map(row => ({ ...row, lab: module.id }))));
     if (serial !== practiceSerial || identity !== user?.id || user.role !== 'student') return;
     practiceCatalog = lists.flat(); practiceCatalogBusy = false; renderPracticeExercises(selected);
@@ -409,7 +411,7 @@ function addHomework(value = {}, notify = true) {
   if (homeworkRows().length >= 10) return;
   const row = node('fieldset'); row.dataset.homeworkId = value.id || crypto.randomUUID();
   const labSelect = node('select', { 'data-homework-field': 'lab' }), domainSelect = node('select', { 'data-homework-field': 'domainId' }), gradeSelect = node('select', { 'data-homework-field': 'level' }), exerciseSelect = node('select', { 'data-homework-field': 'exerciseId' });
-  options(labSelect, MODULES, value.lab || 'requirements'); options(domainSelect, DOMAINS, value.domainId || 'bookstore'); options(gradeSelect, GRADES, value.level || 'middle');
+  options(labSelect, availableModules(MODULES), value.lab || 'requirements'); options(domainSelect, DOMAINS, value.domainId || 'bookstore'); options(gradeSelect, GRADES, value.level || 'middle');
   const title = node('input', { 'data-homework-field': 'title', maxLength: 160, required: true, value: value.title || '' });
   const description = node('textarea', { 'data-homework-field': 'description', maxLength: 12000, rows: 5, required: true, value: value.description || '' });
   const minutes = node('input', { 'data-homework-field': 'minutes', type: 'number', min: 1, max: 180, step: 1, required: true, value: value.minutes ?? 20 });
