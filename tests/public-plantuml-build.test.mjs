@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, mkdir, writeFile, readFile, readdir, copyFile, rm, access } from 'node:fs/promises';
+import { open, mkdtemp, mkdir, writeFile, readFile, readdir, copyFile, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -118,8 +118,14 @@ test('native nginx returns 404 for current and former full PlantUML payload URLs
   const full = await buildFrontend({ projectRoot: root });
   const current = await buildFrontend({ projectRoot: root, profile: 'public' });
   const config = await renderNginx({ projectRoot: root, upstream: '127.0.0.1:9', mediaEndpoint: 'http://127.0.0.1:9', port });
-  const child = spawn(binary, ['-e', 'stderr', '-p', config.prefix + '/', '-c', config.configPath, '-g', 'daemon off;'], { stdio: ['ignore', 'pipe', 'pipe'] });
-  let errors = ''; child.stderr.on('data', chunk => { errors += chunk.toString(); }); child.stdout.resume();
+  // Linux Node socketpairs cannot be reopened through /dev/stdout. A real
+  // owned file FD preserves the generated production access-log configuration.
+  const accessLogPath = path.join(config.prefix, 'native-access.log');
+  const stdout = await open(accessLogPath, 'ax', 0o600);
+  let child;
+  try { child = spawn(binary, ['-e', 'stderr', '-p', config.prefix + '/', '-c', config.configPath, '-g', 'daemon off;'], { stdio: ['ignore', stdout.fd, 'pipe'] }); }
+  finally { await stdout.close(); }
+  let errors = ''; child.stderr.on('data', chunk => { errors += chunk.toString(); });
   t.after(async () => {
     if (child.exitCode == null) {
       child.kill('SIGTERM'); const timer = setTimeout(() => child.kill('SIGKILL'), 2000); timer.unref();

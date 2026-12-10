@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createServer, request } from 'node:http';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { access, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { open, access, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { renderNginx } from '../configs/nginx/render.mjs';
@@ -66,8 +66,12 @@ async function fixture(t, edgeProxyIp) {
   await mkdir(path.join(root, 'frontend/dist'), { recursive: true });
   for (const page of ['index', 'sql', 'api', 'lab', 'interview', 'learning', 'live']) await writeFile(path.join(root, `frontend/dist/${page}.html`), `<!doctype html><title>${page} fixture</title>`);
   const config = await renderNginx({ projectRoot: root, upstream: `127.0.0.1:${upstreamPort}`, port, edgeProxyIp, mediaEndpoint: 'http://127.0.0.1:9', mediaRelayToken: relayToken });
-  child = spawn(binary, ['-e', 'stderr', '-p', config.prefix + '/', '-c', config.configPath, '-g', 'daemon off;'], { stdio: ['ignore', 'pipe', 'pipe'] });
-  let errors = ''; child.stderr.on('data', chunk => { errors += chunk.toString(); }); child.stdout.resume();
+  // On Linux Node's 'pipe' is a socketpair, which nginx cannot reopen as
+  // /dev/stdout. Give it a real owned file FD while keeping production logging.
+  const stdout = await open(path.join(config.prefix, 'native-access.log'), 'ax', 0o600);
+  try { child = spawn(binary, ['-e', 'stderr', '-p', config.prefix + '/', '-c', config.configPath, '-g', 'daemon off;'], { stdio: ['ignore', stdout.fd, 'pipe'] }); }
+  finally { await stdout.close(); }
+  let errors = ''; child.stderr.on('data', chunk => { errors += chunk.toString(); });
   const base = `http://127.0.0.1:${port}`;
   let ready = false;
   for (let attempt = 0; attempt < 50; attempt++) {

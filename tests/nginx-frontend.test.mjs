@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
-import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { open, access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -99,8 +99,13 @@ test('native nginx serves the HTML API Lab and versioned static assets, forwards
   t.after(() => new Promise(resolve => { backend.closeAllConnections(); backend.close(resolve); }));
   const reservation = createServer(); await new Promise(resolve => reservation.listen(0, '127.0.0.1', resolve)); const port = reservation.address().port; await new Promise(resolve => reservation.close(resolve));
   const build = await buildFrontend({ projectRoot: directory }), config = await renderNginx({ projectRoot: directory, upstream: '127.0.0.1:' + backend.address().port, port });
-  const child = spawn(binary, ['-e', 'stderr', '-p', config.prefix + '/', '-c', config.configPath, '-g', 'daemon off;'], { stdio: ['ignore', 'pipe', 'pipe'] });
-  let logs = ''; child.stdout.on('data', chunk => { logs += chunk.toString(); });
+  // Linux Node socketpairs cannot be reopened through /dev/stdout. A real
+  // owned file FD preserves the generated production access-log configuration.
+  const accessLogPath = path.join(config.prefix, 'native-access.log');
+  const stdout = await open(accessLogPath, 'ax', 0o600);
+  let child;
+  try { child = spawn(binary, ['-e', 'stderr', '-p', config.prefix + '/', '-c', config.configPath, '-g', 'daemon off;'], { stdio: ['ignore', stdout.fd, 'pipe'] }); }
+  finally { await stdout.close(); }
   let errors = ''; child.stderr.on('data', chunk => { errors += chunk.toString(); });
   t.after(async () => { if (child.exitCode == null) { child.kill('SIGTERM'); const timer = setTimeout(() => child.kill('SIGKILL'), 2000); timer.unref(); await once(child, 'exit'); clearTimeout(timer); } });
   const base = `http://127.0.0.1:${port}`;
@@ -172,6 +177,7 @@ test('native nginx serves the HTML API Lab and versioned static assets, forwards
   assert.ok((await catalogue.json()).error);
   assert.equal(requests.length, beforeCatalogue, 'lookalike catalog path never reaches upstream');
   await pause(50);
+  const logs = await readFile(accessLogPath, 'utf8');
   const catalogLogs = logs.split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line)).filter(entry => entry.path.startsWith('/api/catalog'));
   for (const [, , , normalized] of catalogRoutes) assert.ok(catalogLogs.some(entry => entry.path === normalized), 'catalog access log records ' + normalized);
   assert.ok(!logs.includes(packageId), 'catalog logs never include the package identifier');
