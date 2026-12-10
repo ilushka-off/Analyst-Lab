@@ -1,0 +1,89 @@
+name: Public profile native acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [v2]
+    paths:
+      - '.github/workflows/public-profile.yml'
+      - '.dockerignore'
+      - '.python-version'
+      - 'backend/**'
+      - 'configs/**'
+      - 'frontend/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'docs/evidence/**'
+permissions:
+  contents: read
+concurrency:
+  group: public-profile-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  public-native:
+    name: Public runtime / ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - name: Checkout source without persistent credentials
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install pinned JavaScript runtime
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.10.0'
+      - name: Restore pinned JavaScript tooling
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install native nginx for HTTP regression tests
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nginx
+          sudo systemctl stop nginx.service
+          nginx -v
+      - name: Check source, catalog and frontend regressions
+        run: |
+          set -eu
+          node scripts/check-source.mjs
+          node backend/tools/export_catalog.mjs --check
+          node --test tests/*.test.mjs > "$RUNNER_TEMP/public-node.log" 2>&1
+      - name: Build exact native images and run isolated ordinary acceptance
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          python3 scripts/qa/public-ci.py run \
+            --output "$RUNNER_TEMP/public-profile" \
+            --architecture "$ARCH" --revision "$GITHUB_SHA" --execute
+      - name: Clean only owned CI resources
+        if: always()
+        run: python3 scripts/qa/public-ci.py cleanup --output "$RUNNER_TEMP/public-profile" --execute
+      - name: Upload public inventories and sanitized test results
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: public-profile-${{ matrix.arch }}
+          path: |
+            ${{ runner.temp }}/public-profile/public-ci.json
+            ${{ runner.temp }}/public-profile/images/*-runtime.txt
+            ${{ runner.temp }}/public-profile/images/*-packages.txt
+            ${{ runner.temp }}/public-profile/images/*-sbom.spdx.json
+            ${{ runner.temp }}/public-profile/images/postgres-gosu-*
+            ${{ runner.temp }}/public-profile/build-*.log
+            ${{ runner.temp }}/public-profile/postgres-parser-provenance.json
+            ${{ runner.temp }}/public-profile/host-environment.log
+            ${{ runner.temp }}/public-profile/tests.log
+            ${{ runner.temp }}/public-profile/tests.xml
+            ${{ runner.temp }}/public-node.log
+          if-no-files-found: warn
+          retention-days: 14

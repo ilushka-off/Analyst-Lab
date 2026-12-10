@@ -1,0 +1,104 @@
+"""CI artifact sanitation and exact ownership checks do not need Docker."""
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+SPEC = importlib.util.spec_from_file_location("public_ci_under_test", Path(__file__).resolve().parents[3] / "scripts/qa/public-ci.py")
+ci = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(ci)
+
+
+def test_public_ci_redacts_synthetic_passwords_tokens_and_connection_urls():
+    raw = 'password=private-canary token=access-canary postgresql://owner:password@db/analyst redis://cache:other@redis/0'
+    result = ci.scrub(raw, {"private-canary", "access-canary"})
+    assert "private-canary" not in result and "access-canary" not in result
+    assert "password@db" not in result and "other@redis" not in result
+    assert result.count("redacted") == 4
+
+
+@pytest.mark.parametrize("role", ["api", "nginx"])
+def test_ci_requires_actual_native_xml_exclusion_not_only_image_labels(role):
+    clean = '"expatAvailable": false, "elementTreeExtensionAvailable": false, "publicImage": "1", "reducedImage": "1"\nNATIVE_XML_FILES_BEGIN\nNATIVE_XML_FILES_END\n'
+    ci.check_inventory(role, clean)
+    with pytest.raises(RuntimeError):
+        ci.check_inventory(role, clean.replace("NATIVE_XML_FILES_BEGIN\n", "NATIVE_XML_FILES_BEGIN\n/usr/lib/libexpat.so\n"))
+    with pytest.raises(RuntimeError):
+        ci.check_inventory(role, clean.replace('"expatAvailable": false', '"expatAvailable": true'))
+    if role == "api":
+        with pytest.raises(RuntimeError):
+            ci.check_inventory(role, clean + "MEDIA_PROGRAM_PRESENT=ffmpeg\n")
+
+
+def test_ci_requires_vendor_backport_inventory_for_postgres():
+    ci.check_inventory("postgres", "libxml2 2.9.14+analyst1\nNATIVE_XML_FILES_BEGIN\n/usr/lib/libxml2.so.2\nNATIVE_XML_FILES_END")
+    with pytest.raises(RuntimeError):
+        ci.check_inventory("postgres", "libxml2 2.9.14\nNATIVE_XML_FILES_BEGIN\n/usr/lib/libxml2.so.2\nNATIVE_XML_FILES_END")
+
+
+def test_cleanup_refuses_foreign_labels_before_removing_anything(tmp_path, monkeypatch):
+    ci.save(tmp_path, {"scope": "public-profile-native-ci", "owner": "public-ci-012345abcdef"})
+    calls = []
+    def run(args, **kwargs):
+        calls.append(args)
+        return b"012345abcdef\n"
+    monkeypatch.setattr(ci, "run", run)
+    monkeypatch.setattr(ci, "inspect", lambda *_args: {"Config": {"Labels": {ci.OWNER_LABEL: "foreign"}}})
+    with pytest.raises(RuntimeError, match="ownership"):
+        ci.cleanup(tmp_path)
+    assert not any("rm" in args for args in calls)
+    assert calls[0][-2:] == ["--filter", "label=" + ci.OWNER_LABEL + "=public-ci-012345abcdef"]
+
+
+def test_successful_cleanup_is_limited_to_one_random_owner(tmp_path, monkeypatch):
+    owner = "public-ci-012345abcdef"
+    ci.save(tmp_path, {"scope": "public-profile-native-ci", "owner": owner})
+    calls = []
+    def run(args, **kwargs):
+        calls.append(args)
+        return b"012345abcdef\n" if "--quiet" in args else b""
+    monkeypatch.setattr(ci, "run", run)
+    monkeypatch.setattr(ci, "inspect", lambda kind, _: {"Config": {"Labels": {ci.OWNER_LABEL: owner}}} if kind == "container" else {"Labels": {ci.OWNER_LABEL: owner}})
+    ci.cleanup(tmp_path)
+    assert json.loads((tmp_path / "public-ci.json").read_text())["cleaned"] is True
+    assert [args for args in calls if "rm" in args] == [
+        ["docker", "container", "rm", "--force", "--volumes", "012345abcdef"],
+        ["docker", "network", "rm", "012345abcdef"],
+    ]
+    assert not any("prune" in args for args in calls)
+
+
+def test_cleanup_refuses_unrelated_or_malformed_registry(tmp_path):
+    for value in [{"scope": "foreign", "owner": "public-ci-012345abcdef"}, {"scope": "public-profile-native-ci", "owner": "production"}]:
+        ci.save(tmp_path, value)
+        with pytest.raises(RuntimeError):
+            ci.cleanup(tmp_path)
+
+
+def test_native_ci_execution_refuses_non_ci_environment_before_docker(monkeypatch):
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.setattr(ci, "run", lambda *_args, **_kwargs: pytest.fail("No Docker expected"))
+    with pytest.raises(RuntimeError, match="GitHub Actions"):
+        ci.verify_ci_environment("amd64")
+
+
+def test_pinned_tool_download_rejects_changed_bytes_before_use(tmp_path, monkeypatch):
+    import hashlib
+    import io
+    monkeypatch.setattr(ci.urllib.request, "urlopen", lambda *_args, **_kwargs: io.BytesIO(b"ordinary-tool-bytes"))
+    destination = tmp_path / "tool.tar.gz"
+    with pytest.raises(RuntimeError, match="checksum"):
+        ci.download_verified("https://example.invalid/tool.tar.gz", destination, "0" * 64)
+    assert destination.read_bytes() == b"ordinary-tool-bytes"
+    accepted = tmp_path / "accepted.tar.gz"
+    ci.download_verified("https://example.invalid/tool.tar.gz", accepted, hashlib.sha256(b"ordinary-tool-bytes").hexdigest())
+    assert accepted.read_bytes() == b"ordinary-tool-bytes"
+
+
+def test_pinned_tool_download_is_bounded(tmp_path, monkeypatch):
+    import hashlib
+    import io
+    monkeypatch.setattr(ci.urllib.request, "urlopen", lambda *_args, **_kwargs: io.BytesIO(b"ordinary-tool-bytes"))
+    with pytest.raises(RuntimeError, match="bound"):
+        ci.download_verified("https://example.invalid/tool.tar.gz", tmp_path / "tool.tar.gz", hashlib.sha256(b"ordinary-tool-bytes").hexdigest(), limit=4)

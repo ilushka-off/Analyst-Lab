@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "scope": "analyst-public-v1",
+  "reviewedOn": "2026-12-10",
+  "profile": "public",
+  "publicOrigin": "https://analyst-lab.ru",
+  "productionReady": false,
+  "statusSemantics": "Only the four-service public profile; full-profile production gates remain independent. Gate closure requires hashed accepted public proofs and exact per-platform package inventory admission.",
+  "gates": [
+    {
+      "id": "public-storage-exclusion",
+      "status": "closed",
+      "priority": "P0",
+      "requiredForExternalProduction": true,
+      "reason": "Prove media is disabled and no MinIO/mc service is deployed.",
+      "evidence": [
+        {
+          "path": "docs/evidence/public-storage-exclusion-2026-12-10.json",
+          "sha256": "fed5dfe8df75086aff0086964599f2543084d6e97976aa40b22349f6bf33dcb2"
+        }
+      ]
+    },
+    {
+      "id": "public-native-runtime",
+      "status": "open",
+      "priority": "P0",
+      "requiredForExternalProduction": true,
+      "reason": "ARM64 exact images and component-specific public-interface conditions reviewed. Native amd64 CI/artifact/vendor review remains required; no global library remediation or residual-risk waiver is claimed.",
+      "evidence": []
+    },
+    {
+      "id": "public-diagram-exclusion",
+      "status": "closed",
+      "priority": "P0",
+      "requiredForExternalProduction": true,
+      "reason": "Prove the public build contains no PlantUML worker or vendored engine in root/current/retained graphs and keeps source editing/saving.",
+      "evidence": [
+        {
+          "path": "docs/evidence/public-layout-exclusion-2026-12-10.json",
+          "sha256": "f8aaace982fc3b701cb02f5ab721f4eb0e229abec429c06322763ec08a69cfdb"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "gateId": "embedded-layout",
+  "accepted": false,
+  "reviewedOn": "2026-12-10",
+  "scope": "public-profile-embedded-layout-upstream-review",
+  "disposition": "blocked-unfixed-upstream; no residual-risk acceptance inferred",
+  "profile": "analyst-viz-3.31-expat-2.11",
+  "asset": {
+    "path": "frontend/src/vendor/plantuml/viz-global.js",
+    "sha256": "f95a01b62fa92df724c84a5daa0a9507c164e2bd165e3b0dbc5debd190449160",
+    "bytes": 1550818
+  },
+  "sourceLock": {
+    "path": "scripts/plantuml-layout/sources.lock.json",
+    "sha256": "c2064b448dab6608238abc88a4609c94ae86656cc565562ff39b580b60ee8d70"
+  },
+  "buildProof": {
+    "path": "frontend/src/vendor/plantuml/layout-build-proof.json",
+    "sha256": "8a589b217a71a141915ea5a3ea7a59ac80466679c89f5e5f54c223a716d6e18a"
+  },
+  "primarySourceReview": [
+    {
+      "url": "https://github.com/libexpat/libexpat/issues/1076",
+      "observedStatus": "open",
+      "summary": "Upstream still describes CVE-2025-66382 as unfixed with non-public details. No published verified fix was identified."
+    },
+    {
+      "url": "https://github.com/libexpat/libexpat/issues/1160",
+      "observedStatus": "open",
+      "summary": "The upstream list still includes validated issue #1076 and additional non-public confirmed or unvalidated cases; published fixes listed there do not establish that every remaining case is resolved."
+    }
+  ],
+  "applicability": {
+    "usedPath": "Graphviz HTML-like labels call Expat during normal PlantUML layout; the ordinary HTML-table label smoke exercises this path.",
+    "unresolvedCases": "UNKNOWN: confidential upstream details do not permit proving non-applicability to this runtime.",
+    "existingBoundaries": [
+      "browser-local disposable worker",
+      "network and file loaders denied",
+      "source character/line and SVG limits",
+      "render timeout and cancellation",
+      "256 MiB Wasm linear-memory maximum"
+    ],
+    "boundaryConclusion": "These limits remain required but are not closure evidence for unknown parser issues.",
+    "removingExpatAlone": "Would remove Graphviz HTML-like label parsing and break supported diagrams; no silent engine feature removal is accepted by this report."
+  },
+  "ordinaryVerification": {
+    "command": "node scripts/plantuml-layout/verify.mjs frontend/src/vendor/plantuml/viz-global.js OUTPUT_JSON",
+    "result": {
+      "schemaVersion": 1,
+      "accepted": true,
+      "scope": "compiled-layout-version-and-normal-render-smoke",
+      "actualCompiledVersions": {
+        "graphviz": "16.1.0",
+        "expat": "2.11.0"
+      },
+      "svgBytes": 1391,
+      "runtimeNetworkAllowed": false,
+      "assetSha256": "f95a01b62fa92df724c84a5daa0a9507c164e2bd165e3b0dbc5debd190449160",
+      "assetBytes": 1550818,
+      "blanketSecurityCertification": false
+    },
+    "exploitPayloadsUsed": false
+  },
+  "closurePaths": [
+    "Install and verify an upstream remediation for applicable remaining cases, then run engine/browser regression and preserve build provenance.",
+    "After an explicit product decision, omit the PlantUML worker and its entire vendor tree from a separate public build, including retained previous asset graphs; deny rendering before worker creation while preserving source editing/saving/export. Verify artifact and HTTP absence. This would narrow only that profile, not close the full-profile dependency gate."
+  ],
+  "publicDeploymentApproved": false,
+  "notes": [
+    "No vendored engine bytes, source lock, or compiled build proof were changed by this review.",
+    "The gate-level accepted field is false; a passing normal render is not a security release approval."
+  ]
+}

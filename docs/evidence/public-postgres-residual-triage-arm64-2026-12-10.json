@@ -1,0 +1,3834 @@
+{
+  "schemaVersion": 1,
+  "scope": "public-reduced-postgres-residual-review",
+  "accepted": false,
+  "externalProductionAccepted": false,
+  "allOSFindingsClosed": false,
+  "reviewedAt": "2026-12-10T12:57:57.388217+00:00",
+  "imageId": "sha256:c036cddc65be9be724fda196fab521ccb7885e6be05602b01dba58418a1a18fb",
+  "architecture": "arm64",
+  "sourcePackageInventorySHA256": "eb4392224da3e6cb07fb3719102f325730312e978026cfcaf261f09cf064bdb6",
+  "scoutSARIFSHA256": "fc30c8e9a819460d3b48c95e0ffc82c1c8a8931397e0f35d95477d03ab031434",
+  "excludedAlreadyReviewedGoFindings": 61,
+  "reviewedResidualFindings": 91,
+  "severityCounts": {
+    "UNSPECIFIED": 6,
+    "LOW": 66,
+    "MEDIUM": 19
+  },
+  "dispositionCounts": {
+    "not-exposed-through-supported-public-interfaces": 8,
+    "not-applicable-component-absent": 14,
+    "vendor-documented-archive-behaviour": 2,
+    "not-exposed-public-runtime": 39,
+    "not-applicable-architecture": 3,
+    "not-applicable-debian-configuration": 1,
+    "not-applicable-debian-build": 8,
+    "vendor-not-security-issue": 11,
+    "vendor-disputed-protocol-behaviour": 1,
+    "vendor-reviewed-unreachable-api": 1,
+    "rejected-cve-record": 3
+  },
+  "unknownIds": [],
+  "primaryVendorSnapshotFetchedAt": "2026-12-10T12:27:40.207484+00:00",
+  "runtimeBoundary": {
+    "candidateSourceSHA256": {
+      "backend/app/__init__.py": "11343ea7b50112aaa018a6e6d3687561a1db5e64062f3ea603b232dff18020cb",
+      "backend/app/accounts/__init__.py": "ee478e304560d5afdbe2251d3f6d66bd94220a8329ec259ee9e33a41f28f43e9",
+      "backend/app/accounts/router.py": "6c320b51483d7c699cb8056dc482b6cab7019f82272a82cd7a1fceb7f877f52c",
+      "backend/app/accounts/service.py": "fbedf5be8a08dc25c89c1aeb04093c20d3b727e4670cb9f16bc8be24dc18da44",
+      "backend/app/api/__init__.py": "0f5e0c9cbfeaa5724c507a81e8da80e1a3b75d55795f307ff5d6df99a2fbb1ec",
+      "backend/app/api/router.py": "bded54dca194c7a4809360f78564b40001988e25894512e390d7eb1258f7df50",
+      "backend/app/api/v1/__init__.py": "ad73f32be6d9a569cc46f0e58d6099f0d584647ec14c97f8129fb8aa5ae37138",
+      "backend/app/api/v1/accounts.py": "c334b0cecaf2fa4230f0ba2135560f58088d008895cd7d564904d8a63c215b24",
+      "backend/app/api/v1/catalog_imports.py": "6d3eb4e412bf7fdd23dcde8dc2a1f5d82d819737c88afd070b22388164958d6e",
+      "backend/app/api/v1/customer.py": "9b5ec0361160a7be780b82a6f7206e1aeb874aa4ddb6c9aab382d77296ec65fb",
+      "backend/app/api/v1/interviews.py": "71e5cdf5493a174312b6eade35d180ac7cf3140a0943af63d27de3f08b0655ad",
+      "backend/app/api/v1/labs.py": "abba88e00f8b6c5a444bf555c9c4f909ae13c2b129dff78a01244b545bee1e2a",
+      "backend/app/api/v1/learning.py": "ca9ee4523f97f978cec58b6efc5e27ac85c52e105a2096d45b0e710ffc28bda3",
+      "backend/app/api/v1/live.py": "74ed94740db1422055a7244c738e5f0b7f29cf54bc3bb53d149ac531fdb395f4",
+      "backend/app/api/v1/media.py": "8d79603a2179547c75abe195feb9ea624b3f2d12d1cf0fbab0ff5cc75a253b8f",
+      "backend/app/api/v1/telemetry.py": "ef542508612a12aed43ae0aeab8f2e10573a26085cf27839aaf76ed7e9ef1781",
+      "backend/app/core/__init__.py": "40ccbf72de9852836060cc4228143123d98be399bb87afc10c1b130ebb36f584",
+      "backend/app/core/catalog.py": "9628e497eaa1a671df1879bff0ac060d852dba0ed49a030b60b1b9b511495865",
+      "backend/app/core/config.py": "d089be840ff2e296deaf95fe86863a4c2e4307cc447b975d6b9b82c163185fb8",
+      "backend/app/core/database.py": "b25df6eec6ac90eec3e40c8b79f2dfa71a11fc5dff23a457f98828c93bfc2b62",
+      "backend/app/core/deployment.py": "9e4361acdc7aa5465ac7cf0e4f2dc5a14f9b951b3b0b7c3915d364f59af124a7",
+      "backend/app/core/http.py": "7eb160b49c75a9f46e0d2751bb5258625b57ad38b03ab05fdb0bdee5affc5e1d",
+      "backend/app/core/schema.py": "9e05f229ed4e36b96842b1735cc158014c282359a866be010586ce4b06a64971",
+      "backend/app/core/telemetry.py": "3fbc8a412d854c6ab8b5d1f46789e6d88a0a4ac8499831f95d32ff30897cb9a7",
+      "backend/app/db/__init__.py": "ae7f19ce73e0cc1c1e62f7a0563dd93add334a1833bb4c3907ae378c7bb8e06f",
+      "backend/app/db/models/__init__.py": "0ac8e8044089a51f0c4a3ccad7a8a4f42435d524ab48b612ec67f895164971fe",
+      "backend/app/db/models/learning.py": "22e2812fcd9654cbf246dab90e8ad0213a590ebbf143cdeef52d774fe113efdc",
+      "backend/app/db/models/media.py": "12b1b1f27e5344d5ccba448b757a8210939c081d21d1bd4ee66bcca2af035954",
+      "backend/app/db/models/rows.py": "f8b4d783fb3c84b5074490f014c119192ce2f5e1621a976c9b45ebc6e85f91af",
+      "backend/app/db/repositories/__init__.py": "487971d516f9ce6bd4121e98606fb448baff25f9aaf655fa9a0f66e0f2aa6716",
+      "backend/app/db/repositories/accounts.py": "e0a6ab94df7ed1ba52e25e888caef5a9e93926721273450f57456d159585c681",
+      "backend/app/db/repositories/base.py": "ed7a875d84015aae44b35579e9a9848aa434822ae14a7832ab01855ad23cab5a",
+      "backend/app/db/repositories/catalog_imports.py": "518d9604085249f4e7dc43d2268da8183c5ed9e732b92f777820f65086bd0533",
+      "backend/app/db/repositories/guest_shell.py": "c16dae0b8eb0227396ba23bfc45b5b52e257d78c8de0fe3249997c054967ffeb",
+      "backend/app/db/repositories/interviews.py": "c0165c19ee6ce8fefaba401ced5681db5aa4e512cf2b6c17579b051e044ecd32",
+      "backend/app/db/repositories/lab_visibility.py": "a47309460a515452534d3cb621614ef1b009b036c78f5793c781013953e7d5d7",
+      "backend/app/db/repositories/learning.py": "ca9b98e6cbf1f209c787259f40421dbd8674be5426eed692706737c9f94254f4",
+      "backend/app/db/repositories/learning_structure.py": "aafa1bbcd175609c4036094b0f8a0d85bdb0fd5a9ca4de0ba644974428655392",
+      "backend/app/db/repositories/live.py": "88242a7881c5552805abc8e943bf86d56b8e9c3257bc9f0a505e1eda7cd1934d",
+      "backend/app/db/repositories/media.py": "0bc03418088b8c2cb4b21c6e4470b7532a6158752f193a8d3218c2b05afdb8b8",
+      "backend/app/db/repositories/statistics.py": "202b2fdd81034af1c436591b07a7b7f1f18c4a1260f177c8d9aefe9dfaf7046e",
+      "backend/app/db/repositories/submissions.py": "91ec8904cb805c1ccb606cb1eb07fc1de997861925b6536ba4e49f1d60e10431",
+      "backend/app/db/session.py": "8c29a5b9047661c4ab2ebe706501b633afc2d65814a10dde60c5614d338e3cc9",
+      "backend/app/interviews/__init__.py": "9a35beb5df797399a325b859f3f69e736d5c9d37729a9e692c6ff526a4967035",
+      "backend/app/interviews/domain.py": "9aa9032322cc232099b91561a319bc599ee2bcd948809ec7b02894b3829fd06c",
+      "backend/app/interviews/router.py": "430be8fbfd8f8160840b814a4ada424f16e04a2644aa0b130b0bf75d5e1a0013",
+      "backend/app/interviews/service.py": "a4fefb97721ed7ba4a49d2a2d16dc0404c3a868d49be0008e8188721341c0403",
+      "backend/app/learning/__init__.py": "ea37b46140174c1a0ec51b461b74c25e45471bbb38b2abbc6bd2df384bfaa297",
+      "backend/app/learning/router.py": "542430023410d05a44e79add75a2ab060d9a63c13b92a195cc75097fc9aeaa27",
+      "backend/app/live/__init__.py": "15aabe76a7d820b3795431d9e3c02c17a2ee92c66c67ff4841fac871d2b5bb28",
+      "backend/app/live/router.py": "2dc01cbf44851b740adff9f2c5ecc50c58adea27511c1fecb378c09480aa96f7",
+      "backend/app/live/service.py": "b4d6bb9ddeace2d7431686e358a82acd763a9dafbcaa22cc88a5b5985ef9492d",
+      "backend/app/main.py": "fe7964b3c70028b989a36110e25eb7ddb3f31505531519a8023b7b034c9897b1",
+      "backend/app/media/__init__.py": "c9c310268cdd1824ef4e78f79eba0dde4df3ab1074482178ec1c8b2f075d71c6",
+      "backend/app/media/antivirus.py": "24f4a64c635a5911a73ae41002c4f1f44c76034c92ae4c6c3ade10d92bdd6b7a",
+      "backend/app/media/config.py": "fd410f0a4287532cda4e29c7c67dfeeebb589d7bd8dc278cae8c31de8ca5b3e7",
+      "backend/app/media/router.py": "5c83df2b4ee8880026c30755645fa0264c83cf533a8a664cdee09107c0fc61a2",
+      "backend/app/media/storage.py": "5a4afcad403f82d2cd2f719d5ed76851c222deff7d0534889d7d79b05fbb037d",
+      "backend/app/media/transcode.py": "054d3ffaeafb139f62205c678024d7da8df90d921d9a3554c578fd52c834ad8b",
+      "backend/app/media/validate.py": "bb9d3c5cd891f5ee7aead6f4b6c4f818ea030d8f34c369a2b3182953d03cf533",
+      "backend/app/media/worker.py": "01af29c30ce0fa063cb4ad11e41c3c7aada36517e5ea3dcb069920fa5ebf847d",
+      "backend/app/schemas/__init__.py": "f8ae3e2f8b6fb4b80a37c76103e36ae445198e1a7128d52b47e050cf948c1bf4",
+      "backend/app/schemas/accounts.py": "806b8cef73de412445b0d6e69e9f6a68a006fda13136a016365bcd89f84597e8",
+      "backend/app/schemas/broker_scenario.py": "788804e58be403c2775f8ae5f70a9a7c033a58e02800863dd38b06335723d54c",
+      "backend/app/schemas/catalog.py": "08907439344b8f502de56fb2ef63c2bdc6a0b264f187aa73425754398980359b",
+      "backend/app/schemas/catalog_imports.py": "a1e3b8fb41c7d6d121f7acb83690c27768f9855eb2c93b8fb85a39ff83b4bcb8",
+      "backend/app/schemas/interviews.py": "a43f84d2eafa968605d843888139205060346c0c6a4f383bf002c0639c2978ee",
+      "backend/app/schemas/learning.py": "257a9f7e1e9198af257d94ec436a1c6bddec6854761b1dff1297100d55831686",
+      "backend/app/schemas/live.py": "a1c2c7a948bd0b3e48fd3a4ee2b5ce324557474604aec68b21e467813695e26c",
+      "backend/app/schemas/media.py": "0fdcfe2b621f382e6860490ce64367f46fee6727354764b1b839d1f7fbe18293",
+      "backend/app/services/__init__.py": "d07290e52d6073411eb60671131dc2d9848450c8475ee73d5f023b99f42ea7a7",
+      "backend/app/services/accounts.py": "73fcfe87d2bb520016fda08dbc1144b62e00d01202fb7d25f64f0732a12e6432",
+      "backend/app/services/catalog_imports.py": "17c0a13bed385f48cd120f3d9d4ad3f6d2803597c50bfae2ff76629136d546b7",
+      "backend/app/services/catalog_uploads.py": "7eb1c007613ec93a4d4e4b4d0070da866fcd53137ef82a694b9a62a6a450a81b",
+      "backend/app/services/customer.py": "d13542a9f121d9a2303bc30172e3df9feb3448a49dba4cbcf8e0caa2c759bd13",
+      "backend/app/services/customer_model.py": "4176e0575aa0bede5e1606308000119dac91b0355ee9de1b720592c1fb745847",
+      "backend/app/services/guest_shell.py": "ae64b97ecc2962b942c0546dabaa3a6284db0571de7792417b4ec07d951308f3",
+      "backend/app/services/identity.py": "58786bc311a29abaa2ed6c0696ce93ef3aa0061130264f638c79f629390407fd",
+      "backend/app/services/interviews.py": "4f1255997eb21a1b96aace2e61849f8679b06f1fc8b5da7cd0c9e710b54796ee",
+      "backend/app/services/lab_visibility.py": "48a97eaaaa75898f735aa3a9bd54382dd37a85f603665192808ce1cce3b2bd1c",
+      "backend/app/services/labs.py": "d9aac91c5a12ef1e8cf54259eeb2ecadfb4fda5eefb8dd8a03b63c8e57879174",
+      "backend/app/services/learning.py": "0338491a114ea81839094d429081af23ad817ca49fff101f688873ecab71d299",
+      "backend/app/services/learning_structure.py": "2149627ddcc70aa2671c48f39e918017549f477cdad360067b25072b7ac7359c",
+      "backend/app/services/live.py": "7dbf4d3094b6ac43fa5e7753c752f12e0dc588627b63eef5f8721b0c985aa07a",
+      "backend/app/services/media.py": "b878acc388cbdbf3194196c5624e844fbde64ce3ac7a9cf14d18929781d3bca3",
+      "backend/app/services/statistics.py": "b1f388874b04ba2ebd15bf1630c44a180f2c8014f55d93bc5de65939c77e8f87",
+      "backend/app/services/submissions.py": "d04203e54f0cd0a4a4b5136b0c35a4ec89ea176145188e96619f497b61332d96",
+      "backend/app/storages/__init__.py": "bce66f56b348337fd78420b82a6a1dc70a878bd15baa51a049a4cde6be636e39",
+      "backend/app/storages/catalog.py": "d2a3ff9b8c9aa36ea45956ad28bbd07f9651c98b939bc0c6961519bdbf71d71e",
+      "backend/app/storages/s3.py": "b1fcda7ee04174797c0ffbca7eda3a6d86faf93b7e909357a77ec591db44114d",
+      "backend/app/workers/__init__.py": "2fd30be9ddf2e297ad01547ba3ee2425d542ccdbc8d53b6d272308ac2c41ba05",
+      "backend/app/workers/heartbeat.py": "784978a840ea0fd3bb97c55194d2c74df03f545be36b69500739f376afd2eeb1",
+      "backend/app/workers/media.py": "aa14d8fa1433a98bd6985e8e9fa9143c84367cb0f702f46a6a85d651783867f8",
+      "backend/pyproject.toml": "d1e340d81be7466eecf7c5ae7c31eb2b65ba38a58079adaf681671a1396aea6a",
+      "backend/tools/pilot.py": "10f3380fb60107c0ec7717f655183407a843219abb367141419b067e4ab8e47b",
+      "backend/tools/public_release.py": "34b75f909a1ba6ced674d05b17de2916b7d14e0534e080f3e869f5fe9d962030",
+      "backend/tools/serve.py": "ce2767d7894c8703902c464810f1e56587b7a5a434fc19e3006ae6d88574f004",
+      "backend/uv.lock": "efb523d638b450e1c843ae8ceb0037080009b47c0ea7acd917a06e6bca3b1d27",
+      "configs/dependencies/libxml2/bootstrap.sh": "9ff613069417c106097298582e5a34f31a9b7668ca120d7e1036640380dc4c60",
+      "configs/dependencies/libxml2/sources.lock.json": "bf47ebc6357c3f2fe1c561587b2e079773257f480044dbe9026028c7dcb99416",
+      "configs/docker/backend-reduced.Dockerfile": "0b0c06e921bfafcd5b7b2197565fce1d9bcb778408d17e47101249fea72d6743",
+      "configs/docker/frontend.Dockerfile": "d864132f5e039e7f073ae1518805fc6e8b7be454f7e1b580a64fde4b808724c0",
+      "configs/docker/postgres.Dockerfile": "66d9c74617c8e19853206e7e2de427a0cb0a85150c97561e39c4e0263a550a3c",
+      "configs/nginx/render.mjs": "c50706c9c83ee6c2c0a91bbaa17d7b7eed7f1d87647ec0d3bf1990842f840a39",
+      "configs/pilot/compose.yml": "d83ec4444b2dfa3d9036c850b99d826a67202ea590cfaac5cd57d888f06a3f59",
+      "configs/redis/entrypoint.sh": "6819a7728946a731de4fb6f11104473cb4b503ebad4e22fcccd459e63373f2c8"
+    },
+    "scope": "Only the reduced public API/PostgreSQL profile. Operator shell access, untrusted database wire clients, arbitrary SQL, native extensions, OS logins, custom LDAP/Kerberos configuration and external data-processing tools are outside this review.",
+    "requiredConditions": [
+      "PostgreSQL has no published host port and no supported untrusted direct DB-wire interface.",
+      "API DSN is exactly the generated analyst_app connection with gssencmode=disable&client_encoding=UTF8; no PG* environment selectors.",
+      "Public operations use source-bound parameterized SQL; users cannot provide SQL, SET, DSNs, native extensions or server outbound URLs.",
+      "LC_ALL=C.UTF-8 and one fixed jit=off argument are enforced; Customer/media/XLSX stay disabled.",
+      "No added Kerberos/LDAP configuration, keytab, credential-cache or affinity-string input is mounted or exposed."
+    ],
+    "riskAcceptance": "Technical input-path review only. No risk waiver or global package-fix claim. Source/runtime drift invalidates these conditional dispositions."
+  },
+  "componentPresence": {
+    "absentPrograms": [
+      "slapd",
+      "mdb_load",
+      "kadmin",
+      "kdb5_util",
+      "krb5kdc",
+      "kadmind",
+      "iptables",
+      "apparmor_parser",
+      "gcc",
+      "c++",
+      "nm",
+      "rustc"
+    ],
+    "absentFilePatterns": [
+      "libiberty*",
+      "libeconf*",
+      "libsoftokn*"
+    ],
+    "method": "Read-only, network-none shell inspection of the exact image; full installed package inventory and ELF dependency graph cross-check."
+  },
+  "elfEvidence": {
+    "schemaVersion": 1,
+    "scope": "postgres-native-imports-read-only",
+    "imageId": "sha256:c036cddc65be9be724fda196fab521ccb7885e6be05602b01dba58418a1a18fb",
+    "architecture": "arm64",
+    "method": "ELF64LE SHT_DYNSYM undefined entries for Postgres server/operator clients and ldd-discovered dependencies; no payload execution",
+    "files": [
+      {
+        "path": "/lib/aarch64-linux-gnu/libaudit.so.1",
+        "sha256": "5a22c8b2977c4e5d32688e5c1e2d8af3620c1798f94b64f7cd6a22c005abb5bd",
+        "undefinedSymbolCount": 70,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libcap-ng.so.0",
+        "sha256": "c84ade3b16a3af69ab562f49fd1269c1d6438280909b41a9185caa9e359cec0f",
+        "undefinedSymbolCount": 43,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libcap.so.2",
+        "sha256": "dcb3587efc518852f7a1430594526ee9d7334126a9afb46f23cfa60f1b2d1927",
+        "undefinedSymbolCount": 56,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libcom_err.so.2",
+        "sha256": "da3488ef5ec0962c5b7ac5a22108c1f4259fe0ecb1cbe0014dcfb83700493c56",
+        "undefinedSymbolCount": 35,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libcrypto.so.3",
+        "sha256": "322b1a55dbc35b68c19a72fea768c97a1b38e6afa72b84627327a443ee74912e",
+        "undefinedSymbolCount": 151,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libc.so.6",
+        "sha256": "1494cb5807f310eca95510e10c5fc6d7e16a63545e8180f270180dd0cf967633",
+        "undefinedSymbolCount": 20,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libffi.so.8",
+        "sha256": "cbae420bdec2903fa5943664504b3540091651ac0af76403741a8c14d5b018da",
+        "undefinedSymbolCount": 37,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libgcc_s.so.1",
+        "sha256": "046856f95f4636f1fc7c3a12bf4f3cd5634c2fc5145c3fdf7395d4f349fa69c7",
+        "undefinedSymbolCount": 21,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libgcrypt.so.20",
+        "sha256": "01c8f6929c4c5853f8204a727e2be5fc3f7cef3f850e2818558800aa5f78c80e",
+        "undefinedSymbolCount": 91,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libgmp.so.10",
+        "sha256": "391b336ee37cd47a1d4748ba2d15bd125c1a082864f7bca9c92612f8a0ac305e",
+        "undefinedSymbolCount": 42,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libgnutls.so.30",
+        "sha256": "a28310df0a36465608473face05bf89b87759804bd0df83b161d564b9804b3fc",
+        "undefinedSymbolCount": 512,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libgpg-error.so.0",
+        "sha256": "44c67a9e7a5cfc227e84dcb8f96463103c12415286a8e003bc66abebc4b1f6bd",
+        "undefinedSymbolCount": 110,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libgssapi_krb5.so.2",
+        "sha256": "9d35dc9f4a4ad1b3e2a97412ae1147c78a2ba28729c0eba07f2c4e52ba254153",
+        "undefinedSymbolCount": 296,
+        "sensitiveImports": [
+          "glob",
+          "globfree"
+        ]
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libhogweed.so.6",
+        "sha256": "07ffe03d318b7819b94988a810b153909257f72fba0b1843ced7bc619312a93c",
+        "undefinedSymbolCount": 108,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libicudata.so.72",
+        "sha256": "d0619595f7b31f7ee5210a2a195f0367fc7251e80a0489ce6405c31f6efea23d",
+        "undefinedSymbolCount": 4,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libicui18n.so.72",
+        "sha256": "8831af0ffb1a88a7ea751469acc39530e22d6dd5db96d3eebd8e0aeba54aa9bb",
+        "undefinedSymbolCount": 721,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libicuuc.so.72",
+        "sha256": "7796e0b797561d4e63693dcebf48b69342f96b22069486c83c850772ce8a9d45",
+        "undefinedSymbolCount": 87,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libidn2.so.0",
+        "sha256": "7a596ba5e585c8132d02ec8c3e83f15b1767ade6b735a4f0814ced6d0f1bf985",
+        "undefinedSymbolCount": 62,
+        "sensitiveImports": [
+          "iconv",
+          "iconv_close",
+          "iconv_open"
+        ]
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libk5crypto.so.3",
+        "sha256": "3b52aaddb3db517a635e711ba055b2a86adccacab4186a444ab4ae398cdffba5",
+        "undefinedSymbolCount": 31,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libkeyutils.so.1",
+        "sha256": "8364aac5e87ae71e5f659163f7672d8ae7d936f2ccb45d0aaec645a006952ed1",
+        "undefinedSymbolCount": 23,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libkrb5.so.3",
+        "sha256": "9521937afd55582d7714f7e20b5bf1ba53016221cb069edec49a3c2d58cdbe60",
+        "undefinedSymbolCount": 261,
+        "sensitiveImports": [
+          "regcomp",
+          "regexec"
+        ]
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libkrb5support.so.0",
+        "sha256": "cb761561cbf732abfbeeb105bda4a8c28685b6da3ebe1be066430c1fe564a8db",
+        "undefinedSymbolCount": 60,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/liblber-2.5.so.0",
+        "sha256": "1499b5a474ddabafec631d3858ca490673e294128a5ffad82a616152dba2b874",
+        "undefinedSymbolCount": 31,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libldap-2.5.so.0",
+        "sha256": "0267ce2e71ec1434d164cbcc422c529a4bf4e1a6590a54f4829e555eecabd2ed",
+        "undefinedSymbolCount": 266,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/liblz4.so.1",
+        "sha256": "43109ed13afa34ff991ed73c4d520c5056378949b17d77c50d5773c5aa851439",
+        "undefinedSymbolCount": 14,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/liblzma.so.5",
+        "sha256": "924ccb8732eb12d1c09f992b1a42a1f2023b666ba54c2ba47af78b2277fe9376",
+        "undefinedSymbolCount": 35,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libm.so.6",
+        "sha256": "3c4cb3be0b974edf05f023f85ab15107fb5afc2687163593d0d4cf8e80c17b39",
+        "undefinedSymbolCount": 15,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libnettle.so.8",
+        "sha256": "d534bf67fcfa3c9bbead7a0a3d55244764eab87de1f85143948e6edbb74c4749",
+        "undefinedSymbolCount": 23,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libnuma.so.1",
+        "sha256": "6ebfecf8e676f5f24da979933e4a8014888e5754b450fd54125022b7e59bca82",
+        "undefinedSymbolCount": 68,
+        "sensitiveImports": [
+          "regcomp",
+          "regexec"
+        ]
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libp11-kit.so.0",
+        "sha256": "d6cb9154d510d036aa7270369ba602df62e45caf9c410f6de2e60dca32e3a80e",
+        "undefinedSymbolCount": 107,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libpam.so.0",
+        "sha256": "136261571b1dcdb6161dcbe25fa97fab874f1fb561f4a36dc0920fdc87bdcb09",
+        "undefinedSymbolCount": 71,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libpq.so.5",
+        "sha256": "d4b276ecd97f9033ce4a0d4bbb235ab3cc48cbc3a96bc9a6ebdd9f1d422e48fe",
+        "undefinedSymbolCount": 235,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libreadline.so.8",
+        "sha256": "c3bb2c7842ace0cba48dcbe2f02fec6de54b34bc0cb83dfb75f6cff660d4dff8",
+        "undefinedSymbolCount": 115,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libresolv.so.2",
+        "sha256": "5f3769c75e5eca6ff14f2c7a22bcc8cfeeef31da9545434a281a5fdd1f66d6f0",
+        "undefinedSymbolCount": 62,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libsasl2.so.2",
+        "sha256": "28410abf5e6862ae0e0281c2299bc60aab91821aadf61b1919030ee940bae776",
+        "undefinedSymbolCount": 74,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libssl.so.3",
+        "sha256": "7b23bf339ecd38c0ad436243ab78ce0e748a3026c8d91fb45b72700546dbb9fe",
+        "undefinedSymbolCount": 519,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libstdc++.so.6",
+        "sha256": "532f3a12d7b8fef6cc7a064ea106b6c4ab2365674b73e743e4a385d4ffb6c8ab",
+        "undefinedSymbolCount": 192,
+        "sensitiveImports": [
+          "iconv",
+          "iconv_close",
+          "iconv_open"
+        ]
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libsystemd.so.0",
+        "sha256": "e38e0c11131d330c9a49a4a7f9437f8cf9d6a198355a47ecff02bc4aabe52171",
+        "undefinedSymbolCount": 232,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libtasn1.so.6",
+        "sha256": "9ca4614b9dabf3c2a094dda8a0be33144144ded8094827db8ababcfc22f09d6a",
+        "undefinedSymbolCount": 41,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libtinfo.so.6",
+        "sha256": "3486c8bf9712132d1834a4800d5002e37d4edc670daa9652b3d470eb813aec55",
+        "undefinedSymbolCount": 67,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libunistring.so.2",
+        "sha256": "58aceeb77aed45910b4f5abc1d2c51a964a10d5008609e0b4b57dd4e7eeba570",
+        "undefinedSymbolCount": 64,
+        "sensitiveImports": [
+          "iconv",
+          "iconv_close",
+          "iconv_open"
+        ]
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/liburing.so.2",
+        "sha256": "980bedc736391cf442a6acd2acb948598f2165c72c54af32feb437958ba5e940",
+        "undefinedSymbolCount": 9,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libxml2.so.2",
+        "sha256": "f01eb5bd5e2a0e4ebf79715072bb4ace37e55643525fc3072e32448d9565b1e6",
+        "undefinedSymbolCount": 133,
+        "sensitiveImports": [
+          "iconv",
+          "iconv_close",
+          "iconv_open"
+        ]
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libz.so.1",
+        "sha256": "372789ae332c0eba267f3abf615817a038e3189957660ff29a93cf9435f63816",
+        "undefinedSymbolCount": 23,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libzstd.so.1",
+        "sha256": "525564ee5f48602447e47549b2a9f879fa1491154a539c78f129da4b26c285b5",
+        "undefinedSymbolCount": 36,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/lib/ld-linux-aarch64.so.1",
+        "sha256": "312027017287ea3fe0b8ca1dd169cd78936938e3ea59e12f65b4843bd49ec529",
+        "undefinedSymbolCount": 0,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/usr/lib/postgresql/18/bin/initdb",
+        "sha256": "cbf340b0f99d134b62cd3f844ddc2885d786f1a122ff43c88a59fbb58c5d3202",
+        "undefinedSymbolCount": 137,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/usr/lib/postgresql/18/bin/pg_dump",
+        "sha256": "0c5875e9dfbe1a70e96db97d8cd9fd77c72e544df2494e03d8b4261c40a96280",
+        "undefinedSymbolCount": 216,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/usr/lib/postgresql/18/bin/pg_restore",
+        "sha256": "87a8d41f5b22aee450b46cdd6b878773524a288a52a3f6cb0e6dcd925879b9c7",
+        "undefinedSymbolCount": 205,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/usr/lib/postgresql/18/bin/postgres",
+        "sha256": "16b9e49a3570eed5360860a4fd74b093a044d6488f9c2757c3a2115b8d26ed2d",
+        "undefinedSymbolCount": 564,
+        "sensitiveImports": []
+      },
+      {
+        "path": "/usr/lib/postgresql/18/bin/psql",
+        "sha256": "6a80a9f6a8b5ce2189ae26943e70b43647b40b0c7ed57877431f2912bdf1751e",
+        "undefinedSymbolCount": 240,
+        "sensitiveImports": []
+      }
+    ],
+    "limitations": "Undefined-symbol evidence identifies external imports; it does not prove absence of internal library calls or dlsym-based reachability."
+  },
+  "regexConsumerSource": {
+    "numa": {
+      "url": "https://github.com/numactl/numactl/blob/v2.0.16/affinity.c",
+      "sha256": "2a744fac61564d3464fe2e3643e0447978d2c35cb66912cf610b5e7c8ff25548",
+      "entrypoint": "resolve_affinity via numa_parse_nodestring/numa_parse_nodestring_all",
+      "postgresImports": [
+        "numa_available",
+        "numa_max_node",
+        "numa_move_pages"
+      ],
+      "postgresDoesNotImportAffinityStringParsers": true
+    },
+    "krb5": {
+      "url": "https://github.com/krb5/krb5/blob/krb5-1.20.1-final/src/lib/krb5/os/localauth_rule.c",
+      "sha256": "d6cbaa3c7f81719ac093e59fd56c2666f2ae63f008a3e8a855c40f8cbe97d2b6",
+      "entrypoint": "auth_to_local rule matching/replacement from local configuration"
+    },
+    "limitations": "Upstream baselines match installed source versions, but this is not a byte-identical rebuild or complete interprocedural call-graph certification."
+  },
+  "references": {
+    "mit-krb5-advisory": "https://web.mit.edu/kerberos/advisories/MITKRB5-SA-2026-001.txt",
+    "openssl-advisory-20261201": "https://openssl-library.org/news/secadv/20261201.txt",
+    "sqlite-zipfile-build-note": "https://security-tracker.debian.org/tracker/CVE-2025-70873"
+  },
+  "findings": [
+    {
+      "id": "CVE-2026-107364",
+      "severity": "UNSPECIFIED",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-107364",
+        "fetched": true,
+        "pageSHA256": "88067570a6ce163984ed66c45462be5b959f010d4a2fc7b18a7a27888f8245ac",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "affectedComponent": "Kerberos/GSS application-server library paths",
+      "rationale": "The fixed public API connection disables GSS encryption and uses one generated analyst_app DSN. Browser SQL runs in PGlite; application users cannot supply DB startup messages, DSNs or server SQL. The vulnerable GSS code remains available to other direct database-wire clients, which are outside this bounded HTTP-interface disposition.",
+      "evidence": [
+        "mit-krb5-advisory",
+        "elf-library-inventory",
+        "package-inventory",
+        "bound-public-source-contract",
+        "operator-public-database-boundary-mutation-tests"
+      ],
+      "conditions": [
+        "PostgreSQL has no published host port and no supported untrusted direct DB-wire interface.",
+        "API DSN is exactly the generated analyst_app connection with gssencmode=disable&client_encoding=UTF8; no PG* environment selectors.",
+        "Public operations use source-bound parameterized SQL; users cannot provide SQL, SET, DSNs, native extensions or server outbound URLs.",
+        "LC_ALL=C.UTF-8 and one fixed jit=off argument are enforced; Customer/media/XLSX stay disabled.",
+        "No added Kerberos/LDAP configuration, keytab, credential-cache or affinity-string input is mounted or exposed."
+      ],
+      "riskWaiver": false,
+      "componentVulnerable": true,
+      "acceptedBoundedReview": true,
+      "outsideClaim": [
+        "Untrusted direct PostgreSQL wire clients",
+        "Lateral access after API, host or internal-service compromise",
+        "Operator-enabled SQL, GSS/LDAP, encoding or native-extension features"
+      ]
+    },
+    {
+      "id": "CVE-2026-107884",
+      "severity": "UNSPECIFIED",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-107884",
+        "fetched": true,
+        "pageSHA256": "8529fd2a080cf3413381bfb93ea63a4b9ae700cbf1c9c33f1dbd1fcb56e015d0",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "KDC/kadmind/GSS-RPC administration service",
+      "rationale": "The vendor identifies KDC or kadmind administration/RPC paths. The corresponding executables and GSS-RPC/KDB administration libraries are not installed. GSS client-library findings are handled separately.",
+      "evidence": [
+        "mit-krb5-advisory",
+        "component-presence",
+        "package-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-111423",
+      "severity": "UNSPECIFIED",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-111423",
+        "fetched": true,
+        "pageSHA256": "316a62e3e6cc5737d2b4bf875b5b3aa86a74ac88f11b94adb89ee47eb329f604",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "affectedComponent": "Kerberos/GSS application-server library paths",
+      "rationale": "The fixed public API connection disables GSS encryption and uses one generated analyst_app DSN. Browser SQL runs in PGlite; application users cannot supply DB startup messages, DSNs or server SQL. The vulnerable GSS code remains available to other direct database-wire clients, which are outside this bounded HTTP-interface disposition.",
+      "evidence": [
+        "mit-krb5-advisory",
+        "elf-library-inventory",
+        "package-inventory",
+        "bound-public-source-contract",
+        "operator-public-database-boundary-mutation-tests"
+      ],
+      "conditions": [
+        "PostgreSQL has no published host port and no supported untrusted direct DB-wire interface.",
+        "API DSN is exactly the generated analyst_app connection with gssencmode=disable&client_encoding=UTF8; no PG* environment selectors.",
+        "Public operations use source-bound parameterized SQL; users cannot provide SQL, SET, DSNs, native extensions or server outbound URLs.",
+        "LC_ALL=C.UTF-8 and one fixed jit=off argument are enforced; Customer/media/XLSX stay disabled.",
+        "No added Kerberos/LDAP configuration, keytab, credential-cache or affinity-string input is mounted or exposed."
+      ],
+      "riskWaiver": false,
+      "componentVulnerable": true,
+      "acceptedBoundedReview": true,
+      "outsideClaim": [
+        "Untrusted direct PostgreSQL wire clients",
+        "Lateral access after API, host or internal-service compromise",
+        "Operator-enabled SQL, GSS/LDAP, encoding or native-extension features"
+      ]
+    },
+    {
+      "id": "CVE-2026-118380",
+      "severity": "UNSPECIFIED",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-118380",
+        "fetched": true,
+        "pageSHA256": "b4862dfc4b18e03726e5b7d00dfcf4e58222cef91e375a30658c86668518430a",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "KDC/kadmind/GSS-RPC administration service",
+      "rationale": "The vendor identifies KDC or kadmind administration/RPC paths. The corresponding executables and GSS-RPC/KDB administration libraries are not installed. GSS client-library findings are handled separately.",
+      "evidence": [
+        "mit-krb5-advisory",
+        "component-presence",
+        "package-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-71199",
+      "severity": "UNSPECIFIED",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-71199",
+        "fetched": true,
+        "pageSHA256": "7bac35c164174b2ef491b7e1736cbf910ab44f2adb94ef093bf9796e9e3c1573",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "affectedComponent": "Kerberos/GSS application-server library paths",
+      "rationale": "The fixed public API connection disables GSS encryption and uses one generated analyst_app DSN. Browser SQL runs in PGlite; application users cannot supply DB startup messages, DSNs or server SQL. The vulnerable GSS code remains available to other direct database-wire clients, which are outside this bounded HTTP-interface disposition.",
+      "evidence": [
+        "mit-krb5-advisory",
+        "elf-library-inventory",
+        "package-inventory",
+        "bound-public-source-contract",
+        "operator-public-database-boundary-mutation-tests"
+      ],
+      "conditions": [
+        "PostgreSQL has no published host port and no supported untrusted direct DB-wire interface.",
+        "API DSN is exactly the generated analyst_app connection with gssencmode=disable&client_encoding=UTF8; no PG* environment selectors.",
+        "Public operations use source-bound parameterized SQL; users cannot provide SQL, SET, DSNs, native extensions or server outbound URLs.",
+        "LC_ALL=C.UTF-8 and one fixed jit=off argument are enforced; Customer/media/XLSX stay disabled.",
+        "No added Kerberos/LDAP configuration, keytab, credential-cache or affinity-string input is mounted or exposed."
+      ],
+      "riskWaiver": false,
+      "componentVulnerable": true,
+      "acceptedBoundedReview": true,
+      "outsideClaim": [
+        "Untrusted direct PostgreSQL wire clients",
+        "Lateral access after API, host or internal-service compromise",
+        "Operator-enabled SQL, GSS/LDAP, encoding or native-extension features"
+      ]
+    },
+    {
+      "id": "CVE-2026-71200",
+      "severity": "UNSPECIFIED",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-71200",
+        "fetched": true,
+        "pageSHA256": "ece568d55b428127567ca2e2fa89cc3c261a522962eba6724d55b9d03f4879ed",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "affectedComponent": "Kerberos/GSS application-server library paths",
+      "rationale": "The fixed public API connection disables GSS encryption and uses one generated analyst_app DSN. Browser SQL runs in PGlite; application users cannot supply DB startup messages, DSNs or server SQL. The vulnerable GSS code remains available to other direct database-wire clients, which are outside this bounded HTTP-interface disposition.",
+      "evidence": [
+        "mit-krb5-advisory",
+        "elf-library-inventory",
+        "package-inventory",
+        "bound-public-source-contract",
+        "operator-public-database-boundary-mutation-tests"
+      ],
+      "conditions": [
+        "PostgreSQL has no published host port and no supported untrusted direct DB-wire interface.",
+        "API DSN is exactly the generated analyst_app connection with gssencmode=disable&client_encoding=UTF8; no PG* environment selectors.",
+        "Public operations use source-bound parameterized SQL; users cannot provide SQL, SET, DSNs, native extensions or server outbound URLs.",
+        "LC_ALL=C.UTF-8 and one fixed jit=off argument are enforced; Customer/media/XLSX stay disabled.",
+        "No added Kerberos/LDAP configuration, keytab, credential-cache or affinity-string input is mounted or exposed."
+      ],
+      "riskWaiver": false,
+      "componentVulnerable": true,
+      "acceptedBoundedReview": true,
+      "outsideClaim": [
+        "Untrusted direct PostgreSQL wire clients",
+        "Lateral access after API, host or internal-service compromise",
+        "Operator-enabled SQL, GSS/LDAP, encoding or native-extension features"
+      ]
+    },
+    {
+      "id": "CVE-2005-2541",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/tar@1.34%2Bdfsg-1.2%2Bdeb12u1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2005-2541",
+        "fetched": true,
+        "pageSHA256": "72e31b15cf2030c0f8ee1c68de4af48ca7c63a420e810f4a25d2bb3f641439bb",
+        "bookwormStatus": [
+          [
+            "tar (PTS)",
+            "bookworm",
+            "1.34+dfsg-1.2+deb12u1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-documented-archive-behaviour",
+      "affectedComponent": "GNU tar extraction semantics",
+      "rationale": "The primary distro/upstream record describes documented behaviour. Public imports accept bounded JSON/CSV and expose no tar extraction route.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no untrusted archive extraction route"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2007-5686",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/shadow@1%3A4.13%2Bdfsg1-1%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2007-5686",
+        "fetched": true,
+        "pageSHA256": "b9172f4e348426eada619b97c76ac4736cd5b845a288c05fcf8f898976a24353",
+        "bookwormStatus": [
+          [
+            "shadow (PTS)",
+            "bookworm",
+            "1:4.13+dfsg1-1+deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "shadow login failure logging",
+      "rationale": "The report concerns operating-system login accounting. The container runs PostgreSQL rather than an SSH/login service; application accounts are rows and do not become Unix users.",
+      "evidence": [
+        "primary-vendor-page",
+        "package-inventory",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no OS login/SSH service in the database container"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2010-0928",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/openssl@3.0.22-1~deb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2010-0928",
+        "fetched": true,
+        "pageSHA256": "233a3fe4732c101dbd8dc83fe9fe4d73739d88fbff4e36573b1bc57f05c0085f",
+        "bookwormStatus": []
+      },
+      "disposition": "not-applicable-architecture",
+      "affectedComponent": "LEON3/PowerPC/Power8-specific code",
+      "rationale": "The cited advisory is architecture-specific; this exact image is Linux arm64. This is not a disposition for every future platform.",
+      "evidence": [
+        "image-architecture",
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2010-4756",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2010-4756",
+        "fetched": true,
+        "pageSHA256": "3b006b61e9e2472508967ff20b732ef1e3b9280b417766ebd00d77c5736b3ed6",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "glibc glob expression processing",
+      "rationale": "The vendor describes POSIX glob resource behaviour. The public API accepts no glob expressions or filesystem enumeration commands; the inspected glob consumer is Kerberos credential/configuration support.",
+      "evidence": [
+        "primary-vendor-page",
+        "elf-library-inventory",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no user-controlled glob pattern or Kerberos credential-cache path"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2011-3374",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/apt@2.6.2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2011-3374",
+        "fetched": true,
+        "pageSHA256": "ea8fc7f5e5a6aded5df6c450bfe4c38a350dfad2bdc4291de00a23399675183c",
+        "bookwormStatus": [
+          [
+            "apt (PTS)",
+            "bookworm",
+            "2.6.1",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.6.2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-debian-configuration",
+      "affectedComponent": "apt-key master keyring URI",
+      "rationale": "Debian explicitly records that its configuration defines no affected keyring URI. Runtime package updates are outside application request handling.",
+      "evidence": [
+        "primary-vendor-page",
+        "package-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2011-3389",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/gnutls28@3.7.9-2%2Bdeb12u7?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2011-3389",
+        "fetched": true,
+        "pageSHA256": "477e8e912298972f1b7c7e531b1d6bfc00d10826b9d94d929d5ab4b211f0c37b",
+        "bookwormStatus": [
+          [
+            "bouncycastle (PTS)",
+            "bookworm",
+            "1.72-2",
+            "fixed"
+          ],
+          [
+            "curl (PTS)",
+            "bookworm",
+            "7.88.1-10+deb12u15",
+            "fixed"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "7.88.1-10+deb12u5",
+            "fixed"
+          ],
+          [
+            "erlang (PTS)",
+            "bookworm",
+            "1:25.2.3+dfsg-1+deb12u4",
+            "fixed"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "1:25.2.3+dfsg-1+deb12u1",
+            "fixed"
+          ],
+          [
+            "gnutls28 (PTS)",
+            "bookworm, bookworm (security)",
+            "3.7.9-2+deb12u7",
+            "vulnerable"
+          ],
+          [
+            "haskell-tls (PTS)",
+            "bookworm",
+            "1.5.8-1",
+            "vulnerable"
+          ],
+          [
+            "lighttpd (PTS)",
+            "bookworm",
+            "1.4.69-1",
+            "fixed"
+          ],
+          [
+            "nss (PTS)",
+            "bookworm",
+            "2:3.87.1-1+deb12u2",
+            "fixed"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2:3.87.1-1+deb12u4",
+            "fixed"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "GnuTLS SSLv3/TLS1.0 CBC session",
+      "rationale": "The public application terminates modern HTTPS in host nginx; PostgreSQL LDAP/TLS authentication using GnuTLS is not configured. This disposition does not certify external LDAP endpoints or older TLS configurations.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no LDAP authentication or GnuTLS TLS1.0 public service"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2011-4116",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/perl@5.36.0-7%2Bdeb12u4?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2011-4116",
+        "fetched": true,
+        "pageSHA256": "19f21724d57db00e8373ba5514fe5a515c533d3c8894c15af0a4101c72600f93",
+        "bookwormStatus": [
+          [
+            "perl (PTS)",
+            "bookworm",
+            "5.36.0-7+deb12u3",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "5.36.0-7+deb12u4",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "Perl File::Temp/HTTP::Tiny",
+      "rationale": "Perl modules are installed as distro tooling, but the public service entrypoint is postgres and the server/client dynamic dependency graph contains no libperl. No request path invokes Perl tooling or accepts Perl programs.",
+      "evidence": [
+        "elf-library-inventory",
+        "public-runtime-boundary",
+        "package-inventory"
+      ],
+      "conditions": [
+        "no PL/Perl extension or Perl subprocess route"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2012-2663",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/iptables@1.8.9-2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2012-2663",
+        "fetched": true,
+        "pageSHA256": "566e50d5e41c3ae88489dea150fdcd891d69c513865445db26d8d88417649531",
+        "bookwormStatus": [
+          [
+            "iptables (PTS)",
+            "bookworm",
+            "1.8.9-2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "iptables libxt_tcp matcher",
+      "rationale": "The source-package hit comes from libip4tc2. Neither the iptables command nor the affected xtables matcher package is installed.",
+      "evidence": [
+        "package-inventory",
+        "component-presence"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2013-4392",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/systemd@252.39-1~deb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2013-4392",
+        "fetched": true,
+        "pageSHA256": "7c8250933fd52360362eee1d6f240896d5bddfbec86d0f49a2aef0881975bc8e",
+        "bookwormStatus": [
+          [
+            "systemd (PTS)",
+            "bookworm",
+            "252.39-1~deb12u2",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "252.38-1~deb12u1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "systemd/tmpfiles/journal sealing services",
+      "rationale": "The image includes systemd libraries/tooling, but public Compose starts postgres, not systemd or journald. The application exposes no unit, tmpfiles, SELinux-context or journal-file import route.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no systemd/journald process or untrusted journal admission"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2015-3276",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/openldap@2.5.13%2Bdfsg-5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2015-3276",
+        "fetched": true,
+        "pageSHA256": "bcd1b97a01c3823c5e49ab797949d8c4dcd5cabf6797b5a1463f06c655573fb4",
+        "bookwormStatus": [
+          [
+            "openldap (PTS)",
+            "bookworm",
+            "2.5.13+dfsg-5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-debian-build",
+      "affectedComponent": "OpenLDAP NSS TLS cipher parser",
+      "rationale": "Debian builds OpenLDAP against GnuTLS rather than the affected NSS backend; the linked-library inventory agrees.",
+      "evidence": [
+        "primary-vendor-page",
+        "elf-library-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2015-9019",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/libxslt@1.1.35-1%2Bdeb12u4?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2015-9019",
+        "fetched": true,
+        "pageSHA256": "69b38bc12e2666a50e5927632c48cbe001596f21acb0b498389baabc5de789fe",
+        "bookwormStatus": [
+          [
+            "libxslt (PTS)",
+            "bookworm",
+            "1.1.35-1+deb12u4",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "1.1.35-1+deb12u3",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "libxslt EXSLT math.random",
+      "rationale": "No public endpoint executes XSLT or relies on EXSLT math.random for cryptographic randomness. Native XML/XSLT SQL is not exposed by the API.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no user-controlled native XML/XSLT queries"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2016-1585",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/apparmor@3.0.8-3?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2016-1585",
+        "fetched": true,
+        "pageSHA256": "13c10ef2fa3990ed3699c7144fb2527f043dc91b76a81eb8bebf58ffb3a01d55",
+        "bookwormStatus": [
+          [
+            "apparmor (PTS)",
+            "bookworm",
+            "3.0.8-3",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "AppArmor mount-rule compiler",
+      "rationale": "The installed libapparmor library does not supply the affected policy compiler. apparmor_parser is absent and no policy-compilation service is exposed.",
+      "evidence": [
+        "primary-vendor-page",
+        "component-presence",
+        "package-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2017-14159",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/openldap@2.5.13%2Bdfsg-5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2017-14159",
+        "fetched": true,
+        "pageSHA256": "e2617077fe1f01535479c618382733746a5d7ebb6587e32619c64fd06deaffb8",
+        "bookwormStatus": [
+          [
+            "openldap (PTS)",
+            "bookworm",
+            "2.5.13+dfsg-5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "slapd PID-file/init service",
+      "rationale": "Only LDAP client libraries are installed; slapd and its init service are absent.",
+      "evidence": [
+        "primary-vendor-page",
+        "component-presence"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2017-17740",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/openldap@2.5.13%2Bdfsg-5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2017-17740",
+        "fetched": true,
+        "pageSHA256": "33da73fffa85bc65dbfa9758fca6c5b42314ac9f8f9a7422a4649cbe61a4b327",
+        "bookwormStatus": [
+          [
+            "openldap (PTS)",
+            "bookworm",
+            "2.5.13+dfsg-5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-debian-build",
+      "affectedComponent": "slapd nops/memberof module",
+      "rationale": "Debian does not build the affected nops slapd module, and this image contains no slapd executable.",
+      "evidence": [
+        "primary-vendor-page",
+        "component-presence"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2017-18018",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/coreutils@9.1-1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2017-18018",
+        "fetched": true,
+        "pageSHA256": "24de608908d9369dbee8438287ff1ef00e8f206ea747b5c4105349179cf8a343",
+        "bookwormStatus": [
+          [
+            "coreutils (PTS)",
+            "bookworm",
+            "9.1-1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "coreutils recursive ownership changes",
+      "rationale": "The vulnerable scenario requires a local actor to race a recursive ownership command. Public users cannot run Unix commands or create filesystem symlinks in PGDATA; their inputs are database parameters.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no untrusted OS account, shell, symlink or arbitrary-file write path"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2018-20796",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2018-20796",
+        "fetched": true,
+        "pageSHA256": "fb8aac194fd51698694ed285a084bc50243411f22414fc775e9c506f53400a2d",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "glibc recursive regular-expression patterns",
+      "rationale": "Public users cannot supply glibc regex patterns. The server uses its own SQL regex implementation; transitive libnuma regex is behind an unused affinity-string parser, while libkrb5 patterns originate in trusted local auth_to_local rules.",
+      "evidence": [
+        "primary-vendor-page",
+        "elf-library-inventory",
+        "regex-consumer-source",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no untrusted regex/affinity/local-auth-rule input",
+        "no LDAP/Kerberos authentication configuration"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2018-5709",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2018-5709",
+        "fetched": true,
+        "pageSHA256": "0fca28d1407a76719decdaf379ae831e7a28d372090e346f36df5779047170b6",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "Kerberos database dump utility",
+      "rationale": "The affected Kerberos database utility is absent; the source-package version alone does not establish this component is present.",
+      "evidence": [
+        "primary-vendor-page",
+        "component-presence"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2018-6829",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/libgcrypt20@1.10.1-3%2Bdeb12u1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2018-6829",
+        "fetched": true,
+        "pageSHA256": "f98c27412634cc754f18f070b22eccc2cb623b15a1f877256f0cc3beff2d9949",
+        "bookwormStatus": [
+          [
+            "gnupg1 (PTS)",
+            "bookworm",
+            "1.4.23-1.1",
+            "vulnerable"
+          ],
+          [
+            "libgcrypt20 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.10.1-3+deb12u1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "libgcrypt direct ElGamal/RSA decryption protocol",
+      "rationale": "These reports require an application using the identified cryptographic operation/protocol. PostgreSQL authentication uses SCRAM and this public API exposes no libgcrypt encryption/decryption oracle; libgcrypt presence alone does not establish that consumer.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no direct ElGamal or libgcrypt RSA decryption service"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2019-1010022",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2019-1010022",
+        "fetched": true,
+        "pageSHA256": "f5d2c6a851cadd05298693fd8ad64ed31adf8814fd2b6cce99116835b033ad9c",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-not-security-issue",
+      "affectedComponent": "glibc hardening and diagnostic behaviour",
+      "rationale": "Debian records the upstream position that these reports are not security vulnerabilities. Their package entries remain visible rather than being presented as patched.",
+      "evidence": [
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2019-1010023",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2019-1010023",
+        "fetched": true,
+        "pageSHA256": "0d314116a9958b29cfbe8d3b17ebee829ab5d6014df06289e88608f8bf831021",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-not-security-issue",
+      "affectedComponent": "glibc hardening and diagnostic behaviour",
+      "rationale": "Debian records the upstream position that these reports are not security vulnerabilities. Their package entries remain visible rather than being presented as patched.",
+      "evidence": [
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2019-1010024",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2019-1010024",
+        "fetched": true,
+        "pageSHA256": "1a62eebef81ad70559ff938b6b691f6f8a62965520925f603b1c310950bfe64b",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-not-security-issue",
+      "affectedComponent": "glibc hardening and diagnostic behaviour",
+      "rationale": "Debian records the upstream position that these reports are not security vulnerabilities. Their package entries remain visible rather than being presented as patched.",
+      "evidence": [
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2019-1010025",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2019-1010025",
+        "fetched": true,
+        "pageSHA256": "f20ec52c7a7e6dfc03a4a9efbf3a9a6e1f0c9feabea33cfb0ca85f9c15e4d8df",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-not-security-issue",
+      "affectedComponent": "glibc hardening and diagnostic behaviour",
+      "rationale": "Debian records the upstream position that these reports are not security vulnerabilities. Their package entries remain visible rather than being presented as patched.",
+      "evidence": [
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2019-9192",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2019-9192",
+        "fetched": true,
+        "pageSHA256": "df8da4d2fff9b50a6475886ce8042d0fd667ee3815aa32c2130ead72e5cd3301",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "glibc recursive regular-expression patterns",
+      "rationale": "Public users cannot supply glibc regex patterns. The server uses its own SQL regex implementation; transitive libnuma regex is behind an unused affinity-string parser, while libkrb5 patterns originate in trusted local auth_to_local rules.",
+      "evidence": [
+        "primary-vendor-page",
+        "elf-library-inventory",
+        "regex-consumer-source",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no untrusted regex/affinity/local-auth-rule input",
+        "no LDAP/Kerberos authentication configuration"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2020-15719",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/openldap@2.5.13%2Bdfsg-5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2020-15719",
+        "fetched": true,
+        "pageSHA256": "829fc7a2425ece27c6becddc525fb3ba27bea2fe2386dedead2b754f7fa1c0a0",
+        "bookwormStatus": [
+          [
+            "openldap (PTS)",
+            "bookworm",
+            "2.5.13+dfsg-5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-disputed-protocol-behaviour",
+      "affectedComponent": "OpenLDAP service identity rules",
+      "rationale": "The primary distro notes record upstream RFC4513/RFC6125 applicability analysis. The public profile does not configure LDAP authentication.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no LDAP HBA authentication"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2021-45346",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/sqlite3@3.40.1-2%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2021-45346",
+        "fetched": true,
+        "pageSHA256": "2c0374cf63146b5bd1f3ca81cad0fc0b666182393fe01108dcd124d76e416e65",
+        "bookwormStatus": [
+          [
+            "sqlite3 (PTS)",
+            "bookworm",
+            "3.40.1-2+deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "SQLite SQL/database consumers",
+      "rationale": "The PostgreSQL server and operator clients have no SQLite dynamic dependency. Public SQL practice runs in the browser; this API stores bounded artifacts in PostgreSQL and exposes no server-side SQLite connection or database-file admission path.",
+      "evidence": [
+        "elf-library-inventory",
+        "public-runtime-boundary",
+        "primary-vendor-page"
+      ],
+      "conditions": [
+        "no server-side SQLite execution/import service",
+        "no untrusted extension loading"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2022-0563",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u4?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2022-0563",
+        "fetched": true,
+        "pageSHA256": "11f788f17b687b06a981d07e4428a2fcec16bfdc1347b47bb564f059efca66ef",
+        "bookwormStatus": [
+          [
+            "util-linux (PTS)",
+            "bookworm",
+            "2.38.1-5+deb12u3",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.38.1-5+deb12u4",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-debian-build",
+      "affectedComponent": "util-linux chfn/chsh/setpwnam",
+      "rationale": "Debian disables util-linux chfn/chsh. The installed commands come from src:shadow, not the affected util-linux implementation.",
+      "evidence": [
+        "primary-vendor-page",
+        "package-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2022-27943",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/gcc-12@12.2.0-14%2Bdeb12u1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2022-27943",
+        "fetched": true,
+        "pageSHA256": "1e1c1d0478df4448fe89d05496882e2d8293a98ff76d147f5b0a859f891feab8",
+        "bookwormStatus": [
+          [
+            "gcc-12 (PTS)",
+            "bookworm",
+            "12.2.0-14+deb12u1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "GCC libiberty Rust demangler",
+      "rationale": "Only GCC base/runtime libraries are installed. No compiler, binutils command or libiberty file is present.",
+      "evidence": [
+        "primary-vendor-page",
+        "component-presence",
+        "package-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2022-3219",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/gnupg2@2.2.40-1.1%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2022-3219",
+        "fetched": true,
+        "pageSHA256": "4018e1fcf743c566d05c30b90f6dd8b00e6ac7e43759e403cbfab19897c50a1f",
+        "bookwormStatus": [
+          [
+            "gnupg2 (PTS)",
+            "bookworm",
+            "2.2.40-1.1+deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "GnuPG untrusted key import",
+      "rationale": "No public request path imports OpenPGP keys or invokes gpg. Image-build signature verification consumes the pinned vendor source metadata, outside public application input.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no public OpenPGP key-processing service"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2023-31437",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/systemd@252.39-1~deb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2023-31437",
+        "fetched": true,
+        "pageSHA256": "bdc4307019fd37e793647fcda276a3ca4a2f60cb5d3bf7659791254933b96b46",
+        "bookwormStatus": [
+          [
+            "systemd (PTS)",
+            "bookworm",
+            "252.39-1~deb12u2",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "252.38-1~deb12u1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "systemd/tmpfiles/journal sealing services",
+      "rationale": "The image includes systemd libraries/tooling, but public Compose starts postgres, not systemd or journald. The application exposes no unit, tmpfiles, SELinux-context or journal-file import route.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no systemd/journald process or untrusted journal admission"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2023-31438",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/systemd@252.39-1~deb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2023-31438",
+        "fetched": true,
+        "pageSHA256": "e97c210b91bd1d7378c4e0a21757c63e2b17eb0c3dc0f11582057cc0180b390c",
+        "bookwormStatus": [
+          [
+            "systemd (PTS)",
+            "bookworm",
+            "252.39-1~deb12u2",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "252.38-1~deb12u1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "systemd/tmpfiles/journal sealing services",
+      "rationale": "The image includes systemd libraries/tooling, but public Compose starts postgres, not systemd or journald. The application exposes no unit, tmpfiles, SELinux-context or journal-file import route.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no systemd/journald process or untrusted journal admission"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2023-31439",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/systemd@252.39-1~deb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2023-31439",
+        "fetched": true,
+        "pageSHA256": "35b819b1da7cbe58acfa9b89a81bee0bd10980c595ac3580074fb8633fea6c57",
+        "bookwormStatus": [
+          [
+            "systemd (PTS)",
+            "bookworm",
+            "252.39-1~deb12u2",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "252.38-1~deb12u1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "systemd/tmpfiles/journal sealing services",
+      "rationale": "The image includes systemd libraries/tooling, but public Compose starts postgres, not systemd or journald. The application exposes no unit, tmpfiles, SELinux-context or journal-file import route.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no systemd/journald process or untrusted journal admission"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2023-31486",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/perl@5.36.0-7%2Bdeb12u4?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2023-31486",
+        "fetched": true,
+        "pageSHA256": "6f8feaee9a70e823ff19e5a60a24f4caed3efbc1d357578a0d21aec9988e5ac3",
+        "bookwormStatus": [
+          [
+            "libhttp-tiny-perl (PTS)",
+            "bookworm",
+            "0.082-2",
+            "vulnerable"
+          ],
+          [
+            "perl (PTS)",
+            "bookworm",
+            "5.36.0-7+deb12u3",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "5.36.0-7+deb12u4",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "Perl File::Temp/HTTP::Tiny",
+      "rationale": "Perl modules are installed as distro tooling, but the public service entrypoint is postgres and the server/client dynamic dependency graph contains no libperl. No request path invokes Perl tooling or accepts Perl programs.",
+      "evidence": [
+        "elf-library-inventory",
+        "public-runtime-boundary",
+        "package-inventory"
+      ],
+      "conditions": [
+        "no PL/Perl extension or Perl subprocess route"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2024-2236",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/libgcrypt20@1.10.1-3%2Bdeb12u1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2024-2236",
+        "fetched": true,
+        "pageSHA256": "c1b0fc638ac600010731eefd7180fb13d234309dac2897f6f13959cad8c2b337",
+        "bookwormStatus": [
+          [
+            "libgcrypt20 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.10.1-3+deb12u1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "libgcrypt direct ElGamal/RSA decryption protocol",
+      "rationale": "These reports require an application using the identified cryptographic operation/protocol. PostgreSQL authentication uses SCRAM and this public API exposes no libgcrypt encryption/decryption oracle; libgcrypt presence alone does not establish that consumer.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no direct ElGamal or libgcrypt RSA decryption service"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2024-26458",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2024-26458",
+        "fetched": true,
+        "pageSHA256": "52393fc642d9f5902daa58d59ca4a55918f27d7d90d8f532cde57df5c2b935c5",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "Kerberos GSS-RPC portmapper helper",
+      "rationale": "The identified RPC helper is in the absent GSS-RPC component; the vendor record also describes an unused code path.",
+      "evidence": [
+        "primary-vendor-page",
+        "package-inventory",
+        "elf-library-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2024-26461",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2024-26461",
+        "fetched": true,
+        "pageSHA256": "31b7e227b809ce7c70a4000f0040049981b66f78226b73f4053f946bfb65b0fe",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-reviewed-unreachable-api",
+      "affectedComponent": "Kerberos k5sealv3 cleanup",
+      "rationale": "The primary distro review records that the affected path cannot be triggered through API calls. The package is still recorded as vulnerable rather than claimed patched.",
+      "evidence": [
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2025-12863",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/libxml2@2.9.14%2Bdfsg-1.3~deb12u6%2Banalyst1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2025-12863",
+        "fetched": true,
+        "pageSHA256": "9a1af8b887a4db0573aeaa9fbee2bb54678ede1c1a6ac9641fc65d913d620aae",
+        "bookwormStatus": []
+      },
+      "disposition": "rejected-cve-record",
+      "affectedComponent": "CNA record state",
+      "rationale": "The official CVE record is REJECTED. The SQLite duplicate remains represented separately by CVE-2025-29088.",
+      "evidence": [
+        "official-cna-record"
+      ],
+      "conditions": [],
+      "riskWaiver": false,
+      "cnaRecord": {
+        "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/12xxx/CVE-2025-12863.json",
+        "sha256": "3a372b4329d6c6875c0c728dd1a0c9131acce92883dbe7bc6fe1bd02d4ab222a",
+        "state": "REJECTED"
+      }
+    },
+    {
+      "id": "CVE-2025-14104",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u4?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2025-14104",
+        "fetched": true,
+        "pageSHA256": "0cd74942109ad236e4720793c1f2e9d9242c4e53cfd08b08d0fdb88cbd8a4000",
+        "bookwormStatus": [
+          [
+            "util-linux (PTS)",
+            "bookworm",
+            "2.38.1-5+deb12u3",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.38.1-5+deb12u4",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-debian-build",
+      "affectedComponent": "util-linux chfn/chsh/setpwnam",
+      "rationale": "Debian disables util-linux chfn/chsh. The installed commands come from src:shadow, not the affected util-linux implementation.",
+      "evidence": [
+        "primary-vendor-page",
+        "package-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2025-27587",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/openssl@3.0.22-1~deb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2025-27587",
+        "fetched": true,
+        "pageSHA256": "1c53db22b373fcb32be858733fe1fc261876560e6c67b7e9d966db810a6c1bde",
+        "bookwormStatus": [
+          [
+            "openssl (PTS)",
+            "bookworm",
+            "3.0.20-1~deb12u2",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "3.0.22-1~deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-architecture",
+      "affectedComponent": "LEON3/PowerPC/Power8-specific code",
+      "rationale": "The cited advisory is architecture-specific; this exact image is Linux arm64. This is not a disposition for every future platform.",
+      "evidence": [
+        "image-architecture",
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2025-29088",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/sqlite3@3.40.1-2%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2025-29088",
+        "fetched": true,
+        "pageSHA256": "29b2b8b044e0c32729328c73868844cfc33206cc01691f8173542a01950cd010",
+        "bookwormStatus": [
+          [
+            "sqlite3 (PTS)",
+            "bookworm",
+            "3.40.1-2+deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "SQLite SQL/database consumers",
+      "rationale": "The PostgreSQL server and operator clients have no SQLite dynamic dependency. Public SQL practice runs in the browser; this API stores bounded artifacts in PostgreSQL and exposes no server-side SQLite connection or database-file admission path.",
+      "evidence": [
+        "elf-library-inventory",
+        "public-runtime-boundary",
+        "primary-vendor-page"
+      ],
+      "conditions": [
+        "no server-side SQLite execution/import service",
+        "no untrusted extension loading"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2025-52099",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/sqlite3@3.40.1-2%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2025-52099",
+        "fetched": true,
+        "pageSHA256": "0e319ac616c6aa3b8ec28241a521837640ab152da8f5f892486963ad3e29c6d3",
+        "bookwormStatus": []
+      },
+      "disposition": "rejected-cve-record",
+      "affectedComponent": "CNA record state",
+      "rationale": "The official CVE record is REJECTED. The SQLite duplicate remains represented separately by CVE-2025-29088.",
+      "evidence": [
+        "official-cna-record"
+      ],
+      "conditions": [],
+      "riskWaiver": false,
+      "cnaRecord": {
+        "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2025/52xxx/CVE-2025-52099.json",
+        "sha256": "13ba76eae901a8a8d7a135aea7222d89c3f8c6dd3cd1bb2d629e67b03aa63539",
+        "state": "REJECTED"
+      }
+    },
+    {
+      "id": "CVE-2025-5278",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/coreutils@9.1-1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2025-5278",
+        "fetched": true,
+        "pageSHA256": "c96afff5a12d851ddedb174c7838c337d396926897275405ba50e250f49a5a21",
+        "bookwormStatus": [
+          [
+            "coreutils (PTS)",
+            "bookworm",
+            "9.1-1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "GNU sort/diff3/uniq/unexpand command input",
+      "rationale": "These findings require the affected CLI parser and attacker-controlled command options/input. Public API handlers execute parameterized database operations; no request invokes these commands.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no user-controlled OS command invocation"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2025-70873",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/sqlite3@3.40.1-2%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2025-70873",
+        "fetched": true,
+        "pageSHA256": "cd3599590024d5be5ffa6881af717ee992822403c6a1855187c43cf30b28f9f0",
+        "bookwormStatus": [
+          [
+            "sqlite3 (PTS)",
+            "bookworm",
+            "3.40.1-2+deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-debian-build",
+      "affectedComponent": "SQLite zipfile extension",
+      "rationale": "Debian explicitly does not build the SQLite zipfile extension. Other SQLite findings are reviewed separately.",
+      "evidence": [
+        "primary-vendor-page",
+        "sqlite-zipfile-build-note"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-102473",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/dash@0.5.12-2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-102473",
+        "fetched": true,
+        "pageSHA256": "c281b8690e2de9f9cfb82e884bc9719c1e6284e582042e647569d5f6fb6b94bb",
+        "bookwormStatus": [
+          [
+            "dash (PTS)",
+            "bookworm",
+            "0.5.12-2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "dash shell program parsing",
+      "rationale": "The container contains a shell for fixed operator/bootstrap scripts. Public inputs are not shell programs or shell-interpolated command text.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no shell-evaluation endpoint"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-102474",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/dash@0.5.12-2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-102474",
+        "fetched": true,
+        "pageSHA256": "2b5d0f4f2026f8f5d2c910cc6928526b1f89bfd6feee1a4d1a18ba1c977a4b14",
+        "bookwormStatus": [
+          [
+            "dash (PTS)",
+            "bookworm",
+            "0.5.12-2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "dash shell program parsing",
+      "rationale": "The container contains a shell for fixed operator/bootstrap scripts. Public inputs are not shell programs or shell-interpolated command text.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no shell-evaluation endpoint"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-11850",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-11850",
+        "fetched": true,
+        "pageSHA256": "c8733eb11d3228a583e5d95de89e5c1ffc555e7cd5380d6aac2092f53ab3567d",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-not-security-issue",
+      "affectedComponent": "Kerberos local library behaviour",
+      "rationale": "The primary distro review records no security-boundary crossing for this specific report.",
+      "evidence": [
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-11979",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/libxml2@2.9.14%2Bdfsg-1.3~deb12u6%2Banalyst1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-11979",
+        "fetched": true,
+        "pageSHA256": "9743d55b3399026e42981db807000a159458f648a9490596d7d7b9dd5e59a0ba",
+        "bookwormStatus": [
+          [
+            "libxml2 (PTS)",
+            "bookworm",
+            "2.9.14+dfsg-1.3~deb12u6",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.9.14+dfsg-1.3~deb12u4",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-not-security-issue",
+      "affectedComponent": "libxml2 API misuse report",
+      "rationale": "The primary distro record reports the upstream decision that this is not a security issue. No claim is made that every libxml2 finding is fixed.",
+      "evidence": [
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-129483",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/cyrus-sasl2@2.1.28%2Bdfsg-10%2Bdeb12u1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-129483",
+        "fetched": true,
+        "pageSHA256": "649e8a5ffc424961e0ff251bb7e683b20104d7c3109804b6f6251050236bf771",
+        "bookwormStatus": [
+          [
+            "cyrus-sasl2 (PTS)",
+            "bookworm",
+            "2.1.28+dfsg-10",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.1.28+dfsg-10+deb12u1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-debian-build",
+      "affectedComponent": "Cyrus SASL SRP mechanism",
+      "rationale": "Debian builds Cyrus SASL with SRP disabled; the installed mechanisms package is the database backend.",
+      "evidence": [
+        "primary-vendor-page",
+        "package-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-13573",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/llvm-toolchain-19@1%3A19.1.7-3~deb12u1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-13573",
+        "fetched": true,
+        "pageSHA256": "d3e642397d97b655ad75e50fb129c4d20b730ab196792ead6876170505774af8",
+        "bookwormStatus": [
+          [
+            "llvm-toolchain-19 (PTS)",
+            "bookworm",
+            "1:19.1.7-3~deb12u1",
+            "vulnerable"
+          ],
+          [
+            "llvm-toolchain-22 (PTS)",
+            "bookworm (security)",
+            "1:22.1.8-1~deb12u1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "LLVM bitcode/IR loader",
+      "rationale": "The reports concern externally supplied LLVM input. Public users cannot supply LLVM bitcode, load native extensions or submit raw server SQL. Query plans originate from fixed application statements.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no untrusted bitcode/native extension admission",
+        "no arbitrary server SQL"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-13574",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/llvm-toolchain-19@1%3A19.1.7-3~deb12u1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-13574",
+        "fetched": true,
+        "pageSHA256": "ba602c3b724bcff4895426c4646ad4f567feba4a54b6f7f7b97104b47e88761e",
+        "bookwormStatus": [
+          [
+            "llvm-toolchain-19 (PTS)",
+            "bookworm",
+            "1:19.1.7-3~deb12u1",
+            "vulnerable"
+          ],
+          [
+            "llvm-toolchain-22 (PTS)",
+            "bookworm (security)",
+            "1:22.1.8-1~deb12u1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "LLVM bitcode/IR loader",
+      "rationale": "The reports concern externally supplied LLVM input. Public users cannot supply LLVM bitcode, load native extensions or submit raw server SQL. Query plans originate from fixed application statements.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no untrusted bitcode/native extension admission",
+        "no arbitrary server SQL"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-137898",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/pam@1.5.2-6%2Bdeb12u3?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-137898",
+        "fetched": true,
+        "pageSHA256": "3c40bbdc36a9fab0f785cc8a21d8749ed671d3ad240a122e5b2eec1c782d5654",
+        "bookwormStatus": [
+          [
+            "pam (PTS)",
+            "bookworm",
+            "1.5.2-6+deb12u2",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "1.5.2-6+deb12u3",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-debian-build",
+      "affectedComponent": "PAM libeconf handler",
+      "rationale": "Debian does not build PAM with libeconf runtime support, and no libeconf file was found in the exact image.",
+      "evidence": [
+        "primary-vendor-page",
+        "component-presence"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-19617",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/lvm2@2.03.16-2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-19617",
+        "fetched": true,
+        "pageSHA256": "7da794fe3e1e8be12a0151541fbe3853a78bcdd05dafe6aca1928c202964a1ae",
+        "bookwormStatus": [
+          [
+            "lvm2 (PTS)",
+            "bookworm",
+            "2.03.16-2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "LVM/libdevmapper metadata parser",
+      "rationale": "The public service does not manage logical volumes or admit LVM metadata; the container has no SYS_ADMIN capability or device-management endpoint.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no LVM metadata/volume management service"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-22185",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/openldap@2.5.13%2Bdfsg-5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-22185",
+        "fetched": true,
+        "pageSHA256": "8587d7704e50d504a38063121821eb17b63440f6c276134aaf61ae997ea5d846",
+        "bookwormStatus": [
+          [
+            "lmdb (PTS)",
+            "bookworm",
+            "0.9.24-1",
+            "vulnerable"
+          ],
+          [
+            "openldap (PTS)",
+            "bookworm",
+            "2.5.13+dfsg-5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "OpenLDAP-bundled LMDB mdb_load",
+      "rationale": "The distro OpenLDAP package does not build mdb_load.c; the executable is absent from the image.",
+      "evidence": [
+        "primary-vendor-page",
+        "component-presence"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-53910",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/diffutils@1%3A3.8-4?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-53910",
+        "fetched": true,
+        "pageSHA256": "009545bf64b158c2248f736c6ea2fb67f566d09904891681f94a324012161425",
+        "bookwormStatus": [
+          [
+            "diffutils (PTS)",
+            "bookworm",
+            "1:3.8-4",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "GNU sort/diff3/uniq/unexpand command input",
+      "rationale": "These findings require the affected CLI parser and attacker-controlled command options/input. Public API handlers execute parameterized database operations; no request invokes these commands.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no user-controlled OS command invocation"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-56391",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/coreutils@9.1-1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-56391",
+        "fetched": true,
+        "pageSHA256": "fbb23c52ed4e8476cf012deaee7a642aede63f85f8885bb187cfffc6d8af0be1",
+        "bookwormStatus": [
+          [
+            "coreutils (PTS)",
+            "bookworm",
+            "9.1-1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "GNU sort/diff3/uniq/unexpand command input",
+      "rationale": "These findings require the affected CLI parser and attacker-controlled command options/input. Public API handlers execute parameterized database operations; no request invokes these commands.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no user-controlled OS command invocation"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-56392",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/coreutils@9.1-1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-56392",
+        "fetched": true,
+        "pageSHA256": "721c7f1fb3516bc383b66e029019195ad1235af599665305e249e8553ad38129",
+        "bookwormStatus": [
+          [
+            "coreutils (PTS)",
+            "bookworm",
+            "9.1-1",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "GNU sort/diff3/uniq/unexpand command input",
+      "rationale": "These findings require the affected CLI parser and attacker-controlled command options/input. Public API handlers execute parameterized database operations; no request invokes these commands.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no user-controlled OS command invocation"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-67693",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/gnutls28@3.7.9-2%2Bdeb12u7?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-67693",
+        "fetched": true,
+        "pageSHA256": "273214698fc8d0baa070898a60a23f926065263de54e3d250d14a951e0d460b6",
+        "bookwormStatus": [
+          [
+            "gnutls28 (PTS)",
+            "bookworm, bookworm (security)",
+            "3.7.9-2+deb12u7",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-not-security-issue",
+      "affectedComponent": "GnuTLS trust-boundary policy reports",
+      "rationale": "Debian records the GnuTLS upstream security-policy decision for these specific IDs. This is a vendor disposition, not a generic suppression of certificate validation findings.",
+      "evidence": [
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-88647",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/gnutls28@3.7.9-2%2Bdeb12u7?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-88647",
+        "fetched": true,
+        "pageSHA256": "6949355e09b72bffeb4fed8dc22e8e3ec117ed7f4a6c887f8d2cedd9408779f4",
+        "bookwormStatus": [
+          [
+            "gnutls28 (PTS)",
+            "bookworm, bookworm (security)",
+            "3.7.9-2+deb12u7",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-not-security-issue",
+      "affectedComponent": "GnuTLS trust-boundary policy reports",
+      "rationale": "Debian records the GnuTLS upstream security-policy decision for these specific IDs. This is a vendor disposition, not a generic suppression of certificate validation findings.",
+      "evidence": [
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-88648",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/gnutls28@3.7.9-2%2Bdeb12u7?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-88648",
+        "fetched": true,
+        "pageSHA256": "9043475da91351736a7b2ca45e7b801aacaf1ce319984a973ec8f698ba8d6ae6",
+        "bookwormStatus": [
+          [
+            "gnutls28 (PTS)",
+            "bookworm, bookworm (security)",
+            "3.7.9-2+deb12u7",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-not-security-issue",
+      "affectedComponent": "GnuTLS trust-boundary policy reports",
+      "rationale": "Debian records the GnuTLS upstream security-policy decision for these specific IDs. This is a vendor disposition, not a generic suppression of certificate validation findings.",
+      "evidence": [
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-95184",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/gnutls28@3.7.9-2%2Bdeb12u7?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-95184",
+        "fetched": true,
+        "pageSHA256": "eb43c49020c9e70e0ed9cf51671cd06301ea344ec0e357170b0967530959b383",
+        "bookwormStatus": [
+          [
+            "gnutls28 (PTS)",
+            "bookworm, bookworm (security)",
+            "3.7.9-2+deb12u7",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-not-security-issue",
+      "affectedComponent": "GnuTLS trust-boundary policy reports",
+      "rationale": "Debian records the GnuTLS upstream security-policy decision for these specific IDs. This is a vendor disposition, not a generic suppression of certificate validation findings.",
+      "evidence": [
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-95209",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/gnutls28@3.7.9-2%2Bdeb12u7?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-95209",
+        "fetched": true,
+        "pageSHA256": "4def1f1e30f86d93e5ee0eca5265393fc7776880fa81d48716672a12be98a7a6",
+        "bookwormStatus": []
+      },
+      "disposition": "rejected-cve-record",
+      "affectedComponent": "CNA record state",
+      "rationale": "The official CVE record is REJECTED. The SQLite duplicate remains represented separately by CVE-2025-29088.",
+      "evidence": [
+        "official-cna-record"
+      ],
+      "conditions": [],
+      "riskWaiver": false,
+      "cnaRecord": {
+        "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/95xxx/CVE-2026-95209.json",
+        "sha256": "3ac3cb8550cb37a1a60728e4986bdaa79ffe6a44e284ef9f69e245aed9287e8e",
+        "state": "REJECTED"
+      }
+    },
+    {
+      "id": "CVE-2026-95210",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/gnutls28@3.7.9-2%2Bdeb12u7?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-95210",
+        "fetched": true,
+        "pageSHA256": "703468bbfc633231e652e5da4a69e7cfbd08938796acfbd34587c3ec7695b44b",
+        "bookwormStatus": [
+          [
+            "gnutls28 (PTS)",
+            "bookworm, bookworm (security)",
+            "3.7.9-2+deb12u7",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "vendor-not-security-issue",
+      "affectedComponent": "GnuTLS trust-boundary policy reports",
+      "rationale": "Debian records the GnuTLS upstream security-policy decision for these specific IDs. This is a vendor disposition, not a generic suppression of certificate validation findings.",
+      "evidence": [
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-145577",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/sqlite3@3.40.1-2%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-145577",
+        "fetched": true,
+        "pageSHA256": "8e1dd0b1c04b9caf4977886ffb6eafc3818d72b73bc26f8f454cb3e2f6ba493c",
+        "bookwormStatus": [
+          [
+            "sqlite3 (PTS)",
+            "bookworm",
+            "3.40.1-2+deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "SQLite SQL/database consumers",
+      "rationale": "The PostgreSQL server and operator clients have no SQLite dynamic dependency. Public SQL practice runs in the browser; this API stores bounded artifacts in PostgreSQL and exposes no server-side SQLite connection or database-file admission path.",
+      "evidence": [
+        "elf-library-inventory",
+        "public-runtime-boundary",
+        "primary-vendor-page"
+      ],
+      "conditions": [
+        "no server-side SQLite execution/import service",
+        "no untrusted extension loading"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-95818",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-95818",
+        "fetched": true,
+        "pageSHA256": "3ffc684f3523bc16c5354be2de503c3930a93c3015e001f739bafff9f05fdecd",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "glibc privileged loader RPATH expansion",
+      "rationale": "The scenario requires local execution/control of privileged ELF/library paths. The API exposes neither ELF uploads nor shell execution; the service uses read-only images and no-new-privileges. This is a scope boundary, not a glibc patch claim.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "read-only image and no-new-privileges",
+        "no user-controlled privileged ELF execution"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-100290",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-100290",
+        "fetched": true,
+        "pageSHA256": "b427b98591c666d04cf03161c8099ec2a14d31172443c18ec7c611a15efe862c",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "affectedComponent": "glibc regex allocation-failure cleanup",
+      "rationale": "PostgreSQL uses its own SQL regex implementation. Its NUMA imports do not enter the affinity-string regex resolver; Kerberos local-auth regex rules are not configured by public inputs. The supported HTTP routes expose neither glibc regex selectors nor arbitrary server SQL. This does not claim that linked glibc/Kerberos libraries were patched.",
+      "evidence": [
+        "primary-vendor-page",
+        "elf-library-inventory",
+        "bound-public-source-contract",
+        "operator-public-database-boundary-mutation-tests"
+      ],
+      "conditions": [
+        "PostgreSQL has no published host port and no supported untrusted direct DB-wire interface.",
+        "API DSN is exactly the generated analyst_app connection with gssencmode=disable&client_encoding=UTF8; no PG* environment selectors.",
+        "Public operations use source-bound parameterized SQL; users cannot provide SQL, SET, DSNs, native extensions or server outbound URLs.",
+        "LC_ALL=C.UTF-8 and one fixed jit=off argument are enforced; Customer/media/XLSX stay disabled.",
+        "No added Kerberos/LDAP configuration, keytab, credential-cache or affinity-string input is mounted or exposed."
+      ],
+      "riskWaiver": false,
+      "componentVulnerable": true,
+      "acceptedBoundedReview": true,
+      "outsideClaim": [
+        "Untrusted direct PostgreSQL wire clients",
+        "Lateral access after API, host or internal-service compromise",
+        "Operator-enabled SQL, GSS/LDAP, encoding or native-extension features"
+      ]
+    },
+    {
+      "id": "CVE-2026-145112",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-145112",
+        "fetched": true,
+        "pageSHA256": "0da58a5fae3b3d956362bae10e60e95e25bcf38c9c3e011594389f9eb5e63d9c",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "affectedComponent": "glibc regex allocation-failure cleanup",
+      "rationale": "PostgreSQL uses its own SQL regex implementation. Its NUMA imports do not enter the affinity-string regex resolver; Kerberos local-auth regex rules are not configured by public inputs. The supported HTTP routes expose neither glibc regex selectors nor arbitrary server SQL. This does not claim that linked glibc/Kerberos libraries were patched.",
+      "evidence": [
+        "primary-vendor-page",
+        "elf-library-inventory",
+        "bound-public-source-contract",
+        "operator-public-database-boundary-mutation-tests"
+      ],
+      "conditions": [
+        "PostgreSQL has no published host port and no supported untrusted direct DB-wire interface.",
+        "API DSN is exactly the generated analyst_app connection with gssencmode=disable&client_encoding=UTF8; no PG* environment selectors.",
+        "Public operations use source-bound parameterized SQL; users cannot provide SQL, SET, DSNs, native extensions or server outbound URLs.",
+        "LC_ALL=C.UTF-8 and one fixed jit=off argument are enforced; Customer/media/XLSX stay disabled.",
+        "No added Kerberos/LDAP configuration, keytab, credential-cache or affinity-string input is mounted or exposed."
+      ],
+      "riskWaiver": false,
+      "componentVulnerable": true,
+      "acceptedBoundedReview": true,
+      "outsideClaim": [
+        "Untrusted direct PostgreSQL wire clients",
+        "Lateral access after API, host or internal-service compromise",
+        "Operator-enabled SQL, GSS/LDAP, encoding or native-extension features"
+      ]
+    },
+    {
+      "id": "CVE-2026-97399",
+      "severity": "LOW",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-97399",
+        "fetched": true,
+        "pageSHA256": "c5fc40bf429e6a6fab6a8123ea552b0161b2709be4ad76a4a72f63a6e4ac3daf",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-architecture",
+      "affectedComponent": "LEON3/PowerPC/Power8-specific code",
+      "rationale": "The cited advisory is architecture-specific; this exact image is Linux arm64. This is not a disposition for every future platform.",
+      "evidence": [
+        "image-architecture",
+        "primary-vendor-page"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2025-45582",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/tar@1.34%2Bdfsg-1.2%2Bdeb12u1?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2025-45582",
+        "fetched": true,
+        "pageSHA256": "90361f70e185e0d51c6f5b907c33a88419b0284abfb9819dc87dab4d5a3aae20",
+        "bookwormStatus": []
+      },
+      "disposition": "vendor-documented-archive-behaviour",
+      "affectedComponent": "GNU tar extraction semantics",
+      "rationale": "The primary distro/upstream record describes documented behaviour. Public imports accept bounded JSON/CSV and expose no tar extraction route.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no untrusted archive extraction route"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-145576",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/sqlite3@3.40.1-2%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-145576",
+        "fetched": true,
+        "pageSHA256": "275f11e158cf1d7fe767c36e1040f0f36df487ae3bc49600fb7523f42604b9f1",
+        "bookwormStatus": [
+          [
+            "sqlite3 (PTS)",
+            "bookworm",
+            "3.40.1-2+deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-debian-build",
+      "affectedComponent": "SQLite zipfile extension",
+      "rationale": "Debian explicitly does not build the SQLite zipfile extension. Other SQLite findings are reviewed separately.",
+      "evidence": [
+        "primary-vendor-page",
+        "sqlite-zipfile-build-note"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-112315",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-112315",
+        "fetched": true,
+        "pageSHA256": "b9b64da435f51e9f7a91818421087198c6b420c4b33bbb3fab81646e17bfac7b",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "KDC/kadmind/GSS-RPC administration service",
+      "rationale": "The vendor identifies KDC or kadmind administration/RPC paths. The corresponding executables and GSS-RPC/KDB administration libraries are not installed. GSS client-library findings are handled separately.",
+      "evidence": [
+        "mit-krb5-advisory",
+        "component-presence",
+        "package-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-112317",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-112317",
+        "fetched": true,
+        "pageSHA256": "c52958747da948526dfd76757deedcbb1a84956545e6e41fe3611d95ee52899a",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "KDC/kadmind/GSS-RPC administration service",
+      "rationale": "The vendor identifies KDC or kadmind administration/RPC paths. The corresponding executables and GSS-RPC/KDB administration libraries are not installed. GSS client-library findings are handled separately.",
+      "evidence": [
+        "mit-krb5-advisory",
+        "component-presence",
+        "package-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-95690",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/openssl@3.0.22-1~deb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-95690",
+        "fetched": true,
+        "pageSHA256": "2ab03bb19aa03ba6907ddd49109242746752c58b39f5a1bea7eb86d0f05e260c",
+        "bookwormStatus": [
+          [
+            "openssl (PTS)",
+            "bookworm",
+            "3.0.20-1~deb12u2",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "3.0.22-1~deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "OpenSSL DTLS fragment reassembly",
+      "rationale": "PostgreSQL and the public API expose TCP/HTTP interfaces, not DTLS. No direct DTLS API import was found in the inspected server/operator-client dependency graph.",
+      "evidence": [
+        "primary-vendor-page",
+        "elf-library-inventory",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no DTLS consumer/service"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-121481",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/openssl@3.0.22-1~deb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-121481",
+        "fetched": true,
+        "pageSHA256": "82d38cc401bf29f96fe0ff45e8af2dfc2f550e0c5ea2e89ab35ea0cd249ba0dd",
+        "bookwormStatus": [
+          [
+            "openssl (PTS)",
+            "bookworm",
+            "3.0.20-1~deb12u2",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "3.0.22-1~deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "OpenSSL EVP_EncodeBlock with near-INT_MAX length",
+      "rationale": "No direct EVP_EncodeBlock import was found in the inspected consumer graph. API inputs are bounded below one MiB and no public operation supplies an OpenSSL base64 buffer near INT_MAX.",
+      "evidence": [
+        "primary-vendor-page",
+        "elf-library-inventory",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "bounded request/artifact sizes",
+        "no near-INT_MAX EVP_EncodeBlock caller"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-121757",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-121757",
+        "fetched": true,
+        "pageSHA256": "adac2394cd2e4a2a58b60596841baeeb8893b3c36f259b5fc99d575976b822dc",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "affectedComponent": "glibc iconv legacy-encoding converters",
+      "rationale": "The affected paths require specific legacy encoding conversions. Public transport is decoded as UTF-8, the fixed DB DSN sets client_encoding=UTF8, and LC_ALL is C.UTF-8. No supported route supplies native XML SQL or encoding/DSN selectors; diagram text is stored as data. The vulnerable converter modules remain in the image.",
+      "evidence": [
+        "primary-vendor-page",
+        "elf-library-inventory",
+        "bound-public-source-contract",
+        "operator-public-database-boundary-mutation-tests"
+      ],
+      "conditions": [
+        "PostgreSQL has no published host port and no supported untrusted direct DB-wire interface.",
+        "API DSN is exactly the generated analyst_app connection with gssencmode=disable&client_encoding=UTF8; no PG* environment selectors.",
+        "Public operations use source-bound parameterized SQL; users cannot provide SQL, SET, DSNs, native extensions or server outbound URLs.",
+        "LC_ALL=C.UTF-8 and one fixed jit=off argument are enforced; Customer/media/XLSX stay disabled.",
+        "No added Kerberos/LDAP configuration, keytab, credential-cache or affinity-string input is mounted or exposed."
+      ],
+      "riskWaiver": false,
+      "componentVulnerable": true,
+      "acceptedBoundedReview": true,
+      "outsideClaim": [
+        "Untrusted direct PostgreSQL wire clients",
+        "Lateral access after API, host or internal-service compromise",
+        "Operator-enabled SQL, GSS/LDAP, encoding or native-extension features"
+      ]
+    },
+    {
+      "id": "CVE-2026-124024",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-124024",
+        "fetched": true,
+        "pageSHA256": "6af97250d408bbfb4b6c46c73066a3c855370752363c270807635399837db4c4",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "affectedComponent": "glibc iconv legacy-encoding converters",
+      "rationale": "The affected paths require specific legacy encoding conversions. Public transport is decoded as UTF-8, the fixed DB DSN sets client_encoding=UTF8, and LC_ALL is C.UTF-8. No supported route supplies native XML SQL or encoding/DSN selectors; diagram text is stored as data. The vulnerable converter modules remain in the image.",
+      "evidence": [
+        "primary-vendor-page",
+        "elf-library-inventory",
+        "bound-public-source-contract",
+        "operator-public-database-boundary-mutation-tests"
+      ],
+      "conditions": [
+        "PostgreSQL has no published host port and no supported untrusted direct DB-wire interface.",
+        "API DSN is exactly the generated analyst_app connection with gssencmode=disable&client_encoding=UTF8; no PG* environment selectors.",
+        "Public operations use source-bound parameterized SQL; users cannot provide SQL, SET, DSNs, native extensions or server outbound URLs.",
+        "LC_ALL=C.UTF-8 and one fixed jit=off argument are enforced; Customer/media/XLSX stay disabled.",
+        "No added Kerberos/LDAP configuration, keytab, credential-cache or affinity-string input is mounted or exposed."
+      ],
+      "riskWaiver": false,
+      "componentVulnerable": true,
+      "acceptedBoundedReview": true,
+      "outsideClaim": [
+        "Untrusted direct PostgreSQL wire clients",
+        "Lateral access after API, host or internal-service compromise",
+        "Operator-enabled SQL, GSS/LDAP, encoding or native-extension features"
+      ]
+    },
+    {
+      "id": "CVE-2026-86805",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/glibc@2.36-9%2Bdeb12u15?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-86805",
+        "fetched": true,
+        "pageSHA256": "997f061e0268ef977b86a24468b936c443ce9e13cc4b3d0d7a40581605508e7d",
+        "bookwormStatus": [
+          [
+            "glibc (PTS)",
+            "bookworm",
+            "2.36-9+deb12u14",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "2.36-9+deb12u15",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "glibc privileged loader RPATH expansion",
+      "rationale": "The scenario requires local execution/control of privileged ELF/library paths. The API exposes neither ELF uploads nor shell execution; the service uses read-only images and no-new-privileges. This is a scope boundary, not a glibc patch claim.",
+      "evidence": [
+        "primary-vendor-page",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "read-only image and no-new-privileges",
+        "no user-controlled privileged ELF execution"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-112316",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-112316",
+        "fetched": true,
+        "pageSHA256": "f5351be19cdd902ff451605dd73a804c5925ce3770274ed684d016e1fba04cc9",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "KDC/kadmind/GSS-RPC administration service",
+      "rationale": "The vendor identifies KDC or kadmind administration/RPC paths. The corresponding executables and GSS-RPC/KDB administration libraries are not installed. GSS client-library findings are handled separately.",
+      "evidence": [
+        "mit-krb5-advisory",
+        "component-presence",
+        "package-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-112318",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-112318",
+        "fetched": true,
+        "pageSHA256": "e3dbf1e695f4922bc641147bbb0bcfb2db58d08dee7e564076081f06d20a5f00",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "KDC/kadmind/GSS-RPC administration service",
+      "rationale": "The vendor identifies KDC or kadmind administration/RPC paths. The corresponding executables and GSS-RPC/KDB administration libraries are not installed. GSS client-library findings are handled separately.",
+      "evidence": [
+        "mit-krb5-advisory",
+        "component-presence",
+        "package-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-112319",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/krb5@1.20.1-2%2Bdeb12u5?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-112319",
+        "fetched": true,
+        "pageSHA256": "6598a232e09a4d8db9534c833762755aacb68246c4aab09abf998e9e68a9af01",
+        "bookwormStatus": [
+          [
+            "krb5 (PTS)",
+            "bookworm, bookworm (security)",
+            "1.20.1-2+deb12u5",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-applicable-component-absent",
+      "affectedComponent": "KDC/kadmind/GSS-RPC administration service",
+      "rationale": "The vendor identifies KDC or kadmind administration/RPC paths. The corresponding executables and GSS-RPC/KDB administration libraries are not installed. GSS client-library findings are handled separately.",
+      "evidence": [
+        "mit-krb5-advisory",
+        "component-presence",
+        "package-inventory"
+      ],
+      "conditions": [],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-120666",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/openssl@3.0.22-1~deb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-120666",
+        "fetched": true,
+        "pageSHA256": "ec22d7f5442f82d2104dfa839d59f3d1e05c13f279ceab883721e62a78ab9187",
+        "bookwormStatus": [
+          [
+            "openssl (PTS)",
+            "bookworm",
+            "3.0.20-1~deb12u2",
+            "vulnerable"
+          ],
+          [
+            "",
+            "bookworm (security)",
+            "3.0.22-1~deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "OpenSSL AES-SIV late additional-authenticated-data call order",
+      "rationale": "The upstream advisory limits this issue to a specific AES-SIV caller sequence and explicitly excludes OpenSSL TLS/QUIC/CMS consumers. This public profile supplies no AES-SIV encryption/decryption API.",
+      "evidence": [
+        "openssl-advisory-20261201",
+        "public-runtime-boundary"
+      ],
+      "conditions": [
+        "no custom AES-SIV consumer"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-119371",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/sqlite3@3.40.1-2%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-119371",
+        "fetched": true,
+        "pageSHA256": "c5f6ceca2dd6bfe57728cf7d22af89ffc110f153924a721933a35545a27ce74c",
+        "bookwormStatus": [
+          [
+            "sqlite3 (PTS)",
+            "bookworm",
+            "3.40.1-2+deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "SQLite SQL/database consumers",
+      "rationale": "The PostgreSQL server and operator clients have no SQLite dynamic dependency. Public SQL practice runs in the browser; this API stores bounded artifacts in PostgreSQL and exposes no server-side SQLite connection or database-file admission path.",
+      "evidence": [
+        "elf-library-inventory",
+        "public-runtime-boundary",
+        "primary-vendor-page"
+      ],
+      "conditions": [
+        "no server-side SQLite execution/import service",
+        "no untrusted extension loading"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-119372",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/sqlite3@3.40.1-2%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-119372",
+        "fetched": true,
+        "pageSHA256": "52119ef091c06e6cbbe852bb632ee5b5e17c14d7079cb46a0f63bdea25bcec8b",
+        "bookwormStatus": [
+          [
+            "sqlite3 (PTS)",
+            "bookworm",
+            "3.40.1-2+deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "SQLite SQL/database consumers",
+      "rationale": "The PostgreSQL server and operator clients have no SQLite dynamic dependency. Public SQL practice runs in the browser; this API stores bounded artifacts in PostgreSQL and exposes no server-side SQLite connection or database-file admission path.",
+      "evidence": [
+        "elf-library-inventory",
+        "public-runtime-boundary",
+        "primary-vendor-page"
+      ],
+      "conditions": [
+        "no server-side SQLite execution/import service",
+        "no untrusted extension loading"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-119375",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/sqlite3@3.40.1-2%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-119375",
+        "fetched": true,
+        "pageSHA256": "a0479c19ec0f43c9e8eb00aea8613d4b040bcdbe7b58e780db183f3fd0cdddd0",
+        "bookwormStatus": [
+          [
+            "sqlite3 (PTS)",
+            "bookworm",
+            "3.40.1-2+deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "SQLite SQL/database consumers",
+      "rationale": "The PostgreSQL server and operator clients have no SQLite dynamic dependency. Public SQL practice runs in the browser; this API stores bounded artifacts in PostgreSQL and exposes no server-side SQLite connection or database-file admission path.",
+      "evidence": [
+        "elf-library-inventory",
+        "public-runtime-boundary",
+        "primary-vendor-page"
+      ],
+      "conditions": [
+        "no server-side SQLite execution/import service",
+        "no untrusted extension loading"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-119376",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/sqlite3@3.40.1-2%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-119376",
+        "fetched": true,
+        "pageSHA256": "fb7defe38d995921b45f02b84e152688ce91b1c3fd9353f29027541fa99858d8",
+        "bookwormStatus": [
+          [
+            "sqlite3 (PTS)",
+            "bookworm",
+            "3.40.1-2+deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "SQLite SQL/database consumers",
+      "rationale": "The PostgreSQL server and operator clients have no SQLite dynamic dependency. Public SQL practice runs in the browser; this API stores bounded artifacts in PostgreSQL and exposes no server-side SQLite connection or database-file admission path.",
+      "evidence": [
+        "elf-library-inventory",
+        "public-runtime-boundary",
+        "primary-vendor-page"
+      ],
+      "conditions": [
+        "no server-side SQLite execution/import service",
+        "no untrusted extension loading"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-119378",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/sqlite3@3.40.1-2%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-119378",
+        "fetched": true,
+        "pageSHA256": "d040da33276fa856c86ae98d13cdb54d4a892f4b348f205f21b110eccd578953",
+        "bookwormStatus": [
+          [
+            "sqlite3 (PTS)",
+            "bookworm",
+            "3.40.1-2+deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "SQLite SQL/database consumers",
+      "rationale": "The PostgreSQL server and operator clients have no SQLite dynamic dependency. Public SQL practice runs in the browser; this API stores bounded artifacts in PostgreSQL and exposes no server-side SQLite connection or database-file admission path.",
+      "evidence": [
+        "elf-library-inventory",
+        "public-runtime-boundary",
+        "primary-vendor-page"
+      ],
+      "conditions": [
+        "no server-side SQLite execution/import service",
+        "no untrusted extension loading"
+      ],
+      "riskWaiver": false
+    },
+    {
+      "id": "CVE-2026-119591",
+      "severity": "MEDIUM",
+      "packages": [
+        "pkg:deb/debian/sqlite3@3.40.1-2%2Bdeb12u2?os_distro=bookworm&os_name=debian&os_version=12"
+      ],
+      "scannerFixedVersion": "not fixed",
+      "primaryVendor": {
+        "url": "https://security-tracker.debian.org/tracker/CVE-2026-119591",
+        "fetched": true,
+        "pageSHA256": "ba4fbfb9015d743871aacf1731e877ff62f04f82a2a05d9ce1487056cfd843a4",
+        "bookwormStatus": [
+          [
+            "sqlite3 (PTS)",
+            "bookworm",
+            "3.40.1-2+deb12u2",
+            "vulnerable"
+          ]
+        ]
+      },
+      "disposition": "not-exposed-public-runtime",
+      "affectedComponent": "SQLite SQL/database consumers",
+      "rationale": "The PostgreSQL server and operator clients have no SQLite dynamic dependency. Public SQL practice runs in the browser; this API stores bounded artifacts in PostgreSQL and exposes no server-side SQLite connection or database-file admission path.",
+      "evidence": [
+        "elf-library-inventory",
+        "public-runtime-boundary",
+        "primary-vendor-page"
+      ],
+      "conditions": [
+        "no server-side SQLite execution/import service",
+        "no untrusted extension loading"
+      ],
+      "riskWaiver": false
+    }
+  ],
+  "limitations": [
+    "This report does not certify future amd64 builds; CI must collect exact platform inventories.",
+    "Vendor-disputed and component-boundary dispositions do not mean the underlying distro package was patched.",
+    "No exploit payload was created or run.",
+    "Eight native-library component findings remain vendor-vulnerable. Their supported public-interface preconditions are excluded only by the explicitly bound contract.",
+    "The public-native runtime gate remains OPEN until amd64 exact-image inventories/advisories have been independently reviewed; this document cannot close it."
+  ],
+  "observedQAConfiguration": {
+    "imageId": "sha256:c036cddc65be9be724fda196fab521ccb7885e6be05602b01dba58418a1a18fb",
+    "hba": [
+      {
+        "type": "local",
+        "address": null,
+        "netmask": null,
+        "authMethod": "trust"
+      },
+      {
+        "type": "host",
+        "address": "127.0.0.1",
+        "netmask": "255.255.255.255",
+        "authMethod": "trust"
+      },
+      {
+        "type": "host",
+        "address": "::1",
+        "netmask": "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+        "authMethod": "trust"
+      },
+      {
+        "type": "local",
+        "address": null,
+        "netmask": null,
+        "authMethod": "trust"
+      },
+      {
+        "type": "host",
+        "address": "127.0.0.1",
+        "netmask": "255.255.255.255",
+        "authMethod": "trust"
+      },
+      {
+        "type": "host",
+        "address": "::1",
+        "netmask": "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+        "authMethod": "trust"
+      },
+      {
+        "type": "host",
+        "address": "all",
+        "netmask": null,
+        "authMethod": "scram-sha-256"
+      }
+    ],
+    "serverEncoding": "UTF8",
+    "operatorClientEncoding": "UTF8",
+    "ssl": "off",
+    "defaultKerberosConfigurationAndKeytabsAbsent": true,
+    "gssAuthenticationConfigured": false,
+    "ldapAuthenticationConfigured": false,
+    "limitations": "GSS encryption negotiation is independent of the selected HBA authentication method. HBA alone is not proof of GSS parser absence; unresolved GSS findings remain UNKNOWN."
+  },
+  "acceptedBoundedReview": true,
+  "boundedReviewScope": "Supported HTTP interfaces of this exact reduced public source/runtime contract; vulnerable component code and direct DB-wire attack surface are not declared absent.",
+  "conditionalPublicInterfaceDispositions": [
+    "CVE-2026-107364",
+    "CVE-2026-111423",
+    "CVE-2026-71199",
+    "CVE-2026-71200",
+    "CVE-2026-100290",
+    "CVE-2026-145112",
+    "CVE-2026-121757",
+    "CVE-2026-124024"
+  ],
+  "nativeReleaseGateStatus": "OPEN pending independent amd64 exact-image/package/advisory inventory review and final source-bound evidence."
+}

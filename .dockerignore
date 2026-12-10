@@ -28,6 +28,7 @@
 !backend/tools/docker_model_bridge.py
 !backend/tools/runtime_logs.py
 !configs/docker/backend.Dockerfile
+!configs/docker/backend-reduced.Dockerfile
 !configs/docker/libxml2-backport.Dockerfile
 !configs/docker/postgres.Dockerfile
 !configs/docker/clamav.Dockerfile

@@ -1,0 +1,941 @@
+{
+  "schemaVersion": 1,
+  "accepted": true,
+  "scope": "selected-components-arm64-symbol-and-package-triage",
+  "reviewedAt": "2026-12-10T12:16:07.670070+00:00",
+  "allOSFindingsClosed": false,
+  "externalProductionAccepted": false,
+  "gosu": {
+    "version": "1.20",
+    "architecture": "arm64",
+    "binaryPath": "/usr/local/bin/gosu",
+    "binarySHA256": "c216cb762520edb5ab0acb21cb9bc4bcc5f1544d365e8952a21514f04ea233ee",
+    "verifiedImageIDs": [
+      "sha256:bbbf5b8f36588334a83b8d7e7ce0fb701a5a7600737bc79353d1983bd1090ca8",
+      "sha256:c036cddc65be9be724fda196fab521ccb7885e6be05602b01dba58418a1a18fb"
+    ],
+    "tool": {
+      "protocol_version": "v1.0.0",
+      "scanner_name": "govulncheck",
+      "scanner_version": "v1.10.0",
+      "db": "https://vuln.go.dev",
+      "db_last_modified": "2026-12-04T21:12:45Z",
+      "scan_level": "symbol",
+      "scan_mode": "binary"
+    },
+    "toolBinarySHA256": "90801452089d3b2032fa3b30856e7244007f21c4c00cb0958df3093812191205",
+    "rawReportSHA256": "b5933922889067d154992be504f0d2c5f53269c88626d6749e8c083bc826391c",
+    "symbolFindings": 0,
+    "moduleOrPackageFindings": 67,
+    "suppressionListUsed": false,
+    "findings": [
+      {
+        "id": "CVE-2026-27139",
+        "severity": "LOW",
+        "goAdvisories": [
+          "GO-2026-4602"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-39824",
+        "severity": "LOW",
+        "goAdvisories": [
+          "GO-2026-5024"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-58183",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2025-4014"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-47912",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2025-4010"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-58185",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2025-4011"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-58186",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2025-4012"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-58189",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2025-4008"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-61724",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2025-4015"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-61730",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-4340"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-39825",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-4976"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-42505",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-5856"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-42507",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-5039"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-32288",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-4869"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-56860",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-6218"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-97054",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-6859"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-27142",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-4603"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-32289",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-4865"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-39823",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-4982"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-39826",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-4980"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-56858",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-6091"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-94448",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-6599"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-97030",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-6600"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-32282",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-4864"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-61727",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2025-4175"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-61728",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-4342"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-27145",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-5037"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-111943",
+        "severity": "MEDIUM",
+        "goAdvisories": [
+          "GO-2026-6809"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-58187",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2025-4007"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-58188",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2025-4013"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-61723",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2025-4009"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-61725",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2025-4006"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-61726",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-4341"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-61729",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2025-4155"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-25679",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-4601"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-32280",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-4947"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-32281",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-4946"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-32283",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-4870"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-33811",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-4981"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-33814",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-4918"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-33818",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-5972"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-39820",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-4986"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-39836",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-4971"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-42499",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-4977"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-42504",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-5038"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-56853",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-6089"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-56859",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-6088"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-56862",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-6090"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-56866",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-6605"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-78659",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-6603"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-78660",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-6610"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-78667",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-6609"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-78669",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-6611"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-94439",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-6613"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-94440",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-6608"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-97031",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-6607"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-97032",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-6617"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-39822",
+        "severity": "HIGH",
+        "goAdvisories": [
+          "GO-2026-4970"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-78663",
+        "severity": "CRITICAL",
+        "goAdvisories": [
+          "GO-2026-6612"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-39821",
+        "severity": "CRITICAL",
+        "goAdvisories": [
+          "GO-2026-5026"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2026-56857",
+        "severity": "CRITICAL",
+        "goAdvisories": [
+          "GO-2026-6604"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      },
+      {
+        "id": "CVE-2025-68121",
+        "severity": "CRITICAL",
+        "goAdvisories": [
+          "GO-2026-4337"
+        ],
+        "disposition": "not-affected-symbols-absent",
+        "rationale": "The official Go database includes this advisory, and binary symbol analysis finds no affected function in the exact gosu executable. This disposition is per advisory, not a compiler-version suppression."
+      }
+    ],
+    "references": [
+      "https://github.com/tianon/gosu/blob/master/SECURITY.md",
+      "https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck"
+    ],
+    "scoutFindingsReviewed": 61,
+    "scoutReportSHA256": "fc30c8e9a819460d3b48c95e0ffc82c1c8a8931397e0f35d95477d03ab031434"
+  },
+  "redis": {
+    "imageID": "sha256:1ec95c66cf7e4fcd04020e7e27a85cba983c9bce09310319978327a957ece827",
+    "architecture": "arm64",
+    "immutableIndex": "redis@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434",
+    "busyboxVersion": "1.37.0-r30",
+    "scannerReportSHA256": "6a5326221cf585a5d0085e8948ccbd3a93b0adb99efa784ebc80cba902666b6a",
+    "packageChecks": {
+      "busybox-extras-openrc": false,
+      "openrcExecutable": false,
+      "httpdInitScript": false
+    },
+    "launchSourceSHA256": "6819a7728946a731de4fb6f11104473cb4b503ebad4e22fcccd459e63373f2c8",
+    "findings": [
+      {
+        "id": "CVE-2026-140044",
+        "severity": "HIGH",
+        "disposition": "not-affected-component-absent",
+        "rationale": "The advisory concerns the busybox-extras-openrc httpd init service. The exact Redis image has neither this package, OpenRC nor /etc/init.d/httpd; the application starts redis-server directly.",
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-140044"
+      },
+      {
+        "id": "CVE-2025-60876",
+        "severity": "MEDIUM",
+        "disposition": "not-affected-runtime-path",
+        "rationale": "The advisory requires an untrusted URL passed to BusyBox wget. The enforced Redis launch and healthcheck use redis-server/redis-cli, and the scoped Redis command allowlist provides no shell or arbitrary command launch.",
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2025-60876"
+      }
+    ]
+  },
+  "limitations": [
+    "Only the named components, image IDs and architecture were reviewed.",
+    "Remaining PostgreSQL/API/ingress findings require separate final-image inventory and disposition.",
+    "No claim that all Go compiler vulnerabilities are inapplicable to every executable.",
+    "A future rebuild can reuse binary triage only after verifying the exact executable SHA-256.",
+    "Binary analysis has the documented limitations of govulncheck; no adversarial payload or exploit was executed."
+  ],
+  "packageInventories": {
+    "linux/arm64": {
+      "postgres": "eb4392224da3e6cb07fb3719102f325730312e978026cfcaf261f09cf064bdb6",
+      "redis": "da7f2df8faa6a1a578c577f5c65fac220ac99de18db71c926330b17f55cd4bd4"
+    }
+  },
+  "packageInventoryCanonicalization": "dpkg-query -W -f='${binary:Package}\\t${Version}\\t${Architecture}\\n' or apk --no-network info -v; strip nonempty lines, sort lexicographically, join with newline plus final newline, UTF-8 SHA-256",
+  "postgresHighReview": {
+    "accepted": false,
+    "imageID": "sha256:c036cddc65be9be724fda196fab521ccb7885e6be05602b01dba58418a1a18fb",
+    "scannerReportSHA256": "fc30c8e9a819460d3b48c95e0ffc82c1c8a8931397e0f35d95477d03ab031434",
+    "purpose": "Concrete per-finding proposed dispositions for release review, not automatic acceptance.",
+    "findings": [
+      {
+        "id": "CVE-2026-146838",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-locale-absent",
+        "rationale": "The specific CP1255/yi_US locale described by the primary vendor record is absent. The exact image provides only C, C.utf8, en_US.utf8 and POSIX.",
+        "evidence": {
+          "installedLocales": [
+            "C",
+            "C.utf8",
+            "en_US.utf8",
+            "POSIX"
+          ]
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-146838"
+      },
+      {
+        "id": "CVE-2026-146837",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-untrusted-environment-path-absent",
+        "rationale": "These records require attacker-controlled LANG/LANGUAGE and a readable attacker-supplied message-catalog file. Public deployment environment is generated by the operator; application inputs are not exported as environment settings and OS uploads are disabled. The application database role cannot create schemas or use server-file roles.",
+        "evidence": {
+          "sourceReferences": [
+            "backend/tools/pilot.py",
+            "configs/pilot/compose.yml",
+            "configs/postgres/01-init.sh",
+            "backend/app/core/deployment.py"
+          ]
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-146837"
+      },
+      {
+        "id": "CVE-2026-84243",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-untrusted-environment-path-absent",
+        "rationale": "These records require attacker-controlled LANG/LANGUAGE and a readable attacker-supplied message-catalog file. Public deployment environment is generated by the operator; application inputs are not exported as environment settings and OS uploads are disabled. The application database role cannot create schemas or use server-file roles.",
+        "evidence": {
+          "sourceReferences": [
+            "backend/tools/pilot.py",
+            "configs/pilot/compose.yml",
+            "configs/postgres/01-init.sh",
+            "backend/app/core/deployment.py"
+          ]
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-84243"
+      },
+      {
+        "id": "CVE-2026-112314",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-service-component-absent",
+        "rationale": "The records concern GSS-RPC/kadmind or KDC AS-REQ/TGS-REQ processing, not the PostgreSQL SQL protocol. The exact image has no kadmind, krb5kdc or libgssrpc component. PostgreSQL links the GSSAPI client libraries, which alone do not provide these services.",
+        "evidence": {
+          "absentPrograms": [
+            "kadmind",
+            "krb5kdc"
+          ],
+          "absentLibraries": [
+            "libgssrpc"
+          ],
+          "presentLibraries": [
+            "libgssapi_krb5",
+            "libkrb5"
+          ]
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-112314"
+      },
+      {
+        "id": "CVE-2026-112320",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-service-component-absent",
+        "rationale": "The records concern GSS-RPC/kadmind or KDC AS-REQ/TGS-REQ processing, not the PostgreSQL SQL protocol. The exact image has no kadmind, krb5kdc or libgssrpc component. PostgreSQL links the GSSAPI client libraries, which alone do not provide these services.",
+        "evidence": {
+          "absentPrograms": [
+            "kadmind",
+            "krb5kdc"
+          ],
+          "absentLibraries": [
+            "libgssrpc"
+          ],
+          "presentLibraries": [
+            "libgssapi_krb5",
+            "libkrb5"
+          ]
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-112320"
+      },
+      {
+        "id": "CVE-2026-112321",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-service-component-absent",
+        "rationale": "The records concern GSS-RPC/kadmind or KDC AS-REQ/TGS-REQ processing, not the PostgreSQL SQL protocol. The exact image has no kadmind, krb5kdc or libgssrpc component. PostgreSQL links the GSSAPI client libraries, which alone do not provide these services.",
+        "evidence": {
+          "absentPrograms": [
+            "kadmind",
+            "krb5kdc"
+          ],
+          "absentLibraries": [
+            "libgssrpc"
+          ],
+          "presentLibraries": [
+            "libgssapi_krb5",
+            "libkrb5"
+          ]
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-112321"
+      },
+      {
+        "id": "CVE-2026-112322",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-service-component-absent",
+        "rationale": "The records concern GSS-RPC/kadmind or KDC AS-REQ/TGS-REQ processing, not the PostgreSQL SQL protocol. The exact image has no kadmind, krb5kdc or libgssrpc component. PostgreSQL links the GSSAPI client libraries, which alone do not provide these services.",
+        "evidence": {
+          "absentPrograms": [
+            "kadmind",
+            "krb5kdc"
+          ],
+          "absentLibraries": [
+            "libgssrpc"
+          ],
+          "presentLibraries": [
+            "libgssapi_krb5",
+            "libkrb5"
+          ]
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-112322"
+      },
+      {
+        "id": "CVE-2026-112323",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-service-component-absent",
+        "rationale": "The records concern GSS-RPC/kadmind or KDC AS-REQ/TGS-REQ processing, not the PostgreSQL SQL protocol. The exact image has no kadmind, krb5kdc or libgssrpc component. PostgreSQL links the GSSAPI client libraries, which alone do not provide these services.",
+        "evidence": {
+          "absentPrograms": [
+            "kadmind",
+            "krb5kdc"
+          ],
+          "absentLibraries": [
+            "libgssrpc"
+          ],
+          "presentLibraries": [
+            "libgssapi_krb5",
+            "libkrb5"
+          ]
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-112323"
+      },
+      {
+        "id": "CVE-2026-119079",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-service-component-absent",
+        "rationale": "The records concern GSS-RPC/kadmind or KDC AS-REQ/TGS-REQ processing, not the PostgreSQL SQL protocol. The exact image has no kadmind, krb5kdc or libgssrpc component. PostgreSQL links the GSSAPI client libraries, which alone do not provide these services.",
+        "evidence": {
+          "absentPrograms": [
+            "kadmind",
+            "krb5kdc"
+          ],
+          "absentLibraries": [
+            "libgssrpc"
+          ],
+          "presentLibraries": [
+            "libgssapi_krb5",
+            "libkrb5"
+          ]
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-119079"
+      },
+      {
+        "id": "CVE-2026-107496",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-api-path-absent",
+        "rationale": "The vendor record explicitly excludes ordinary OpenSSL TLS/QUIC. PostgreSQL/application do not offer CMS encryption with arbitrary recipient certificates.",
+        "evidence": {
+          "requiredAPI": [
+            "CMS_encrypt",
+            "CMS_encrypt_ex"
+          ],
+          "sourceReferences": [
+            "backend/app",
+            "configs/pilot/compose.yml"
+          ]
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-107496"
+      },
+      {
+        "id": "CVE-2026-84786",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-api-path-absent",
+        "rationale": "The vendor record requires a DANE-enabled TLS client combining TLSA PKI usages. The reviewed public deployment does not configure a DANE client or TLSA validation.",
+        "evidence": {
+          "requiredAPI": [
+            "OpenSSL DANE API"
+          ],
+          "sourceReferences": [
+            "configs/pilot/compose.yml",
+            "backend/app/core/config.py"
+          ]
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-84786"
+      },
+      {
+        "id": "CVE-2026-107493",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-api-path-absent",
+        "rationale": "The vendor record requires a non-NULL existing stack passed to PEM_X509_INFO_read_bio_ex and reused after a read failure. OpenSSL ordinary TLS CA-loading callers are explicitly outside this path; the application exposes no custom PEM stack API.",
+        "evidence": {
+          "requiredAPI": [
+            "PEM_X509_INFO_read_bio_ex with existing stack"
+          ],
+          "sourceReferences": [
+            "backend/app"
+          ]
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-107493"
+      },
+      {
+        "id": "CVE-2026-148636",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-runtime-path-absent",
+        "rationale": "This CPAN::Meta::YAML parser is not an application input path. The reduced image contains no Perl application or CPAN metadata ingestion, and the PostgreSQL executable does not link Perl. This is not a statement that all Perl functions are fixed.",
+        "evidence": {
+          "sourceReferences": [
+            "configs/docker/postgres.Dockerfile",
+            "backend/app",
+            "backend/migrations"
+          ]
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-148636"
+      },
+      {
+        "id": "CVE-2026-119373",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-runtime-path-absent",
+        "rationale": "These records require SQLite FTS5/session-extension operations on attacker-controlled SQLite contents. The deployed backend uses PostgreSQL and exposes no native SQLite parser or changeset API; SQL training executes in the browser. The PostgreSQL executable does not link libsqlite3.",
+        "evidence": {
+          "sourceReferences": [
+            "configs/docker/backend-reduced.Dockerfile",
+            "backend/app",
+            "frontend/src"
+          ],
+          "postgresLinksSQLite": false
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-119373"
+      },
+      {
+        "id": "CVE-2026-119374",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-runtime-path-absent",
+        "rationale": "These records require SQLite FTS5/session-extension operations on attacker-controlled SQLite contents. The deployed backend uses PostgreSQL and exposes no native SQLite parser or changeset API; SQL training executes in the browser. The PostgreSQL executable does not link libsqlite3.",
+        "evidence": {
+          "sourceReferences": [
+            "configs/docker/backend-reduced.Dockerfile",
+            "backend/app",
+            "frontend/src"
+          ],
+          "postgresLinksSQLite": false
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-119374"
+      },
+      {
+        "id": "CVE-2026-119379",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "not-affected-runtime-path-absent",
+        "rationale": "These records require SQLite FTS5/session-extension operations on attacker-controlled SQLite contents. The deployed backend uses PostgreSQL and exposes no native SQLite parser or changeset API; SQL training executes in the browser. The PostgreSQL executable does not link libsqlite3.",
+        "evidence": {
+          "sourceReferences": [
+            "configs/docker/backend-reduced.Dockerfile",
+            "backend/app",
+            "frontend/src"
+          ],
+          "postgresLinksSQLite": false
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-119379"
+      },
+      {
+        "id": "CVE-2026-76844",
+        "severity": "HIGH",
+        "disposition": "requires-review",
+        "proposedDisposition": "incorrect-package-association",
+        "rationale": "The primary Debian record names webpack-dev-middleware and has no affected zlib package entry. Scout associates this record with Debian zlib; no webpack-dev-middleware or Node runtime is present in the PostgreSQL image.",
+        "evidence": {
+          "scoutMatchedSourcePackage": "zlib",
+          "primaryRecordComponent": "webpack-dev-middleware",
+          "nodeRuntimePresent": false
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-76844"
+      }
+    ]
+  }
+}

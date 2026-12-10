@@ -1,4 +1,10 @@
 /** Browser-local PlantUML client. The engine is lazy-loaded in a disposable worker. */
+import { BUILD_CAPABILITIES } from './build-capabilities.js';
+import { deploymentPolicy } from './deployment-policy.js';
+
+export const PLANTUML_UNAVAILABLE_MESSAGE = 'Предпросмотр PlantUML временно недоступен. Код можно редактировать, сохранять и скачивать.';
+export const plantUmlAvailable = () => BUILD_CAPABILITIES.plantuml && deploymentPolicy().plantuml !== false;
+const unavailable = () => new Error(PLANTUML_UNAVAILABLE_MESSAGE);
 export const PLANTUML_LIMITS = Object.freeze({ sourceChars: 50000, sourceLines: 1200, svgChars: 4000000, svgSize: 8192, timeoutMs: 20000 });
 
 const C4_INCLUDE = /^!include(?:_once|_many)?\s+<C4\/C4(?:_Context|_Container|_Component|_Deployment|_Dynamic|_Sequence)?>\s*(?:'.*)?$/i;
@@ -128,6 +134,7 @@ function startNext() {
 
 /** Same-source calls share work; aborting one consumer cannot cancel another. */
 export function renderPlantUml(source, { signal, timeoutMs = PLANTUML_LIMITS.timeoutMs, dark = false } = {}) {
+  if (!plantUmlAvailable()) return Promise.reject(unavailable());
   try { validatePlantUmlSource(source); } catch (error) { return Promise.reject(error); }
   if (signal?.aborted) return Promise.reject(abortError());
   if (!source.trim()) return Promise.resolve({ svg: '', diagnostics: [] });
@@ -159,7 +166,7 @@ export function renderPlantUml(source, { signal, timeoutMs = PLANTUML_LIMITS.tim
   });
 }
 
-export function warmPlantUml() { return startWorker(); }
+export function warmPlantUml() { return plantUmlAvailable() ? startWorker() : Promise.reject(unavailable()); }
 export function disposePlantUml() {
   resetWorker();
   current = null;

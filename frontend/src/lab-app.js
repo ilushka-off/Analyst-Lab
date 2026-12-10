@@ -8,7 +8,7 @@ import { GRADES, isGrade, gradeTitle } from './grades.js';
 import { EMPTY_BPMN_CANVAS, isUntouchedLabStarter } from './lab-defaults.js';
 import { MAX_LAB_SOURCE, plain, parseData, formatData, formatMarkdown, inspectIntegration, validateMessage, inspectState, transitionState, statePlantUml, inspectMarkdown } from './lab-engines.js';
 import { resolveDiagramFormat, formatPlantUml, inspectPlantUmlEnvelope } from './diagram-formats.js';
-import { renderPlantUml } from './plantuml-renderer.js';
+import { renderPlantUml, plantUmlAvailable, PLANTUML_UNAVAILABLE_MESSAGE } from './plantuml-renderer.js';
 import { renderLegacyDiagram, formatLegacyDiagram, legacyDiagramHelp } from './legacy-mermaid.js';
 import { SEQUENCE_HELP } from './sequence-lab.js';
 import { ARCHITECTURE_HELP } from './architecture-syntax.js';
@@ -348,6 +348,14 @@ function cleanSvg(svgText) {
   for (const style of doc.querySelectorAll('style')) if (/@import|url\(\s*["']?(?!#)/i.test(style.textContent)) style.remove();
   return document.importNode(doc.documentElement, true);
 }
+function unavailableDiagramPreview({ errors = [], warnings = [] } = {}) {
+  const message = PLANTUML_UNAVAILABLE_MESSAGE + (['sequence', 'architecture'].includes(lab) ? ' Для предпросмотра можно использовать Mermaid.' : '');
+  $('labPreview').replaceChildren(node('p', 'sa-secondary', message));
+  $('labPreview').classList.remove('has-diagram');
+  $('labExportSvg').disabled = true;
+  renderedDiagramVersion = 0;
+  diagnostics(errors, [...warnings, message], 'Исходный код и комментарии доступны для работы.');
+}
 async function diagram(source, version, format = diagramFormat()) {
   if (!source.trim()) { $('labPreview').replaceChildren(node('div', 'sa-empty', 'Опишите участников и связи. Диаграмма появится рядом с кодом.')); return; }
   if (source.length > 50000 || source.split('\n').length > 1200) throw new Error('Диаграмма ограничена 50 000 символами и 1200 строками.');
@@ -442,10 +450,17 @@ async function renderPreview() {
     }
     if (lab === 'bpmn') { await renderBpmn(version); if (version === renderVersion) $('labExportSvg').disabled = !modeler; return; }
     $('labPreview').classList.remove('has-diagram');
+    const previewUnavailable = !plantUmlAvailable() && (lab === 'state' || ['sequence', 'architecture', 'data-flow'].includes(lab) && diagramFormat() === 'plantuml');
+    if (previewUnavailable && lab !== 'state') {
+      const result = lab === 'data-flow' && state.source.trim() ? validateFlow() : {};
+      unavailableDiagramPreview(result);
+      return;
+    }
     if (!state.source.trim() && lab !== 'review') {
       $('labPreview').replaceChildren(node('p', 'sa-secondary', 'Здесь появится ваше решение. Начните задание и введите код или текст; примеры доступны в справке.'));
       if (lab === 'state') { stateResult = null; renderStateTools({ model: { initial: '', states: [], transitions: [] }, errors: [] }); }
       if (lab === 'integration') { integrationResult = null; $('labMessageSchema').replaceChildren(option('', 'Сначала опишите сообщение с payload')); $('labMessageResult').replaceChildren(); }
+      if (previewUnavailable) { unavailableDiagramPreview(); return; }
       diagnostics([], [], 'Редактор пуст. Решение ещё не введено.'); return;
     }
     if (['sequence', 'architecture', 'data-flow'].includes(lab)) {
@@ -469,6 +484,7 @@ async function renderPreview() {
     } else if (lab === 'integration') { integrationResult = inspectIntegration(state.source); renderIntegration(integrationResult); diagnostics(integrationResult.errors, integrationResult.warnings, 'Структурная проверка AsyncAPI 3 пройдена. Полная проверка спецификации и бизнес-логики не выполняется.'); }
     else if (lab === 'state') {
       stateResult = inspectState(state.source); renderStateTools(stateResult);
+      if (previewUnavailable) { unavailableDiagramPreview(stateResult); return; }
       $('labPreview').replaceChildren(node('p', 'sa-secondary', stateResult.errors.length ? 'Исправьте модель, чтобы построить диаграмму состояний.' : 'Строим диаграмму состояний…'));
       if (!stateResult.errors.length) { $('labPreview').setAttribute('aria-busy', 'true'); await diagram(statePlantUml(stateResult.model, currentSimulation.current), version, 'plantuml'); }
       if (version === renderVersion) diagnostics(stateResult.errors, stateResult.warnings, `PlantUML · ${stateResult.model.states.length} состояний · ${stateResult.model.transitions.length} переходов. Условия симулятора отмечаются вручную.`);
@@ -495,12 +511,14 @@ async function formatSource({ silent = false } = {}) {
       formatted = formatPlantUml(sourceAtStart);
       // Check the actual engine before applying whitespace changes. Invalid or
       // incomplete drafts remain exactly as typed and continue to be saved.
-      await renderPlantUml(sourceAtStart);
-      if (formatted !== sourceAtStart) await renderPlantUml(formatted);
+      if (plantUmlAvailable()) {
+        await renderPlantUml(sourceAtStart);
+        if (formatted !== sourceAtStart) await renderPlantUml(formatted);
+      }
     } else formatted = await formatLegacyDiagram(lab, sourceAtStart);
     if (!editable() || serialAtStart !== changeSerial || sourceAtStart !== state.source || stageAtStart !== bridgeStage || attemptAtStart !== bridgeAttempt) return;
     if (formatted !== state.source) { const start = $('labSource').selectionStart; setSource(formatted, { notify: true }); $('labSource').setSelectionRange(Math.min(start, formatted.length), Math.min(start, formatted.length)); }
-    if (!silent) toast('Форматирование применено.');
+    if (!silent) toast(['sequence', 'architecture', 'data-flow'].includes(lab) && diagramFormat() === 'plantuml' && !plantUmlAvailable() ? 'Отступы отформатированы. Проверка построением временно недоступна.' : 'Форматирование применено.');
   } catch (error) { if (!silent) toast(`Форматирование: ${String(error.message).slice(0, 250)}`); }
 }
 function download(content, name, type = 'text/plain;charset=utf-8') { const blob = new Blob([content], { type }), url = URL.createObjectURL(blob), a = node('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }

@@ -12,6 +12,12 @@ from app.schemas.catalog_imports import validate_package,CatalogImportError,cano
 from app.storages.catalog import domain_metadata,room_exercise_snapshots
 from app.interviews.domain import UUID
 
+def ensure_upload_enabled(request, kind):
+    if kind == 'xlsx' and getattr(request.app.state.settings, 'deployment_profile', 'full') == 'public':
+        raise APIError(503, 'Импорт XLSX временно отключён в публичной версии. Используйте JSON или CSV.',
+                       {'code': 'FEATURE_DISABLED', 'feature': 'xlsx'})
+
+
 def package_view(row):
     return {'packageId':row['package_id'],'packageHash':row['package_hash'],'version':row['version'],
             'archived':row['archived'],'domainCount':row['domain_count'],'exerciseCount':row['exercise_count'],
@@ -27,6 +33,7 @@ class CatalogImportsService:
     def parse(self,request):
         from app.services.catalog_uploads import parse_catalog_upload
         raw=read_json(request,max_bytes=650000)
+        ensure_upload_enabled(request,raw.get('format')if isinstance(raw,dict)else None)
         try:return validate_package(parse_catalog_upload(raw))
         except CatalogImportError:raise
         except ValueError as e:raise CatalogImportError([{'path':'file','message':str(e)[:1000]}])from None
@@ -98,6 +105,7 @@ class CatalogImportsService:
         self.admin(request)
         if request.method not in {'GET','HEAD'}:
             same_origin(request);return reply({'error':'Используйте GET.'},405,{'Allow':'GET, HEAD'})
+        ensure_upload_enabled(request,request.query_params.get('format','json'))
         from app.services.catalog_uploads import template_bytes
         from starlette.responses import Response
         try:name,media,content=template_bytes(request.query_params.get('format','json'))
@@ -122,7 +130,7 @@ class CatalogImportsService:
                 config=json.loads(row['config_json'])
             domains=domain_metadata(self.database,include_archived=True)
             exercises=[]
-            flags={(r['lab'],r['domain_id'],r['exercise_id']):r['hidden']for r in self.database.all('SELECT lab,domain_id,exercise_id,hidden FROM lab_exercise_visibility')}
+            flags={(r['lab'],r['domain_id'],r['exercise_id']):r['hidden']for r in LabVisibilityRepository(self.database).all_flags()}
             for row in self.repository.exercises():
                 value=json.loads(row['definition_json'])
                 if not flags.get((row['lab'],row['domain_id'],row['exercise_id']),False):exercises.append(public_exercise(value))

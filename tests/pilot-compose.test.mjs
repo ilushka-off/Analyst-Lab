@@ -26,13 +26,13 @@ test('pilot publishes one loopback HTTP listener and keeps data/API networks pri
   assert.equal(networks.backplane.internal, true);
   assert.equal(services.api.environment.TRUST_PROXY, services.nginx.networks.backplane.ipv4_address);
   assert.equal(services.nginx.build.args.API_UPSTREAM, services.api.networks.backplane.ipv4_address + ':3001');
-  assert.equal(services.api.environment.PUBLIC_ORIGIN, 'http://localhost:${PILOT_PORT:-8180}');
+  assert.equal(services.api.environment.PUBLIC_ORIGIN, '${PILOT_PUBLIC_ORIGIN:-http://localhost:${PILOT_PORT:-8180}}');
   assert(!source(configuration).includes('0.0.0.0:'));
 });
 
 test('pilot disables unavailable capabilities without giving the API owner or storage credentials', () => {
   const environment = services.api.environment;
-  assert.equal(environment.ANALYST_DEPLOYMENT_PROFILE, 'pilot');
+  assert.equal(environment.ANALYST_DEPLOYMENT_PROFILE, '${PILOT_DEPLOYMENT_PROFILE:-pilot}');
   assert.equal(environment.MEDIA_ENABLED, '0');
   assert.equal(environment.REGISTRATION_ENABLED, '0');
   assert.equal(environment.ANALYST_TELEMETRY_ENABLED, '0');
@@ -80,12 +80,19 @@ test('pilot persists only PostgreSQL, initializes new volumes with the full sche
 
 test('pilot uses the existing patched runtime recipes and password-protected cache initialization', async () => {
   assert.equal(services.postgres.build.dockerfile, 'configs/docker/postgres.Dockerfile');
-  assert.equal(services.api.build.dockerfile, 'configs/docker/backend.Dockerfile');
+  assert.equal(services.api.build.dockerfile, 'configs/docker/backend-reduced.Dockerfile');
   assert.equal(services.nginx.build.dockerfile, 'configs/docker/frontend.Dockerfile');
   assert.deepEqual(services.redis.entrypoint, ['/bin/sh', '/opt/analyst/redis-entrypoint.sh']);
   const postgresRecipe = await readFile(new URL(services.postgres.build.dockerfile, root), 'utf8');
   const backendRecipe = await readFile(new URL(services.api.build.dockerfile, root), 'utf8');
-  for (const recipe of [postgresRecipe, backendRecipe]) assert.match(recipe, /analyst-parser-install\.sh/);
+  assert.match(postgresRecipe, /analyst-parser-install\.sh/);
+  assert.match(backendRecipe, /! command -v ffmpeg/);
+  assert.match(backendRecipe, /AS public/);
+  assert.equal(services.api.build.target, '${PILOT_BACKEND_TARGET:-reduced}');
+  assert.equal(services.api.build.args.ANALYST_BUILD_PROFILE, '${PILOT_BUILD_PROFILE:-full}');
+  assert.equal(services.nginx.build.args.ANALYST_BUILD_PROFILE, '${PILOT_BUILD_PROFILE:-full}');
+  assert.equal(services.nginx.build.args.EDGE_PROXY_IP, '${PILOT_EDGE_PROXY_IP:-}');
+  assert.match(services.redis.image, /^redis:8\.12\.1-alpine@sha256:[a-f0-9]{64}$/);
   const init = await readFile(new URL('configs/postgres/01-init.sh', root), 'utf8');
   assert.match(init, /NEW empty volume/);
   assert.match(init, /009_catalog_imports/);

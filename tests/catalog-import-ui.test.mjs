@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { installDeploymentPolicy, resetDeploymentPolicy } from '../frontend/src/deployment-policy.js';
 import { mountCatalogImport } from '../frontend/src/catalog-import.js';
 
 /** Small native-event DOM fixture: assertions observe rendered state and API effects. */
@@ -24,7 +25,8 @@ function fixture(t, { api: handle = async () => ({ packages: [] }), onChanged = 
   t.after(() => { if (previous) Object.defineProperty(globalThis, 'document', previous); else delete globalThis.document; });
   const elements = new Map();
   const el = id => { if (!elements.has(id)) elements.set(id, new Element()); return elements.get(id); };
-  globalThis.document = { getElementById: el, createElement: tag => new Element(tag), querySelectorAll: () => [] };
+  const templates = ['json', 'csv', 'xlsx'].map(format => { const item = new Element('button'); item.dataset = { catalogTemplate: format }; return item; });
+  globalThis.document = { getElementById: el, createElement: tag => new Element(tag), querySelector: () => el('catalogImportFileLabel'), querySelectorAll: selector => selector === '[data-catalog-template]' ? templates : selector === '[data-catalog-template="xlsx"]' ? templates.filter(item => item.dataset.catalogTemplate === 'xlsx') : [] };
   let user = { id: 'admin-a', role: 'admin' };
   const calls = [];
   const api = async (path, request = {}) => {
@@ -34,7 +36,7 @@ function fixture(t, { api: handle = async () => ({ packages: [] }), onChanged = 
   };
   const app = mountCatalogImport({ getUser: () => user, api, verifyIdentity: async () => {}, onChanged });
   return {
-    app, el, calls,
+    app, el, calls, templates,
     async prepare() {
       const bytes = new TextEncoder().encode('{"schemaVersion":1}');
       el('catalogImportFile').files = [{ name: 'catalog.json', size: bytes.length, arrayBuffer: async () => bytes.buffer }];
@@ -131,4 +133,22 @@ test('archive conflict does not claim list refresh succeeded when the follow-up 
   assert.doesNotMatch(f.el('catalogImportsStatus').textContent, /Список обновлён/);
   assert.match(f.el('catalogImportsStatus').textContent, /не обнов|Обновите|Обновить список/i);
   assert.equal(f.el('catalogImportsStatus').className, 'learning-error');
+});
+
+
+test('public import exposes JSON/CSV and refuses XLSX before reading the selected file', async t => {
+  resetDeploymentPolicy();
+  installDeploymentPolicy({ registrationEnabled:false, deploymentProfile:'public', capabilities:{ customer:false, media:false, plantuml:false, xlsx:false } });
+  t.after(resetDeploymentPolicy);
+  const f = fixture(t);
+  assert.equal(f.el('catalogImportFile').accept, '.json,.csv');
+  assert.equal(f.el('catalogImportFileLabel').textContent, 'Файл пакета · JSON или CSV');
+  const xlsx = f.templates.find(item => item.dataset.catalogTemplate === 'xlsx');
+  assert.equal(xlsx.hidden, true); assert.equal(xlsx.disabled, true);
+  for (const format of ['json', 'csv']) assert.equal(f.templates.find(item => item.dataset.catalogTemplate === format).disabled, false);
+  let read = false;
+  f.el('catalogImportFile').files = [{ name:'catalog.xlsx', size:1, arrayBuffer: async () => { read=true; return new Uint8Array([0]).buffer; } }];
+  f.el('catalogImportFile').dispatchEvent(new Event('change')); await settle();
+  assert.equal(read, false); assert.match(f.el('catalogImportFileStatus').textContent, /XLSX временно отключён/);
+  await f.prepare(); assert.equal(f.el('catalogImportPublish').disabled, false);
 });

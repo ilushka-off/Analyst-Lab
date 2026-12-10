@@ -1,11 +1,13 @@
 import { authFetch } from './auth-client.js';
 import { MODULES } from './assessment-catalog.js';
+import { deploymentPolicy } from './deployment-policy.js';
 import { gradeTitle } from './grades.js';
 
 export const MAX_CATALOG_UPLOAD_BYTES = 450000;
 export async function catalogUploadFromFile(file) {
   if (!file || typeof file.name !== 'string' || typeof file.arrayBuffer !== 'function') throw new Error('Выберите файл пакета.');
   const format = file.name.split('.').pop().toLowerCase();
+  if (format === 'xlsx' && !deploymentPolicy().xlsx) throw new Error('В этой установке импорт XLSX временно отключён. Используйте JSON или CSV.');
   if (!['json', 'csv', 'xlsx'].includes(format)) throw new Error('Выберите JSON, CSV или XLSX. Старый формат XLS не поддерживается.');
   if (!Number.isFinite(file.size) || file.size > MAX_CATALOG_UPLOAD_BYTES || file.size < 1) throw new Error('Выберите непустой файл размером до 450 КБ.');
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -24,7 +26,13 @@ export function mountCatalogImport({ getUser, api, verifyIdentity, onChanged }) 
   let epoch = 0, selection = 0, loadSerial = 0, upload = null, validation = null, busy = false, packageRows = [];
   const identity = () => getUser()?.role === 'admin' ? getUser().id : null;
   const current = (generation, account) => generation === epoch && account === identity();
-  function controls() { $('catalogImportFile').disabled = busy; $('catalogImportValidate').disabled = busy || !upload; $('catalogImportPublish').disabled = busy || !validation?.valid || !upload; $('catalogImportsRefresh').disabled = busy; for (const button of document.querySelectorAll('[data-catalog-template]')) button.disabled = busy; }
+  function controls() {
+    const xlsx = deploymentPolicy().xlsx;
+    $('catalogImportFile').accept = xlsx ? '.json,.csv,.xlsx' : '.json,.csv';
+    const label = document.querySelector('label[for="catalogImportFile"]');
+    if (label) label.textContent = xlsx ? 'Файл пакета · JSON, XLSX или CSV' : 'Файл пакета · JSON или CSV';
+    for (const button of document.querySelectorAll('[data-catalog-template="xlsx"]')) { button.hidden = !xlsx; button.disabled = !xlsx || busy; }
+    $('catalogImportFile').disabled = busy; $('catalogImportValidate').disabled = busy || !upload; $('catalogImportPublish').disabled = busy || !validation?.valid || !upload; $('catalogImportsRefresh').disabled = busy; for (const button of document.querySelectorAll('[data-catalog-template]')) button.disabled = busy || (button.dataset.catalogTemplate === 'xlsx' && !xlsx); }
   function clearPreview() { validation = null; $('catalogImportPreview').replaceChildren(); $('catalogImportErrors').replaceChildren(); $('catalogImportErrors').hidden = true; controls(); }
   function reset() { epoch++; selection++; upload = null; busy = false; packageRows = []; $('catalogImportFile').value = ''; $('catalogImportsList').replaceChildren(); clearPreview(); message('catalogImportFileStatus', ''); message('catalogImportStatus', ''); message('catalogImportsStatus', ''); }
   function renderErrors(errors) { const list = $('catalogImportErrors'); list.replaceChildren(...errors.map(error => node('li', typeof error === 'string' ? error : `${error.path || 'Пакет'}: ${error.message || 'Проверьте значение.'}`))); list.hidden = !errors.length; }
@@ -120,7 +128,7 @@ export function mountCatalogImport({ getUser, api, verifyIdentity, onChanged }) 
   $('catalogImportsRefresh').addEventListener('click', () => void load());
   for (const button of document.querySelectorAll('[data-catalog-template]')) button.addEventListener('click', () => void downloadTemplate(button.dataset.catalogTemplate));
   async function downloadTemplate(format) {
-    const account = identity(), generation = epoch; if (!account || busy) return;
+    const account = identity(), generation = epoch; if (!account || busy || (format === 'xlsx' && !deploymentPolicy().xlsx)) return;
     try { await verifyIdentity(true); if (!current(generation, account)) return; const response = await authFetch('/api/catalog/imports/template?format=' + encodeURIComponent(format), { method: 'GET', credentials: 'same-origin', cache: 'no-store' }, { expectedActorId: account }); if (!response.ok) throw new Error('Не удалось скачать шаблон. Повторите позже.'); const blob = await response.blob(); if (!current(generation, account)) return; const url = URL.createObjectURL(blob), anchor = document.createElement('a'); anchor.href = url; anchor.download = 'catalog-template.' + format; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
     catch (error) { if (current(generation, account)) message('catalogImportStatus', error.message, true); }
   }

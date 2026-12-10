@@ -1,4 +1,4 @@
-"""Manage one private, SSH-tunnel-only Analyst Lab pilot; never reset data."""
+"""Manage one reduced Analyst Lab installation; retain its identity, credentials and data."""
 from __future__ import annotations
 
 import argparse
@@ -25,6 +25,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SERVICES = {"postgres", "redis", "api", "nginx"}
 SECRETS = {"POSTGRES_PASSWORD", "POSTGRES_APP_PASSWORD", "REDIS_PASSWORD", "MEDIA_RELAY_TOKEN"}
 ENV_KEYS = SECRETS | {"PILOT_PROJECT", "PILOT_PORT", "PILOT_INSTALLATION_ID", "PILOT_ROOT_SHA256", "PILOT_NETWORK_PREFIX"}
+RUNTIME_ENV_KEYS = {"PILOT_DEPLOYMENT_PROFILE", "PILOT_PUBLIC_ORIGIN", "PILOT_EDGE_PROXY_IP",
+                    "PILOT_IMAGE_PREFIX", "PILOT_BUILD_PROFILE", "PILOT_BACKEND_TARGET"}
+PUBLIC_ORIGIN = "https://analyst-lab.ru"
+PUBLIC_FIELDS = {"deploymentProfile", "publicOrigin", "edgeProxyIp"}
 IDENTIFIER = re.compile(r"[a-z_][a-z0-9_]{0,62}\Z")
 BACKUP_NAME = re.compile(r"pilot-\d{8}T\d{6}Z-[a-f0-9]{8}\.pgdump\Z")
 
@@ -125,6 +129,25 @@ def prepare(*, port=8180, prefix="172.29.96"):
     return data
 
 
+def runtime_values(data):
+    profile = data.get("deploymentProfile", "pilot")
+    require(profile in {"pilot", "public"}, "Unknown configured deployment profile")
+    if profile == "public":
+        require(data.get("publicOrigin") == PUBLIC_ORIGIN, "Public origin must be https://analyst-lab.ru")
+        address = ipaddress.ip_address(data.get("edgeProxyIp", ""))
+        require(isinstance(address, ipaddress.IPv4Address) and any(address in network for network in
+                [ipaddress.ip_network("10.0.0.0/8"), ipaddress.ip_network("172.16.0.0/12"), ipaddress.ip_network("192.168.0.0/16")]),
+                "Public edge proxy must be an exact private IPv4 gateway")
+        require(str(address) == data["edgeProxyIp"], "Public edge proxy address must be canonical")
+        return {"PILOT_DEPLOYMENT_PROFILE": "public", "PILOT_PUBLIC_ORIGIN": PUBLIC_ORIGIN,
+                "PILOT_EDGE_PROXY_IP": str(address), "PILOT_IMAGE_PREFIX": "public-",
+                "PILOT_BUILD_PROFILE": "public", "PILOT_BACKEND_TARGET": "public"}
+    require(not {"publicOrigin", "edgeProxyIp"} & data.keys(), "Private metadata contains public proxy settings")
+    return {"PILOT_DEPLOYMENT_PROFILE": "pilot", "PILOT_PUBLIC_ORIGIN": "http://localhost:" + str(data["port"]),
+            "PILOT_EDGE_PROXY_IP": "", "PILOT_IMAGE_PREFIX": "", "PILOT_BUILD_PROFILE": "full",
+            "PILOT_BACKEND_TARGET": "reduced"}
+
+
 def load():
     dest = safe_directory(directory())
     require(not (ROOT / ".local").is_symlink(), "Private parent cannot be a symlink")
@@ -148,14 +171,17 @@ def load():
     require(all(values[key] == value for key, value in expected.items()), "Pilot configuration identity differs")
     require(all(re.fullmatch(r"[A-Za-z0-9_-]{43}", values[key]) for key in SECRETS), "Pilot secret format differs")
     require(len({values[key] for key in SECRETS}) == len(SECRETS), "Pilot credentials must differ")
+    values.update(runtime_values(data))
     return data, values
 
 
-def process_environment():
-    # Compose interpolation must use only the generated file, not caller variables.
+def process_environment(values=None):
+    # Secrets/identity come from the original private file; policy interpolation
+    # comes only from validated metadata. Caller Compose variables never win.
     allowed = {"PATH", "HOME", "TMPDIR", "DOCKER_HOST", "DOCKER_CONTEXT", "DOCKER_TLS_VERIFY", "DOCKER_CERT_PATH",
                "DOCKER_CONFIG", "XDG_RUNTIME_DIR", "SSH_AUTH_SOCK", "SystemRoot"}
-    return {**{key: value for key, value in os.environ.items() if key in allowed}, "COMPOSE_PARALLEL_LIMIT": "1"}
+    return {**{key: value for key, value in os.environ.items() if key in allowed}, "COMPOSE_PARALLEL_LIMIT": "1",
+            **{key: value for key, value in (values or {}).items() if key in RUNTIME_ENV_KEYS}}
 
 
 def redact(value, values):
@@ -166,7 +192,7 @@ def redact(value, values):
 
 
 def run(args, values, *, input=None, stdin=None, timeout=60, stdout=None):
-    result = subprocess.run(args, cwd=ROOT, env=process_environment(), input=input,
+    result = subprocess.run(args, cwd=ROOT, env=process_environment(values), input=input,
                             stdin=stdin, stdout=stdout or subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
     if result.returncode:
         diagnostic = redact((result.stderr or b"")[-60000:], values)
@@ -194,10 +220,36 @@ def docker_preflight(data, values):
                     and str(port.get("published")) == str(data["port"]) and port.get("target") == 8080,
                     "Only the private loopback web port may be published")
     require(len(config["services"]["nginx"].get("ports", [])) == 1, "Private web binding missing")
+    expected_runtime = runtime_values(data)
+    require(all(values.get(key) == value for key, value in expected_runtime.items()), "Configured runtime interpolation differs")
     api = config["services"]["api"]["environment"]
-    require(str(api.get("MEDIA_ENABLED")) == "0" and api.get("ANALYST_DEPLOYMENT_PROFILE") == "pilot"
-            and str(api.get("REGISTRATION_ENABLED")) == "0" and api.get("PUBLIC_ORIGIN") == "http://localhost:" + str(data["port"]),
-            "Pilot runtime policy differs")
+    require(str(api.get("MEDIA_ENABLED")) == "0" and api.get("ANALYST_DEPLOYMENT_PROFILE") == expected_runtime["PILOT_DEPLOYMENT_PROFILE"]
+            and str(api.get("REGISTRATION_ENABLED")) == "0" and api.get("PUBLIC_ORIGIN") == expected_runtime["PILOT_PUBLIC_ORIGIN"],
+            "Reduced runtime policy differs")
+    if data.get("deploymentProfile") == "public":
+        expected_database = ("postgresql://analyst_app:" + values["POSTGRES_APP_PASSWORD"]
+                             + "@postgres:5432/analyst?gssencmode=disable&client_encoding=UTF8")
+        require(api.get("DATABASE_URL") == expected_database and not any(key.startswith("PG") for key in api),
+                "Public database connection selectors differ")
+        postgres = config["services"]["postgres"]
+        require(postgres.get("environment", {}).get("LC_ALL") == "C.UTF-8", "Public PostgreSQL locale differs")
+        command = postgres.get("command", [])
+        require(isinstance(command, list) and all(isinstance(item, str) for item in command),
+                "Public PostgreSQL command differs")
+        jit = [match[1].strip() for item in command if (match := re.fullmatch(r"\s*(?:(?:--|-c)\s*)?jit\s*=\s*(.*?)\s*", item, re.I))]
+        require(jit == ["off"], "Public PostgreSQL requires one fixed jit=off setting")
+        for name in ["postgres", "api", "nginx"]:
+            require(config["services"][name].get("image") == data["project"] + ":public-" + name,
+                    "Public image must not overwrite private image tags")
+        backend_build = config["services"]["api"].get("build", {})
+        frontend_build = config["services"]["nginx"].get("build", {})
+        require(backend_build.get("dockerfile") == "configs/docker/backend-reduced.Dockerfile"
+                and backend_build.get("target") == "public"
+                and backend_build.get("args", {}).get("ANALYST_BUILD_PROFILE") == "public",
+                "Public backend build target differs")
+        require(frontend_build.get("args", {}).get("ANALYST_BUILD_PROFILE") == "public"
+                and frontend_build.get("args", {}).get("EDGE_PROXY_IP") == data["edgeProxyIp"],
+                "Public frontend profile or trusted edge proxy differs")
     return config
 
 
@@ -242,6 +294,70 @@ def network_preflight(data, values):
             existing = ipaddress.ip_network(config["Subnet"], strict=False)
             require(existing.version != 4 or not wanted.overlaps(existing) or owned,
                     "Pilot subnet overlaps another Docker network; prepare a different private prefix")
+
+
+def public_gateway(data, values):
+    name = data["project"] + "_frontplane"
+    rows = json.loads(run(["docker", "network", "inspect", name], values))
+    require(isinstance(rows, list) and len(rows) == 1, "Expected one owned frontplane network")
+    network = rows[0]
+    require(network.get("Name") == name and network.get("Driver") == "bridge"
+            and all((network.get("Labels") or {}).get(key) == value for key, value in expected_labels(data).items()),
+            "Frontplane network belongs to another installation")
+    gateways = []
+    for item in network.get("IPAM", {}).get("Config", []) or []:
+        subnet, gateway = item.get("Subnet"), item.get("Gateway")
+        if not subnet or not gateway:
+            continue
+        subnet, gateway = ipaddress.ip_network(subnet, strict=False), ipaddress.ip_address(gateway)
+        if subnet.version == 4:
+            require(isinstance(gateway, ipaddress.IPv4Address) and gateway in subnet
+                    and gateway not in {subnet.network_address, subnet.broadcast_address}, "Invalid frontplane gateway")
+            gateways.append(str(gateway))
+    require(len(gateways) == 1, "Expected one exact IPv4 frontplane gateway")
+    # Reuse the same canonical/private address checks as persisted metadata.
+    runtime_values({**data, "deploymentProfile": "public", "publicOrigin": PUBLIC_ORIGIN, "edgeProxyIp": gateways[0]})
+    return gateways[0]
+
+
+def configure_public(data, values, origin):
+    require(origin == PUBLIC_ORIGIN, "Public origin must be https://analyst-lab.ru")
+    own_resources(data, values)
+    gateway = public_gateway(data, values)
+    configured = {**data, "deploymentProfile": "public", "publicOrigin": origin, "edgeProxyIp": gateway}
+    runtime_values(configured)
+    from public_release import host_config
+    host_bytes = host_config(configured).encode()
+    original_path = directory() / "manifest.before-public.json"
+    if original_path.exists() or original_path.is_symlink():
+        original = json.loads(private_read(original_path))
+        require(all(original.get(key) == data.get(key) for key in ["format", "kind", "root", "uid", "installationId", "project", "port", "networkPrefix", "envFile"])
+                and original.get("deploymentProfile", "pilot") == "pilot"
+                and not {"publicOrigin", "edgeProxyIp"} & original.keys(), "Original private manifest identity differs")
+    else:
+        require(data.get("deploymentProfile", "pilot") == "pilot", "Original private manifest backup is missing")
+        private_write(original_path, private_read(directory() / "manifest.json"))
+    private_write(directory() / "analyst-lab-https.conf", host_bytes, replace=True)
+    if configured != data:
+        private_write(directory() / "manifest.json", configured, replace=True)
+    return configured
+
+
+def configure_private(data, values):
+    configured = {key: value for key, value in data.items() if key not in PUBLIC_FIELDS}
+    runtime_values(configured)
+    if configured != data:
+        private_write(directory() / "manifest.json", configured, replace=True)
+    return configured
+
+
+def start_release_check(data, values):
+    if data.get("deploymentProfile") != "public":
+        return
+    require(public_gateway(data, values) == data["edgeProxyIp"],
+            "Frontplane gateway changed; run configure-public before starting")
+    from public_release import check_release
+    check_release(ROOT, data, values, runner=run, command=compose(data))
 
 
 def wait_ready(data, values, *, timeout=180, services=SERVICES):
@@ -426,8 +542,10 @@ def verify_backup(data, values, name):
 
 def status(data, values):
     rows = own_resources(data, values)
-    print(json.dumps({"project": data["project"], "url": "http://localhost:" + str(data["port"]) + "/learning",
-                      "access": "SSH tunnel only", "services": {name: {"state": row["State"]["Status"],
+    configured = runtime_values(data)
+    print(json.dumps({"project": data["project"], "url": configured["PILOT_PUBLIC_ORIGIN"] + "/learning",
+                      "configuredProfile": configured["PILOT_DEPLOYMENT_PROFILE"], "configuredOrigin": configured["PILOT_PUBLIC_ORIGIN"],
+                      "access": "Host HTTPS proxy required; TLS not checked" if data.get("deploymentProfile") == "public" else "SSH tunnel only", "services": {name: {"state": row["State"]["Status"],
                       "health": row["State"].get("Health", {}).get("Status")} for name, row in rows.items()}}, indent=2))
 
 
@@ -442,14 +560,18 @@ def build_revision(values):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "build", "start", "status", "stop", "logs", "admin", "teacher", "student", "backup", "verify-backup"])
+    parser.add_argument("action", choices=["prepare", "build", "start", "status", "stop", "logs", "admin", "teacher", "student", "backup", "verify-backup", "configure-public", "configure-private"])
     parser.add_argument("--port", type=int, default=8180, help="Prepare-only private web port; match the SSH tunnel port")
     parser.add_argument("--network-prefix", default="172.29.96", help="Prepare-only private /24 prefix")
     parser.add_argument("--backup", help="Exact filename for verify-backup")
+    parser.add_argument("--origin", default=PUBLIC_ORIGIN, help="Public-only canonical HTTPS origin")
     args = parser.parse_args()
     if args.action == "prepare":
         data = prepare(port=args.port, prefix=args.network_prefix)
-        print(json.dumps({"project": data["project"], "url": "http://localhost:" + str(data["port"]) + "/learning", "access": "SSH tunnel only"}))
+        runtime = runtime_values(data)
+        print(json.dumps({"project": data["project"], "url": runtime["PILOT_PUBLIC_ORIGIN"] + "/learning",
+                          "configuredProfile": runtime["PILOT_DEPLOYMENT_PROFILE"],
+                          "access": "Host HTTPS proxy required; TLS not checked" if data.get("deploymentProfile") == "public" else "SSH tunnel only"}))
         return
     data, values = load()
     if args.action in {"status", "logs"}:
@@ -461,6 +583,17 @@ def main():
             print(redact(run(compose(data) + ["logs", "--no-color", "--tail", "60"], values), values), end="")
         return
     with control_lock():
+        # Re-read atomic metadata after acquiring the lock: another operator may
+        # have switched profiles while this command was waiting to enter.
+        data, values = load()
+        if args.action in {"configure-public", "configure-private"}:
+            configured = configure_public(data, values, args.origin) if args.action == "configure-public" else configure_private(data, values)
+            runtime = runtime_values(configured)
+            print(json.dumps({"configuredProfile": runtime["PILOT_DEPLOYMENT_PROFILE"], "configuredOrigin": runtime["PILOT_PUBLIC_ORIGIN"],
+                              "servicesChanged": False, "dataChanged": False, "credentialsChanged": False,
+                              "hostConfig": str(directory() / "analyst-lab-https.conf") if args.action == "configure-public" else None,
+                              "next": "Build and start the configured images; host HTTPS is managed separately"}))
+            return
         docker_preflight(data, values)
         own_resources(data, values)
         if args.action in {"build", "start"}:
@@ -474,6 +607,7 @@ def main():
                 run(command + ["build", "--build-arg", "SOURCE_REVISION=" + revision, service], values, timeout=1800)
             print("Pilot images built; existing services and data were unchanged")
         elif args.action == "start":
+            start_release_check(data, values)
             running = own_resources(data, values)
             if "nginx" not in running or running["nginx"]["State"]["Status"] != "running":
                 with socket.socket() as connection:
