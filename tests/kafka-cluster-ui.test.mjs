@@ -54,9 +54,10 @@ test('visual settings create a valid V2 scenario and preserve declared consumer 
   const next = JSON.parse(f.source); assert.equal(next.version, 2); assert.equal(next.config.topic, 'payments'); assert.equal(next.config.partitions, 4); assert.equal(next.config.brokers.length, 4); assert.equal(next.config.replicationFactor, 3); assert.equal(next.config.acks, 1); assert.deepEqual(next.config.consumers, original.config.consumers); assert.deepEqual(next.actions, []);
 });
 
-test('invalid replication settings do not mutate source; minISR above RF is an explicit allowed warning', () => {
+test('invalid replication settings do not mutate source; minISR above RF explains its effective threshold', () => {
   const f = fixture(), before = f.source; f.draft('brokerCount', 2); f.draft('replicationFactor', 3); f.configure(); assert.equal(f.source, before); assert.equal(f.query('[data-kafka-config-status]').getAttribute('role'), 'alert');
-  f.draft('brokerCount', 3); f.draft('replicationFactor', 2); f.draft('minInSyncReplicas', 3); assert.equal(f.query('[data-kafka-config-warning]').hidden, false); f.configure(); assert.equal(JSON.parse(f.source).config.minInSyncReplicas, 3);
+  f.draft('brokerCount', 3); f.draft('replicationFactor', 2); f.draft('minInSyncReplicas', 3); assert.equal(f.query('[data-kafka-config-warning]').hidden, false); assert.match(f.query('[data-kafka-config-warning]').textContent, /эффективный минимум ограничен RF \(2\)/); assert.match(f.query('[data-kafka-config-warning]').textContent, /все текущие ISR/); f.configure(); assert.equal(JSON.parse(f.source).config.minInSyncReplicas, 3); assert.match(f.container.textContent, /Эффективный minISR: 2/);
+  f.publish('effective-min-isr'); assert.equal(f.result.producerResults[0].status, 'pending'); f.action('replicate', 'broker-2'); assert.equal(f.result.producerResults[0].status, 'acknowledged'); assert.equal(f.result.state.partitions[0].highWatermark, 1);
 });
 
 test('configuration drafts keep their nodes, typed values, focus and selection through real actions and parent renders', () => {

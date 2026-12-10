@@ -109,7 +109,8 @@ export function mountBrokerSimulator(container, { getSource, setSource, isLocked
     const partitions = element('div', 'kafka-partitions');
     for (const partition of result.state.partitions) {
       const card = element('article', 'kafka-partition'); card.dataset.kafkaPartition = String(partition.id);
-      card.append(element('h4', '', `Партиция p${partition.id}`), element('p', 'kafka-partition-status', `Лидер: ${partition.leader || 'недоступен'} · ISR: ${partition.isr.join(', ') || 'пуст'} · HW: ${partition.highWatermark}`));
+      const effectiveMinISR = result.state.effectiveMinInSyncReplicas ?? Math.min(result.config.minInSyncReplicas, result.config.replicationFactor);
+      card.append(element('h4', '', `Партиция p${partition.id}`), element('p', 'kafka-partition-status', `Лидер: ${partition.leader || 'недоступен'} · ISR: ${partition.isr.join(', ') || 'пуст'} · Эффективный minISR: ${effectiveMinISR} · HW: ${partition.highWatermark}`));
       const replicas = element('div', 'kafka-replicas');
       const leader = partition.replicas.find(replica => replica.broker === partition.leader);
       for (const replica of partition.replicas) {
@@ -128,7 +129,7 @@ export function mountBrokerSimulator(container, { getSource, setSource, isLocked
     root.append(element('h3', '', 'Результаты публикаций'));
     const labels = { pending: 'Ожидает репликации', acknowledged: 'Подтверждена producer', unconfirmed: 'Без подтверждения producer', failed: 'Ошибка публикации', lost: 'Утрачена после сбоя лидера' };
     root.append(table(['Попытка / событие', 'Партиция / offset', 'acks', 'Результат producer', 'Наблюдение симулятора'], (result.producerResults || []).map(attempt => [`${attempt.id} · ${attempt.eventId}`, attempt.partition == null ? '—' : `p${attempt.partition} / ${attempt.offset ?? '—'}`, String(attempt.acks), labels[attempt.status] || attempt.status, [attempt.acknowledged ? 'ACK был получен' : '', attempt.lost ? 'Запись утрачена' : '', attempt.error || attempt.observation || ''].filter(Boolean).join('. ') || '—']), 'Публикаций ещё нет'));
-    root.append(element('p', 'broker-muted', 'acks=all ждёт все текущие ISR, а minISR задаёт нижнюю границу их количества. ACK producer, HW и committed offset потребителя обозначают разные события. acks=0 не даёт producer подтверждения доставки.'));
+    root.append(element('p', 'broker-muted', 'acks=all ждёт все текущие ISR. Эффективный нижний порог — min(minISR, RF): настройка minISR ограничивается числом реплик. ACK producer, HW и committed offset потребителя обозначают разные события. acks=0 не даёт producer подтверждения доставки.'));
     const stats = element('dl', 'broker-stats kafka-producer-stats');
     for (const [key, title] of [['publishAttempts', 'Попыток публикации'], ['producerAcknowledged', 'Получено ACK producer'], ['producerPending', 'Ожидают подтверждения'], ['producerFailed', 'Ошибок producer'], ['producerUnconfirmed', 'Отправлено без ACK'], ['lostRecords', 'Утрачено записей'], ['leaderElections', 'Выборов лидера'], ['replicaSyncs', 'Синхронизаций реплик']]) stats.append(element('dt', '', title), element('dd', '', result.stats[key] ?? 0));
     root.append(stats);

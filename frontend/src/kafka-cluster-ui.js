@@ -54,9 +54,9 @@ export function mountKafkaClusterConfiguration(host, { getScenario, getSource, s
   function validateDraft() {
     try {
       const candidate = createKafkaClusterDocument(options());
-      const impossible = candidate.config.minInSyncReplicas > candidate.config.replicationFactor;
-      warning.textContent = impossible ? 'minISR выше RF: такой кластер не соберёт нужный ISR. Запись с acks=all будет отклоняться, чтение новых записей останется недоступным.' : '';
-      warning.hidden = !impossible;
+      const limited = candidate.config.minInSyncReplicas > candidate.config.replicationFactor;
+      warning.textContent = limited ? `minISR выше RF: эффективный минимум ограничен RF (${candidate.config.replicationFactor}). acks=all по-прежнему ждёт все текущие ISR.` : '';
+      warning.hidden = !limited;
       message(''); return candidate;
     } catch (error) { warning.hidden = true; message(error.message || 'Проверьте конфигурацию.', true); return null; }
   }

@@ -150,9 +150,34 @@ test('consumer replay can repeat business processing without changing producer a
   assert.deepEqual(result.state.groups[0].committed, [1]);
 });
 
-test('minISR above RF is a valid but unwritable configuration for acks all', () => {
-  const result = run([publish()], { brokers: ['broker-1'], replicationFactor: 1, minInSyncReplicas: 2 });
-  assert.equal(result.producerResults[0].error, 'NOT_ENOUGH_REPLICAS'); assert.equal(result.stats.published, 0);
+test('configured minISR above RF is capped at RF and acks all still waits for every replica', () => {
+  const options = { minInSyncReplicas: 8 };
+  const waiting = run([publish(), sync(2)], options);
+  assert.equal(waiting.config.minInSyncReplicas, 8);
+  assert.equal(waiting.state.effectiveMinInSyncReplicas, 3);
+  assert.equal(waiting.producerResults[0].status, 'pending');
+  assert.equal(part(waiting).highWatermark, 0);
+  const replicated = run([publish(), sync(2), sync(3)], options);
+  assert.equal(replicated.producerResults[0].status, 'acknowledged');
+  assert.equal(part(replicated).highWatermark, 1);
+  const singleReplica = run([publish()], { brokers: ['broker-1'], replicationFactor: 1, minInSyncReplicas: 2 });
+  assert.equal(singleReplica.state.effectiveMinInSyncReplicas, 1);
+  assert.equal(singleReplica.producerResults[0].status, 'acknowledged');
+  assert.equal(part(singleReplica).highWatermark, 1);
+});
+
+test('configured minISR above RF rejects new writes and fails pending acknowledgements below RF', () => {
+  const options = { minInSyncReplicas: 8 };
+  const unavailable = run([down(3), publish()], options);
+  assert.equal(unavailable.producerResults[0].error, 'NOT_ENOUGH_REPLICAS');
+  assert.equal(unavailable.producerResults[0].offset, null); assert.equal(unavailable.stats.published, 0);
+  const afterAppend = run([publish(), sync(2), down(3)], options);
+  assert.equal(afterAppend.producerResults[0].error, 'NOT_ENOUGH_REPLICAS_AFTER_APPEND');
+  assert.equal(afterAppend.producerResults[0].status, 'failed'); assert.equal(part(afterAppend).highWatermark, 0);
+  assert.equal(afterAppend.stats.published, 1);
+  const restored = run([publish(), sync(2), down(3), up(3), sync(3)], options);
+  assert.equal(part(restored).highWatermark, 1);
+  assert.equal(restored.producerResults[0].status, 'failed', 'A later recovery cannot retroactively acknowledge a failed request');
 });
 
 test('invalid semantic references and repeated broker state changes preserve core state', () => {

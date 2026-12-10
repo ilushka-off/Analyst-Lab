@@ -53,7 +53,8 @@ function rebalance(state, groupId) {
 
 export function replayKafkaCluster(document, initialStats) {
   const config = document.config, stats = { ...initialStats, publishAttempts: 0, producerAcknowledged: 0, producerPending: 0, producerFailed: 0, producerUnconfirmed: 0, lostRecords: 0, leaderElections: 0, replicaSyncs: 0 };
-  const state = { topic: config.topic, brokers: config.brokers.map(id => ({ id, active: true })), partitions: [], groups: [...new Set(config.consumers.map(c => c.group))].map(id => ({ id, committed: Array(config.partitions).fill(0), processed: [], deliveries: [] })), consumers: config.consumers.map(c => ({ ...c, active: true, assignments: [], positions: [], inflight: [] })) };
+  const effectiveMinInSyncReplicas = Math.min(config.minInSyncReplicas, config.replicationFactor);
+  const state = { topic: config.topic, effectiveMinInSyncReplicas, brokers: config.brokers.map(id => ({ id, active: true })), partitions: [], groups: [...new Set(config.consumers.map(c => c.group))].map(id => ({ id, committed: Array(config.partitions).fill(0), processed: [], deliveries: [] })), consumers: config.consumers.map(c => ({ ...c, active: true, assignments: [], positions: [], inflight: [] })) };
   const parts = Array.from({ length: config.partitions }, (_, id) => {
     const ids = Array.from({ length: config.replicationFactor }, (_, i) => config.brokers[(id + i) % config.brokers.length]);
     return { id, ids, leader: ids[0], lastLeader: ids[0], isr: [...ids], recoveryIsr: [...ids], highWatermark: 0, logs: new Map(ids.map(broker => [broker, []])) };
@@ -81,13 +82,13 @@ export function replayKafkaCluster(document, initialStats) {
     outcome.previousStatus = previous; outcome.status = 'lost';
   }
   function settle(p, step) {
-    if (p.leader !== null && p.isr.length >= config.minInSyncReplicas) {
+    if (p.leader !== null && p.isr.length >= effectiveMinInSyncReplicas) {
       const authoritative = leaderLog(p);
       const replicated = Math.min(...p.isr.map(id => matchingPrefix(authoritative, p.logs.get(id))));
       p.highWatermark = Math.max(p.highWatermark, replicated);
     }
     for (const result of producerResults.filter(x => x.partition === p.id && x.status === 'pending')) {
-      if (p.isr.length < config.minInSyncReplicas) failPending(result, 'NOT_ENOUGH_REPLICAS_AFTER_APPEND');
+      if (p.isr.length < effectiveMinInSyncReplicas) failPending(result, 'NOT_ENOUGH_REPLICAS_AFTER_APPEND');
       else if (result.offset < p.highWatermark && leaderLog(p)[result.offset]?.id === result.recordId) acknowledge(result, step);
     }
     stats.producerPending = producerResults.filter(x => x.status === 'pending').length;
@@ -145,7 +146,7 @@ export function replayKafkaCluster(document, initialStats) {
     const outcome = { id: `producer-${attempt}`, eventId: action.eventId ?? `event-${attempt}`, partition, offset: null, acks: config.acks, status: config.acks === 0 ? 'unconfirmed' : 'pending', acknowledged: false, lost: false };
     producerResults.push(outcome);
     if (config.acks === 0) stats.producerUnconfirmed++;
-    const failure = p.leader === null ? 'LEADER_NOT_AVAILABLE' : config.acks === 'all' && p.isr.length < config.minInSyncReplicas ? 'NOT_ENOUGH_REPLICAS' : null;
+    const failure = p.leader === null ? 'LEADER_NOT_AVAILABLE' : config.acks === 'all' && p.isr.length < effectiveMinInSyncReplicas ? 'NOT_ENOUGH_REPLICAS' : null;
     if (failure) {
       if (config.acks === 0) outcome.observation = `Симулятор видит ${failure}; producer не ожидает ответа и не получает эту ошибку.`;
       else { outcome.status = 'failed'; outcome.error = failure; stats.producerFailed++; }
