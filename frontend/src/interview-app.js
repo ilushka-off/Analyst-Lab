@@ -146,7 +146,8 @@ function updateHubRoute() {
   const notice = $('builderAccessNotice');
   notice.hidden = !builder || !sharingState.loaded || canShareAssignments(sharingState.user);
 }
-let selectionIdentity = '';
+// Account bootstrap may finish before this listener is installed.
+let selectionIdentity = builderIdentity();
 document.addEventListener('sharing-permissions', () => {
   if (client?.snapshot && room?.accountBound) {
     if (sharingState.loaded && sharingState.user?.id !== room.accountUserId) client.invalidateIdentity();
