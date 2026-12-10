@@ -40,12 +40,12 @@
     "backend/app/db/repositories/accounts.py": "e0a6ab94df7ed1ba52e25e888caef5a9e93926721273450f57456d159585c681",
     "backend/app/db/repositories/base.py": "ed7a875d84015aae44b35579e9a9848aa434822ae14a7832ab01855ad23cab5a",
     "backend/app/db/repositories/catalog_imports.py": "518d9604085249f4e7dc43d2268da8183c5ed9e732b92f777820f65086bd0533",
-    "backend/app/db/repositories/guest_shell.py": "c16dae0b8eb0227396ba23bfc45b5b52e257d78c8de0fe3249997c054967ffeb",
-    "backend/app/db/repositories/interviews.py": "c0165c19ee6ce8fefaba401ced5681db5aa4e512cf2b6c17579b051e044ecd32",
+    "backend/app/db/repositories/guest_shell.py": "283923be4cc15260bc8f2cd98e70cdeabf4a6e6620ac97085486e764f02e8ffe",
+    "backend/app/db/repositories/interviews.py": "6625fd84b60d845763a3324a79bedf60af5b4c2cba0ae4ff71b86b7c6381e73b",
     "backend/app/db/repositories/lab_visibility.py": "a47309460a515452534d3cb621614ef1b009b036c78f5793c781013953e7d5d7",
     "backend/app/db/repositories/learning.py": "ca9b98e6cbf1f209c787259f40421dbd8674be5426eed692706737c9f94254f4",
     "backend/app/db/repositories/learning_structure.py": "aafa1bbcd175609c4036094b0f8a0d85bdb0fd5a9ca4de0ba644974428655392",
-    "backend/app/db/repositories/live.py": "88242a7881c5552805abc8e943bf86d56b8e9c3257bc9f0a505e1eda7cd1934d",
+    "backend/app/db/repositories/live.py": "33395c56e85410efa823e3871d99d4c9a7895a4a0bab8d66b94aaa3f9a62975f",
     "backend/app/db/repositories/media.py": "0bc03418088b8c2cb4b21c6e4470b7532a6158752f193a8d3218c2b05afdb8b8",
     "backend/app/db/repositories/statistics.py": "202b2fdd81034af1c436591b07a7b7f1f18c4a1260f177c8d9aefe9dfaf7046e",
     "backend/app/db/repositories/submissions.py": "91ec8904cb805c1ccb606cb1eb07fc1de997861925b6536ba4e49f1d60e10431",
@@ -69,7 +69,7 @@
     "backend/app/media/validate.py": "bb9d3c5cd891f5ee7aead6f4b6c4f818ea030d8f34c369a2b3182953d03cf533",
     "backend/app/media/worker.py": "01af29c30ce0fa063cb4ad11e41c3c7aada36517e5ea3dcb069920fa5ebf847d",
     "backend/app/schemas/__init__.py": "f8ae3e2f8b6fb4b80a37c76103e36ae445198e1a7128d52b47e050cf948c1bf4",
-    "backend/app/schemas/accounts.py": "806b8cef73de412445b0d6e69e9f6a68a006fda13136a016365bcd89f84597e8",
+    "backend/app/schemas/accounts.py": "31a3378805c4c7d09969ed4a869a641df5c6ec4fadd7ff783cc957eb666a3a0f",
     "backend/app/schemas/broker_scenario.py": "788804e58be403c2775f8ae5f70a9a7c033a58e02800863dd38b06335723d54c",
     "backend/app/schemas/catalog.py": "08907439344b8f502de56fb2ef63c2bdc6a0b264f187aa73425754398980359b",
     "backend/app/schemas/catalog_imports.py": "a1e3b8fb41c7d6d121f7acb83690c27768f9855eb2c93b8fb85a39ff83b4bcb8",
@@ -78,19 +78,19 @@
     "backend/app/schemas/live.py": "a1c2c7a948bd0b3e48fd3a4ee2b5ce324557474604aec68b21e467813695e26c",
     "backend/app/schemas/media.py": "0fdcfe2b621f382e6860490ce64367f46fee6727354764b1b839d1f7fbe18293",
     "backend/app/services/__init__.py": "d07290e52d6073411eb60671131dc2d9848450c8475ee73d5f023b99f42ea7a7",
-    "backend/app/services/accounts.py": "73fcfe87d2bb520016fda08dbc1144b62e00d01202fb7d25f64f0732a12e6432",
+    "backend/app/services/accounts.py": "f16a28bd12ff8d701e2c587ad5d91843bbd8df34a290ea933f326a541278bf58",
     "backend/app/services/catalog_imports.py": "17c0a13bed385f48cd120f3d9d4ad3f6d2803597c50bfae2ff76629136d546b7",
     "backend/app/services/catalog_uploads.py": "7eb1c007613ec93a4d4e4b4d0070da866fcd53137ef82a694b9a62a6a450a81b",
     "backend/app/services/customer.py": "d13542a9f121d9a2303bc30172e3df9feb3448a49dba4cbcf8e0caa2c759bd13",
     "backend/app/services/customer_model.py": "4176e0575aa0bede5e1606308000119dac91b0355ee9de1b720592c1fb745847",
-    "backend/app/services/guest_shell.py": "ae64b97ecc2962b942c0546dabaa3a6284db0571de7792417b4ec07d951308f3",
-    "backend/app/services/identity.py": "58786bc311a29abaa2ed6c0696ce93ef3aa0061130264f638c79f629390407fd",
-    "backend/app/services/interviews.py": "4f1255997eb21a1b96aace2e61849f8679b06f1fc8b5da7cd0c9e710b54796ee",
+    "backend/app/services/guest_shell.py": "cef9d6063a8901668a7073ea89b6f3b3dde9bd2971b279a25557eaaf7b07d82f",
+    "backend/app/services/identity.py": "315595da6a3adf211b3dff6864d670fd6a698509cb5219a628e4cb314928bdc9",
+    "backend/app/services/interviews.py": "597a0295e2d66da17ea7aa35c870d0b6afd42765771916b5ffc4babe11712f3a",
     "backend/app/services/lab_visibility.py": "48a97eaaaa75898f735aa3a9bd54382dd37a85f603665192808ce1cce3b2bd1c",
     "backend/app/services/labs.py": "d9aac91c5a12ef1e8cf54259eeb2ecadfb4fda5eefb8dd8a03b63c8e57879174",
-    "backend/app/services/learning.py": "0338491a114ea81839094d429081af23ad817ca49fff101f688873ecab71d299",
+    "backend/app/services/learning.py": "2c55db0c80af2b87ddd77a5c07a25b1876dad647b6757971716dcb66d884ffbc",
     "backend/app/services/learning_structure.py": "2149627ddcc70aa2671c48f39e918017549f477cdad360067b25072b7ac7359c",
-    "backend/app/services/live.py": "7dbf4d3094b6ac43fa5e7753c752f12e0dc588627b63eef5f8721b0c985aa07a",
+    "backend/app/services/live.py": "28a0d94e49a0e35491a0dec8e2abb3cd24856d9e6760cb73688ff81129002f09",
     "backend/app/services/media.py": "b878acc388cbdbf3194196c5624e844fbde64ce3ac7a9cf14d18929781d3bca3",
     "backend/app/services/statistics.py": "b1f388874b04ba2ebd15bf1630c44a180f2c8014f55d93bc5de65939c77e8f87",
     "backend/app/services/submissions.py": "d04203e54f0cd0a4a4b5136b0c35a4ec89ea176145188e96619f497b61332d96",
@@ -109,8 +109,9 @@
     "backend/migrations/007_statistics_indexes.sql": "4e4f21513d9decdc15f5e8a97e53a320d146c15733248295f412a3195279028f",
     "backend/migrations/008_account_access_tokens.sql": "ce4e9c4ce8517c5160075bb7588db54e7e9fbd6769d7bcc5cfd992fd223b8f0f",
     "backend/migrations/009_catalog_imports.sql": "43f25cfcc84ae3a45d6760057e0a48b4f4430fe679d9bab14c122f596dfe2ad1",
+    "backend/migrations/010_interviewer_role.sql": "98181b9b82ae5aeb0f433080b88d739c80a66f3246d9175706bf527805970702",
     "backend/pyproject.toml": "d1e340d81be7466eecf7c5ae7c31eb2b65ba38a58079adaf681671a1396aea6a",
-    "backend/tools/pilot.py": "0e82d66f013d9497e55afa043b09d132a36be2ead978ab2a741e373b0ef908a7",
+    "backend/tools/pilot.py": "9c56904d0d7533dcd71be131a35a53f47875034685d8f65b23e216eea2f2fd72",
     "backend/tools/public_database.py": "3bd73a05442639d9183e3e88582129c43583dddcb73a18d26c626df16cb4abb3",
     "backend/tools/public_release.py": "8447592e8e7544afee0ea53de469e21bff65a9920834e7f27fd0ce44040bbbff",
     "backend/tools/serve.py": "ce2767d7894c8703902c464810f1e56587b7a5a434fc19e3006ae6d88574f004",
@@ -129,7 +130,7 @@
     "configs/docker/postgres.Dockerfile": "967d4b6632f15533b1345ff79f6db70ec15ca0d1ad2e6dbe0315bd8c1029ec49",
     "configs/nginx/render.mjs": "c50706c9c83ee6c2c0a91bbaa17d7b7eed7f1d87647ec0d3bf1990842f840a39",
     "configs/pilot/compose.yml": "1fb4543e4ef805d784a13535493d8470b6bdbd52dc85ac678822198aaaff4054",
-    "configs/postgres/01-init.sh": "a8675f28c26d62500465a08dcf384f695f8917b67acdffcb5ca7f263953117c4",
+    "configs/postgres/01-init.sh": "f91f67ddfba9baec02a59a85b28afc630b063313e01a0dbc5e19ab8a1a9e2b76",
     "configs/redis/entrypoint.sh": "6819a7728946a731de4fb6f11104473cb4b503ebad4e22fcccd459e63373f2c8"
   },
   "acceptedPackageInventories": {
@@ -162,14 +163,18 @@
     {
       "path": "docs/evidence/public-native-remediation-2026-12-10.json",
       "sha256": "940fc74341d2e4aae9b8d611dfca0547038e1c46187d9fd85d6e1b92aaf6f933"
+    },
+    {
+      "path": "docs/evidence/public-interviewer-role-2026-12-10.json",
+      "sha256": "abdd2e60e079b29016cf4786fd9f48473c4efa7543efced0b1f27c934dfb9a49"
     }
   ],
   "limitations": [
     "Acceptance is limited to the supported source-bound public profile; full/private production gates remain independent and open.",
     "glibc tdelete is not declared patched; operator utilities, arbitrary SQL/database-wire clients or a compromised internal service are outside the accepted public-interface contract.",
     "All OS findings are not claimed fixed. Dated vendor/component review remains component-specific.",
-    "Native candidate CI passed; subsequent closure CI must exercise the real accepted gate and exact-image admission.",
-    "VPS rollout, external backup and host HTTPS checks remain separate."
+    "VPS rollout, external backup and host HTTPS checks remain separate.",
+    "Interviewer application sources and ordered schema upgrade were reviewed and tested on native amd64/arm64; actual closed-gate admission is checked separately before every public start."
   ],
   "acceptedPostgresELFInventories": {
     "linux/amd64": "d7d1036248822179bbef9e68721d786b0842924b20ec64de544dce585ea4973d",
@@ -178,5 +183,12 @@
   "allOSFindingsClosed": false,
   "riskWaiver": false,
   "resolvedFormerCandidateMatches": 14,
-  "nativeAcceptanceScope": "Source-bound supported four-service public HTTP profile on native amd64/arm64; vulnerable C++ implementations excluded and glibc tdelete interface paths excluded without claiming its library fixed."
+  "nativeAcceptanceScope": "Source-bound supported four-service public HTTP profile on native amd64/arm64; vulnerable C++ implementations excluded and glibc tdelete interface paths excluded without claiming its library fixed.",
+  "applicationChangeReview": {
+    "path": "docs/evidence/public-interviewer-role-2026-12-10.json",
+    "sha256": "abdd2e60e079b29016cf4786fd9f48473c4efa7543efced0b1f27c934dfb9a49",
+    "candidateSourceRevision": "2d68bb3d4841623b2a819cdabc2f2d88f45c4b2c",
+    "candidateRunId": "48588742081",
+    "unchangedNativeInventoriesVerifiedOnBothPlatforms": true
+  }
 }

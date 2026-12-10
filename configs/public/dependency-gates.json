@@ -4,7 +4,7 @@
   "reviewedOn": "2026-12-10",
   "profile": "public",
   "publicOrigin": "https://analyst-lab.ru",
-  "productionReady": false,
+  "productionReady": true,
   "statusSemantics": "Only the four-service public profile; full-profile production gates remain independent. Gate closure requires hashed accepted public proofs and exact per-platform package inventory admission.",
   "gates": [
     {
@@ -22,14 +22,18 @@
     },
     {
       "id": "public-native-runtime",
-      "status": "open",
+      "status": "closed",
       "priority": "P0",
       "requiredForExternalProduction": true,
-      "reason": "Interviewer role and explicit existing-database migration change bound application sources; native acceptance and source review must be renewed before public start.",
+      "reason": "Accepted source-bound four-service public runtime, including interviewer ownership and verified existing-database upgrade. Exact per-platform package/compiled PostgreSQL ELF inventories and offline probes remain mandatory; full/private gates are independent.",
       "evidence": [
         {
           "path": "docs/evidence/public-native-readiness-2026-12-10.json",
-          "sha256": "04dd4a141107be20365420000c078beb44b17105509ddd90b0257ff6fd328e82"
+          "sha256": "8435c3d1ddd25f1a6699410cc584c494471e0de49715c6618ff9efe6320f119e"
+        },
+        {
+          "path": "docs/evidence/public-interviewer-role-2026-12-10.json",
+          "sha256": "abdd2e60e079b29016cf4786fd9f48473c4efa7543efced0b1f27c934dfb9a49"
         }
       ]
     },
