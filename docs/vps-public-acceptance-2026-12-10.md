@@ -91,4 +91,15 @@ API сохраняет protobuf/OTLP через поддерживаемую Pyt
 
 Три dependency gate публичного профиля закрыты; три полных/private gate остаются открытыми. glibc всё ещё содержит уязвимый tdelete: принята ограниченная неприменимость для фиксированных публичных путей/UTF8/локали/модулей, а не исправление библиотеки. Тринадцать C++ совпадений закрыты исключением уязвимого кода. Все14 disposition, source/vendor ограничения, fingerprints и hashes CI/ELF/provenance: [native remediation](evidence/public-native-remediation-2026-12-10.json).
 
-После фиксации закрытого контракта требуется финальный native CI с фактическим check_release на принятых образах. Публикация на VPS и внешние резервные копии остаются отдельными шагами.
+Финальный закрытый контракт проверен настоящим check_release на обеих архитектурах; результаты ниже. Публикация на VPS и внешние резервные копии остаются отдельными шагами.
+
+## Финальная проверка закрытого контракта
+
+[CI48582455413 — SUCCESS amd64 + arm64](https://github.com/ilushka-off/Analyst-Lab/actions/runs/48582455413), проверенный commit [`0aa2cfe`](https://github.com/ilushka-off/Analyst-Lab/commit/0aa2cfe100d4451ee07fdf779b160b288e967869). На каждой архитектуре656frontend +452backend/operator теста, без ошибок и пропусков. Фактический backend/tools/public_release.py:check_release выполнил Git/source/gate/Docker/package/ELF/exclusion проверки и выдал accepted:true, exercised:true. Закрытые proof/gates брались из реального checkout; вместо Compose использован только транспорт конфигурации для настоящих CI image IDs.
+
+Все8package fingerprints и70PostgreSQL ELF fingerprints совпали с предыдущим чистым кандидатом58f1c74. Это дополнительно подтверждает стабильность бинарников при изменении commit metadata. Все3собственных образа помечены текущим проверенным commit. Повторно прошли полный перенос PGDATA/локалей/ролей/паролей/данных, rollback, архивы gzip/LZ4/Zstd, вход/импорт/практики/перезапуск. Временные ресурсы удалены.
+
+- **amd64**: `public-ci.json` SHA-256 `e65198deaad1b5783f16eb487e49fa5972198c66b0e61f80f7ec7ff495dee386`; фактическая приватная attestation SHA-256 `d5afa9a9a0a82a351e240d441915ae0d711cb02fda88fc7cbddafb21119a4e74`.
+- **arm64**: `public-ci.json` SHA-256 `f0e9116437500e8e26246f7e3cbf95298b8fdcd32e486642f4d2770a86f0d3aa`; фактическая приватная attestation SHA-256 `e4096031c0daada9bf07936f419ced8ed8643768e96c2c70fa63a9d4b5c43b4e`.
+
+После скачивания повторно выполнена локальная проверка manifests/SPDX/packages/ELF/license и govulncheck по локальной Go DB:0symbol findings на точных gosu обоих платформ. Подготовительный offline-review инструмент сам не выдаёт release acceptance; фактическое принятие подтверждено отдельным check_release выше. Данное заключительное изменение затрагивает только Markdown, не проверенный runtime-код или принятые fingerprints.
