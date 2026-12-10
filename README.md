@@ -6,7 +6,7 @@
 
 Серверный стек: **Python/FastAPI, PostgreSQL 18.7, Redis 8.12.1, MinIO, ClamAV, nginx и локальная Ollama**. nginx отдаёт отдельную сборку frontend и проксирует `/api/` в Python; отдельный worker проверяет материалы и готовит HLS-видео. Node.js нужен для сборки frontend, локальных инструментов и прежних регрессионных тестов. Учебные SQL-движки SQLite и PostgreSQL работают в браузере и независимы от серверной PostgreSQL.
 
-Текущий рабочий стенд: **[https://stage.localhost:8443/learning](https://stage.localhost:8443/learning)**. [Установка Broker Lab/импорта и живая приёмка](docs/catalog-stage-release-2026-12-10.md). Учётные записи стенда — приватный `.local/stage/local/credentials.md`. [Отдельный native-профиль и логи](docs/local-run-logs.md), [Grafana и трассы](docs/observability.md), [Bearer API](docs/api-bearer-auth.md).
+Текущий рабочий стенд: **[https://stage.localhost:8443/learning](https://stage.localhost:8443/learning)**. [Kafka/RabbitMQ на каждом грейде: установка и приёмка](docs/broker-grades-release-2026-12-10.md). Учётные записи стенда — приватный `.local/stage/local/credentials.md`. [Отдельный native-профиль и логи](docs/local-run-logs.md), [Grafana и трассы](docs/observability.md), [Bearer API](docs/api-bearer-auth.md).
 
 [Проверка нового релиза и порядок установки Broker Lab/импорта](docs/catalog-import-release-2026-12-09.md).
 
