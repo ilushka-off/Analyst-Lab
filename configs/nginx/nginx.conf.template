@@ -42,6 +42,11 @@ http {
         "~^/_media/" "/media/{object}";
         "~^/guest-(lab|live)/" "/guest/{room}/{lab}";
         "~^/api/account/(me|login|register|logout|refresh|lab-access)$" "/api/account/$1";
+        /api/catalog "/api/catalog";
+        /api/catalog/imports "/api/catalog/imports";
+        /api/catalog/imports/validate "/api/catalog/imports/validate";
+        /api/catalog/imports/template "/api/catalog/imports/template";
+        "~^/api/catalog/imports/[^/]+$" "/api/catalog/imports/{id}";
         /api/learning/statistics "/api/learning/statistics";
         /api/learning/statistics/options "/api/learning/statistics/options";
         "~^/api/learning/statistics/students/" "/api/learning/statistics/students/{id}";
@@ -176,7 +181,7 @@ http {
             error_page 429 = @api_rate_limited;
             include proxy-api.conf;
         }
-        location ~ ^/api/(account|learning|interviews|media|labs|telemetry)(/|$) { include proxy-api.conf; }
+        location ~ ^/api/(account|catalog|learning|interviews|media|labs|telemetry)(/|$) { include proxy-api.conf; }
         location ~ ^/api/live/rooms(/|$) { include proxy-api.conf; }
         location /api/ { default_type application/json; return 404 '{"error":"API-маршрут не найден."}'; }
         # Only a successfully authorized API response can enter this location.

@@ -80,8 +80,10 @@ async function nginxBinary() {
 test('native nginx serves the HTML API Lab and versioned static assets, forwards API safely and never caches private responses', async t => {
   const binary = await nginxBinary(); if (!binary) { t.skip('Для интеграционной проверки нужен установленный nginx.'); return; }
   const directory = await fixture(); t.after(() => rm(directory, { recursive: true, force: true }));
-  const requests = [], backend = createServer((request, response) => {
-    requests.push({ url: request.url, headers: request.headers });
+  const requests = [], backend = createServer(async (request, response) => {
+    const chunks = []; for await (const chunk of request) chunks.push(chunk);
+    const body = Buffer.concat(chunks).toString('utf8');
+    requests.push({ method: request.method, url: request.url, body, headers: request.headers });
     const url = new URL(request.url, 'http://backend');
     if (url.pathname === '/api/account/lab-access') {
       const authenticated = request.headers.cookie === 'analyst_session=lab-test';
@@ -90,14 +92,15 @@ test('native nginx serves the HTML API Lab and versioned static assets, forwards
     }
     const status = url.pathname.endsWith('/not-there') ? 404 : Number(url.searchParams.get('status') || 200);
     response.writeHead(request.headers['if-none-match'] ? 304 : status, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600', ETag: '"private-upstream"', 'Last-Modified': new Date(0).toUTCString(), 'Set-Cookie': 'example=1; HttpOnly; SameSite=Lax', ...(status === 429 ? { 'Retry-After': '37' } : {}) });
-    response.end(JSON.stringify({ url: request.url, cookie: request.headers.cookie || '', padding: 'x'.repeat(2000), error: status === 200 ? undefined : 'upstream error' }));
+    response.end(JSON.stringify({ method: request.method, url: request.url, body, cookie: request.headers.cookie || '', padding: 'x'.repeat(2000), error: status === 200 ? undefined : 'upstream error' }));
   });
   try { await new Promise((resolve, reject) => { backend.once('error', reject); backend.listen(0, '127.0.0.1', resolve); }); }
   catch (error) { if (['EPERM', 'EACCES'].includes(error.code)) { t.skip('Среда не разрешает открывать локальный порт.'); return; } throw error; }
   t.after(() => new Promise(resolve => { backend.closeAllConnections(); backend.close(resolve); }));
   const reservation = createServer(); await new Promise(resolve => reservation.listen(0, '127.0.0.1', resolve)); const port = reservation.address().port; await new Promise(resolve => reservation.close(resolve));
   const build = await buildFrontend({ projectRoot: directory }), config = await renderNginx({ projectRoot: directory, upstream: '127.0.0.1:' + backend.address().port, port });
-  const child = spawn(binary, ['-e', 'stderr', '-p', config.prefix + '/', '-c', config.configPath, '-g', 'daemon off;'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const child = spawn(binary, ['-e', 'stderr', '-p', config.prefix + '/', '-c', config.configPath, '-g', 'daemon off;'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let logs = ''; child.stdout.on('data', chunk => { logs += chunk.toString(); });
   let errors = ''; child.stderr.on('data', chunk => { errors += chunk.toString(); });
   t.after(async () => { if (child.exitCode == null) { child.kill('SIGTERM'); const timer = setTimeout(() => child.kill('SIGKILL'), 2000); timer.unref(); await once(child, 'exit'); clearTimeout(timer); } });
   const base = `http://127.0.0.1:${port}`;
@@ -140,6 +143,38 @@ test('native nginx serves the HTML API Lab and versioned static assets, forwards
     const received = requests.at(-1).headers; assert.equal(received['x-forwarded-for'], '127.0.0.1'); assert.equal(received['cf-connecting-ip'], undefined); assert.equal(received['if-none-match'], undefined); assert.equal(received.authorization, 'Bearer example');
   }
   for (const route of ['/api/learning', '/api/interviews', '/api/live/rooms/example']) { const response = await fetch(base + route); assert.equal(response.status, 200); assert.equal((await response.json()).url, route); }
+  const packageId = 'school-proxy-sensitive-package-v1';
+  const packageBody = JSON.stringify({ schemaVersion: 1, packageId: 'school-proxy', domains: [], exercises: [] });
+  const archiveBody = JSON.stringify({ archived: true, expectedVersion: 1 });
+  const catalogRoutes = [
+    ['GET', '/api/catalog', undefined, '/api/catalog'],
+    ['GET', '/api/catalog/imports', undefined, '/api/catalog/imports'],
+    ['POST', '/api/catalog/imports/validate', packageBody, '/api/catalog/imports/validate'],
+    ['POST', '/api/catalog/imports', packageBody, '/api/catalog/imports'],
+    ['GET', '/api/catalog/imports/template?format=xlsx', undefined, '/api/catalog/imports/template'],
+    ['PATCH', '/api/catalog/imports/' + packageId, archiveBody, '/api/catalog/imports/{id}'],
+  ];
+  for (const [method, route, body] of catalogRoutes) {
+    const before = requests.length;
+    const response = await fetch(base + route, { method, headers: { Cookie: 'analyst_session=catalog-admin', ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body } : {}) });
+    assert.equal(response.status, 200, method + ' ' + route);
+    const received = await response.json();
+    assert.equal(received.url, route, 'catalog proxy preserves path and query');
+    assert.equal(received.method, method, 'catalog proxy preserves method');
+    assert.equal(received.body, body || '', 'catalog proxy preserves JSON body');
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.equal(requests.length, before + 1, 'catalog route reaches upstream exactly once');
+    assert.equal(requests.at(-1).headers.cookie, 'analyst_session=catalog-admin');
+  }
+  const beforeCatalogue = requests.length;
+  const catalogue = await fetch(base + '/api/catalogue');
+  assert.equal(catalogue.status, 404, 'catalog prefix requires a path boundary');
+  assert.ok((await catalogue.json()).error);
+  assert.equal(requests.length, beforeCatalogue, 'lookalike catalog path never reaches upstream');
+  await pause(50);
+  const catalogLogs = logs.split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line)).filter(entry => entry.path.startsWith('/api/catalog'));
+  for (const [, , , normalized] of catalogRoutes) assert.ok(catalogLogs.some(entry => entry.path === normalized), 'catalog access log records ' + normalized);
+  assert.ok(!logs.includes(packageId), 'catalog logs never include the package identifier');
   for (const status of [401, 403, 429]) { const response = await fetch(base + '/api/account/me?status=' + status); assert.equal(response.status, status); assert.equal(response.headers.get('cache-control'), 'private, no-store'); assert.equal(response.headers.get('etag'), null); if (status === 429) assert.equal(response.headers.get('retry-after'), '37'); }
   const missing = await fetch(base + '/api/interviews/not-there'); assert.equal(missing.status, 404); assert.equal((await missing.json()).error, 'upstream error');
   for (const route of ['/server/private.js', '/backend/server.mjs', '/package.json', '/.env', '/unknown.html', '/backend/app/core/config.py', '/backend/data/catalog.json', '/configs/compose.yml']) assert.equal((await fetch(base + route)).status, 404, route);
