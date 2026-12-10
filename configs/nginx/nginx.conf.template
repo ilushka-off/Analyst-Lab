@@ -266,7 +266,19 @@ http {
         # Hidden files are never part of the static build. Keep the explicit
         # denial ahead of the generic resource extension handler as well.
         location ~ (^|/)\. { return 404; }
-        location ^~ /assets/ { try_files $uri =404; }
+        # Only the trusted PostgreSQL browser bundle needs octet-stream gzip.
+        # Private API/media responses and other binary files keep their policy.
+        location = /vendor/pglite/pglite.data {
+            gzip_types application/octet-stream;
+            try_files $uri =404;
+        }
+        location ^~ /assets/ {
+            location ~ "^/assets/[a-f0-9]{24}/vendor/pglite/pglite[.]data$" {
+                gzip_types application/octet-stream;
+                try_files $uri =404;
+            }
+            try_files $uri =404;
+        }
         location ~* \.(js|mjs|css|wasm|data|woff2?|ttf|eot|svg|png|jpe?g|gif|ico|webp|json|xml|bpmn|puml|txt|license|md|map)$ { try_files $uri =404; }
         location / { return 404; }
     }

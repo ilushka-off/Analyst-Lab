@@ -14,6 +14,29 @@ export function installDeploymentPolicy(value) {
   return policy;
 }
 export function resetDeploymentPolicy() { policy = Object.freeze({ profile: 'full', customer: true, media: true, plantuml: true, xlsx: true }); pending = undefined; }
+function renderDeploymentNotice() {
+  const existing = document.getElementById('deploymentNotice');
+  // Policy loads before the embedded editor adapter adds its CSS marker. The
+  // parent interview already displays the installation notice above its frame.
+  const embedded = new URLSearchParams(location.search || '').get('embed') === '1'
+    || typeof window !== 'undefined' && window.parent !== window
+    || document.documentElement?.classList?.contains('interview-embedded')
+    || document.body?.classList?.contains('is-embedded');
+  // Laboratory pages size their editor from the viewport. An extra body row
+  // consumes that space; the long installation notice belongs to the hub.
+  const noticeHost = document.body?.classList?.contains('learning-body')
+    || document.body?.classList?.contains('interview-body');
+  if (embedded || !noticeHost || policy.profile === 'full') { existing?.remove(); return; }
+  // Never insert after a nested editor header or an arbitrary first body child.
+  const header = document.querySelector('body > header');
+  const main = document.querySelector('body > main');
+  if (!header && !main) { existing?.remove(); return; }
+  const notice = existing || document.createElement('p');
+  notice.setAttribute('id', 'deploymentNotice'); notice.setAttribute('class', 'deployment-notice'); notice.setAttribute('role', 'status');
+  notice.removeAttribute('style');
+  notice.textContent = policy.profile === 'public' ? 'Нейросеть, загрузка учебных материалов и предпросмотр PlantUML временно недоступны. Код диаграмм можно сохранять и скачивать. Импорт заданий доступен в JSON и CSV.' : policy.profile === 'pilot' ? 'Пилот: нейросеть и загрузка учебных материалов отключены. Остальные тренировки доступны.' : 'Настройки возможностей временно недоступны. Customer Lab и визуализация PlantUML пока отключены.';
+  if (header) header.after(notice); else main.before(notice);
+}
 export function loadDeploymentPolicy({ request = globalThis.fetch } = {}) {
   if (typeof location === 'undefined' || typeof document === 'undefined') return Promise.resolve(policy);
   if (pending) return pending;
@@ -26,12 +49,7 @@ export function loadDeploymentPolicy({ request = globalThis.fetch } = {}) {
       policy = Object.freeze({ profile: 'unknown', customer: false, media: false, plantuml: false, xlsx: false });
       console.warn('Настройки возможностей недоступны:', error.message);
     }
-    if (typeof document !== 'undefined' && policy.profile !== 'full') {
-      const existing = document.getElementById('deploymentNotice');
-      const notice = existing || document.createElement('p'); notice.id = 'deploymentNotice'; notice.setAttribute('role', 'status');
-      notice.textContent = policy.profile === 'public' ? 'Нейросеть, загрузка учебных материалов и предпросмотр PlantUML временно недоступны. Код диаграмм можно сохранять и скачивать. Импорт заданий доступен в JSON и CSV.' : policy.profile === 'pilot' ? 'Пилот: нейросеть и загрузка учебных материалов отключены. Остальные тренировки доступны.' : 'Настройки возможностей временно недоступны. Customer Lab и визуализация PlantUML пока отключены.';
-      if (!existing) { notice.style.cssText = 'margin:16px 24px;padding:12px 16px;border:1px solid #d8dfe8;border-radius:8px;line-height:1.5'; (document.querySelector('header') || document.body.firstElementChild)?.after(notice); }
-    }
+    renderDeploymentNotice();
     return policy;
   })();
   return pending;

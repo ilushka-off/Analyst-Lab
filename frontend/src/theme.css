@@ -97,6 +97,30 @@ html[data-theme] :is(input, select, textarea):focus {
 }
 html[data-theme] ::selection { background: var(--theme-selection); }
 
+/* Installation status belongs to the outer page, not an embedded editor. */
+html[data-theme] .deployment-notice {
+  flex: 0 0 auto;
+  margin: 16px 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--theme-border);
+  border-radius: 8px;
+  background: var(--theme-panel-alt);
+  color: var(--theme-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+html.interview-embedded #deploymentNotice,
+body.is-embedded #deploymentNotice { display: none !important; }
+/* embedded.css is loaded dynamically after this stylesheet. */
+html[data-theme].interview-embedded body {
+  background: var(--theme-page);
+  color: var(--theme-text);
+}
+@media (max-width: 680px) {
+  html[data-theme] .deployment-notice { margin: 12px; }
+}
+
 /* A single native selector remains accessible by keyboard and screen reader. */
 html[data-theme] .theme-control {
   display: inline-flex;
