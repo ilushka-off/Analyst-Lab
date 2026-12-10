@@ -166,7 +166,7 @@
     },
     {
       "path": "docs/evidence/public-interviewer-role-2026-12-10.json",
-      "sha256": "abdd2e60e079b29016cf4786fd9f48473c4efa7543efced0b1f27c934dfb9a49"
+      "sha256": "f9f553c383c72c8d01cb83ef28bff16364f281eb7dd08a5c687773ae14799838"
     }
   ],
   "limitations": [
@@ -186,9 +186,9 @@
   "nativeAcceptanceScope": "Source-bound supported four-service public HTTP profile on native amd64/arm64; vulnerable C++ implementations excluded and glibc tdelete interface paths excluded without claiming its library fixed.",
   "applicationChangeReview": {
     "path": "docs/evidence/public-interviewer-role-2026-12-10.json",
-    "sha256": "abdd2e60e079b29016cf4786fd9f48473c4efa7543efced0b1f27c934dfb9a49",
-    "candidateSourceRevision": "2d68bb3d4841623b2a819cdabc2f2d88f45c4b2c",
-    "candidateRunId": "48588742081",
+    "sha256": "f9f553c383c72c8d01cb83ef28bff16364f281eb7dd08a5c687773ae14799838",
+    "candidateSourceRevision": "21f57fab93ac41bb269a17822740219523876995",
+    "candidateRunId": "48608491271",
     "unchangedNativeInventoriesVerifiedOnBothPlatforms": true
   }
 }

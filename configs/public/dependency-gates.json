@@ -4,7 +4,7 @@
   "reviewedOn": "2026-12-10",
   "profile": "public",
   "publicOrigin": "https://analyst-lab.ru",
-  "productionReady": false,
+  "productionReady": true,
   "statusSemantics": "Only the four-service public profile; full-profile production gates remain independent. Gate closure requires hashed accepted public proofs and exact per-platform package inventory admission.",
   "gates": [
     {
@@ -22,18 +22,18 @@
     },
     {
       "id": "public-native-runtime",
-      "status": "open",
+      "status": "closed",
       "priority": "P0",
       "requiredForExternalProduction": true,
-      "reason": "Browser interviewer login validator changed; source-bound release acceptance is pending the actual frontend transport against native public API CI. Existing evidence remains historical and must not admit this candidate.",
+      "reason": "Accepted source-bound four-service public runtime, including native-tested browser login/refresh/bootstrap for interviewer. Existing exact per-platform package and compiled PostgreSQL ELF baselines are unchanged; actual offline image admission remains mandatory.",
       "evidence": [
         {
           "path": "docs/evidence/public-native-readiness-2026-12-10.json",
-          "sha256": "8435c3d1ddd25f1a6699410cc584c494471e0de49715c6618ff9efe6320f119e"
+          "sha256": "63ed06b9107517bddf3fd341ef69c48db115731442b9855236a651090abda74a"
         },
         {
           "path": "docs/evidence/public-interviewer-role-2026-12-10.json",
-          "sha256": "abdd2e60e079b29016cf4786fd9f48473c4efa7543efced0b1f27c934dfb9a49"
+          "sha256": "f9f553c383c72c8d01cb83ef28bff16364f281eb7dd08a5c687773ae14799838"
         }
       ]
     },
