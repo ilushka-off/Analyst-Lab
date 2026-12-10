@@ -215,11 +215,13 @@ def test_api(base, api, private_values, owner, email_namespace=""):
     require(config == {"registrationEnabled": False, "deploymentProfile": "public",
                        "capabilities": {"customer": False, "media": False, "plantuml": False, "xlsx": False}}, "Public API capability contract differs")
     identities = {}
+    credentials = []
     for role in ["admin", "student", "interviewer"]:
         password = secrets.token_urlsafe(32)
         private_values.add(password)
         email = email_namespace + role + "@public-ci.invalid"
         payload = {"role": role, "email": email, "name": "CI " + role, "password": password}
+        credentials.append({"email": email, "password": password, "role": role})
         run(["docker", "exec", "-i", api, "/app/backend/.venv/bin/python", "-c", pilot.ACCOUNT_SCRIPT],
             input=json.dumps(payload).encode(), private_values=private_values)
         content, response_headers, _ = request(base, "/api/account/login", value={"email": email, "password": password})
@@ -262,12 +264,23 @@ def test_api(base, api, private_values, owner, email_namespace=""):
     request(base, "/api/account/register", value={}, expected=403)
     created = json.loads(request(base, "/api/learning/practice", headers=student,
                                  value={"lab": "broker", "domainId": "bookstore", "level": "middle"}, expected=201)[0])
+    # Exercise the actual browser auth module with private synthetic credentials,
+    # not only raw HTTP login responses. The helper owns and logs out its sessions.
+    transport_contract = json.loads(run(["node", "scripts/qa/public-auth-transport.mjs"],
+        input=json.dumps({"base": base, "origin": ORIGIN, "credentials": credentials}).encode(),
+        timeout=90, private_values=private_values))
+    require(transport_contract == {"accepted": True, "actualFrontendTransport": True,
+            "admin": True, "student": True, "interviewer": True, "loginAndMe": True,
+            "forcedRefresh": True, "cookieBootstrap": True, "logoutAndAccessRevocation": True,
+            "secureHttpOnlyCookie": True}, "Actual frontend authentication transport contract differs")
+    credentials.clear()
     base = restart_api(api, owner)
     request(base, "/api/interviews/" + created["id"], headers=student)
     reloaded = json.loads(request(base, "/api/interviews/" + own["id"], headers=observer)[0])
     require(reloaded["assessment"]["summary"] == "CI feedback", "Interviewer feedback differs after API restart")
     return {"loginSecureCookies": True, "jsonCsvPublish": True, "studentImportDenied": True,
             "interviewerOwnFeedbackAndRestart": True, "interviewerForeignAndAdminDenied": True,
+            "actualFrontendAuthTransportContract": True,
             "xlsxGuardBeforeParser": True, "customerAndRegistrationDisabled": True, "accountAndPracticeAfterRestart": True}
 
 

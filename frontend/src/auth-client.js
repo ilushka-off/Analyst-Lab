@@ -1,3 +1,5 @@
+import { isAccountRole } from './role-permissions.js';
+
 /** Account access tokens live only in this module's memory. Cookie refresh is explicit. */
 const ACCESS=/^al_access_[A-Za-z0-9_-]{43}$/;
 const CAP=/^Bearer ([A-Za-z0-9_-]{43})$/;
@@ -16,7 +18,7 @@ export function createAuthTransport({fetcher,now=()=>Date.now(),onChange=()=>{},
   function notify(broadcast=false,local=true){if(local)queueMicrotask(()=>onChange());if(broadcast)try{channel?.postMessage({type:'changed'});}catch{}}
   function forget({broadcast=false}={}){const previous=key(user);token='';expires=0;user=null;anonymous=true;blocked=false;epoch++;notify(broadcast,!!previous);}
   function accept(dto,{broadcast=false}={}) {
-    if(!dto||!ACCESS.test(dto.accessToken)||dto.tokenType!=='Bearer'||!Number.isInteger(dto.expiresIn)||dto.expiresIn<1||dto.expiresIn>900||!dto.user||!['student','teacher','admin'].includes(dto.user.role)||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(dto.user.id))throw new AuthTransportError(502,'AUTH_INVALID_RESPONSE','Не удалось подтвердить вход. Повторите действие.');
+    if(!dto||!ACCESS.test(dto.accessToken)||dto.tokenType!=='Bearer'||!Number.isInteger(dto.expiresIn)||dto.expiresIn<1||dto.expiresIn>900||!dto.user||!isAccountRole(dto.user.role)||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(dto.user.id))throw new AuthTransportError(502,'AUTH_INVALID_RESPONSE','Не удалось подтвердить вход. Повторите действие.');
     const previous=key(user),next=key(dto.user);
     if(previous&&previous!==next){blocked=true;epoch++;}
     token=dto.accessToken;expires=now()+dto.expiresIn*1000;user=dto.user;anonymous=false;

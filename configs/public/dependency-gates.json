@@ -4,7 +4,7 @@
   "reviewedOn": "2026-12-10",
   "profile": "public",
   "publicOrigin": "https://analyst-lab.ru",
-  "productionReady": true,
+  "productionReady": false,
   "statusSemantics": "Only the four-service public profile; full-profile production gates remain independent. Gate closure requires hashed accepted public proofs and exact per-platform package inventory admission.",
   "gates": [
     {
@@ -22,10 +22,10 @@
     },
     {
       "id": "public-native-runtime",
-      "status": "closed",
+      "status": "open",
       "priority": "P0",
       "requiredForExternalProduction": true,
-      "reason": "Accepted source-bound four-service public runtime, including interviewer ownership and verified existing-database upgrade. Exact per-platform package/compiled PostgreSQL ELF inventories and offline probes remain mandatory; full/private gates are independent.",
+      "reason": "Browser interviewer login validator changed; source-bound release acceptance is pending the actual frontend transport against native public API CI. Existing evidence remains historical and must not admit this candidate.",
       "evidence": [
         {
           "path": "docs/evidence/public-native-readiness-2026-12-10.json",
