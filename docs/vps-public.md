@@ -51,7 +51,9 @@ Certbot интерактивно запросит контактную почт�
 
 ```bash
 python3 backend/tools/pilot.py start
-cp -p /etc/nginx/conf.d/analyst-lab-acme.conf /root/analyst-lab-acme.before-https.conf
+if [ ! -e /root/analyst-lab-acme.before-https.conf ]; then
+  cp -p /etc/nginx/conf.d/analyst-lab-acme.conf /root/analyst-lab-acme.before-https.conf
+fi
 install -m 0644 .local/pilot/analyst-lab-https.conf /etc/nginx/conf.d/analyst-lab-acme.conf
 nginx -t && systemctl reload nginx
 ```

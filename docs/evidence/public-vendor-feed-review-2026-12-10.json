@@ -1,0 +1,3563 @@
+{
+  "schemaVersion": 1,
+  "scope": "public-profile-current-vendor-feed-additional-review",
+  "accepted": false,
+  "releaseAccepted": false,
+  "allOSFindingsClosed": false,
+  "sourceRevision": "b7da66bc096cce09c0106f7be1ae90770d38fcf7",
+  "partialCIRun": "48553896478",
+  "ciPassed": false,
+  "reviewedAt": "2026-12-10T13:42:30.983233+00:00",
+  "findings": [
+    {
+      "id": "CVE-2026-54369",
+      "source": "acl",
+      "version": "2.3.2-2",
+      "binaries": [
+        "libacl1"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-54369",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected pathname ACL operations require an attacker-controlled on-disk pathname/symlink and a privileged caller. Public catalogue/training requests persist parameterized database values; they cannot create a filesystem tree or invoke ACL utilities. Runtime application root is read-only, without extra capabilities.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-54370",
+      "source": "acl",
+      "version": "2.3.2-2",
+      "binaries": [
+        "libacl1"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-54370",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected pathname ACL operations require an attacker-controlled on-disk pathname/symlink and a privileged caller. Public catalogue/training requests persist parameterized database values; they cannot create a filesystem tree or invoke ACL utilities. Runtime application root is read-only, without extra capabilities.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-54371",
+      "source": "attr",
+      "version": "1:2.5.2-3",
+      "binaries": [
+        "libattr1"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-54371",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-binary-component-absent",
+      "technicalBasis": "The named getfattr/setfattr utilities are not installed; only libattr1 is present. The affected utility traversal implementation is not supplied by that shared-library binary.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "TEMP-0841856-B18BAF",
+      "source": "bash",
+      "version": "5.2.37-2",
+      "binaries": [
+        "bash"
+      ],
+      "status": "open",
+      "urgency": "unimportant",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0841856-B18BAF",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The primary tracker identifies a privileged-shell environment/startup issue. Public HTTP handlers cannot launch shells or set process environment. Fixed image entrypoints receive trusted deployment configuration, not HTTP-derived shell/environment input.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-42250",
+      "source": "bzip2",
+      "version": "1.0.8-6",
+      "binaries": [
+        "libbz2-1.0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-42250",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-binary-component-absent",
+      "technicalBasis": "Only libbz2 is installed; the affected bzip2recover program is not installed. This is not a finding about ordinary libbz2 decompression.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-91094",
+      "source": "dpkg",
+      "version": "1.22.22",
+      "binaries": [
+        "dpkg"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-91094",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-binary-component-absent",
+      "technicalBasis": "The issue concerns dpkg-source extraction of source format 3.0 (quilt), supplied by dpkg-dev. The image has dpkg, without dpkg-dev/dpkg-source, and no public package/source installation interface.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-102010",
+      "source": "gcc-14",
+      "version": "14.2.0-19",
+      "binaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-102010",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "No technical disposition has been completed for this source record.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-114690",
+      "source": "gcc-14",
+      "version": "14.2.0-19",
+      "binaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-114690",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "No technical disposition has been completed for this source record.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-114691",
+      "source": "gcc-14",
+      "version": "14.2.0-19",
+      "binaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-114691",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "No technical disposition has been completed for this source record.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-115455",
+      "source": "gcc-14",
+      "version": "14.2.0-19",
+      "binaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-115455",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "No technical disposition has been completed for this source record.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-115456",
+      "source": "gcc-14",
+      "version": "14.2.0-19",
+      "binaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-115456",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "No technical disposition has been completed for this source record.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-125709",
+      "source": "gcc-14",
+      "version": "14.2.0-19",
+      "binaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-125709",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "No technical disposition has been completed for this source record.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-95619",
+      "source": "gcc-14",
+      "version": "14.2.0-19",
+      "binaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-95619",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "No technical disposition has been completed for this source record.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-145112",
+      "source": "glibc",
+      "version": "2.41-12+deb13u6",
+      "binaries": [
+        "libc-bin",
+        "libc6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-145112",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The issue requires GNU regcomp/regexec. Application regex is CPython re; PostgreSQL regex uses its own engine. No public ctypes/native API or untrusted native regular-expression compiler is exposed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-146837",
+      "source": "glibc",
+      "version": "2.41-12+deb13u6",
+      "binaries": [
+        "libc-bin",
+        "libc6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-146837",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The issue requires attacker-selected LANG/catalog pathname. Public runtime fixes locale to C.UTF-8; public requests cannot alter process environment or install message catalog files.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-146838",
+      "source": "glibc",
+      "version": "2.41-12+deb13u6",
+      "binaries": [
+        "libc-bin",
+        "libc6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-146838",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The issue requires CP1255/yi_US or CP1258 wide-character conversion. Public runtime fixes C.UTF-8, database client encodingUTF8, and offers no locale/client-encoding selector.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-402D17",
+      "source": "libseccomp",
+      "version": "2.6.0-2",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-402D17",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-414660",
+      "source": "libseccomp",
+      "version": "2.6.0-2",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-414660",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-43231F",
+      "source": "libseccomp",
+      "version": "2.6.0-2",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-43231F",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-AE2C66",
+      "source": "libseccomp",
+      "version": "2.6.0-2",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-AE2C66",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-ED49F3",
+      "source": "libseccomp",
+      "version": "2.6.0-2",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-ED49F3",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-F88C7E",
+      "source": "libseccomp",
+      "version": "2.6.0-2",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-F88C7E",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-FCA4C0",
+      "source": "libseccomp",
+      "version": "2.6.0-2",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-FCA4C0",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2025-6141",
+      "source": "ncurses",
+      "version": "6.5+20250216-2",
+      "binaries": [
+        "libncursesw6",
+        "libtinfo6",
+        "ncurses-base",
+        "ncurses-bin"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2025-6141",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Termcap/terminfo compiler and infocmp input are not supported public HTTP inputs. The API is a noninteractive Python HTTP process; PostgreSQL handles fixed parameterized SQL with a binary driver. No user-controlled terminal database, terminal environment, compiler invocation or interactive psql input is exposed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2025-69720",
+      "source": "ncurses",
+      "version": "6.5+20250216-2",
+      "binaries": [
+        "libncursesw6",
+        "libtinfo6",
+        "ncurses-base",
+        "ncurses-bin"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2025-69720",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Termcap/terminfo compiler and infocmp input are not supported public HTTP inputs. The API is a noninteractive Python HTTP process; PostgreSQL handles fixed parameterized SQL with a binary driver. No user-controlled terminal database, terminal environment, compiler invocation or interactive psql input is exposed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-121481",
+      "source": "openssl",
+      "version": "3.5.10-1~deb13u1",
+      "binaries": [
+        "libssl3t64",
+        "openssl",
+        "openssl-provider-legacy"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-121481",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The issue requires an EVP_EncodeBlock caller supplying a length near INT_MAX. The application does not call that API; Python base64 uses binascii. ASGI bounds a request to at most1,050,000 bytes and catalogue uploads450,000 bytes, without a public primitive selecting an OpenSSL base64 input length.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-95690",
+      "source": "openssl",
+      "version": "3.5.10-1~deb13u1",
+      "binaries": [
+        "libssl3t64",
+        "openssl",
+        "openssl-provider-legacy"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-95690",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The issue requires DTLS handshake fragmentation. Supported public service traffic uses TCP HTTP/TLS, PostgreSQL and Redis connections; no DTLS/UDP listener or configurable DTLS peer exists.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2025-8941",
+      "source": "pam",
+      "version": "1.7.0-5",
+      "binaries": [
+        "libpam-modules",
+        "libpam-modules-bin",
+        "libpam-runtime",
+        "libpam0g"
+      ],
+      "status": "undetermined",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2025-8941",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public account verification uses application password hashes, not PAM. PostgreSQL application connections use the fixed private SCRAM DSN. No public login/PAM namespace/userdb service or local-account/OS-namespace management interface exists.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-54411",
+      "source": "pam",
+      "version": "1.7.0-5",
+      "binaries": [
+        "libpam-modules",
+        "libpam-modules-bin",
+        "libpam-runtime",
+        "libpam0g"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-54411",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public account verification uses application password hashes, not PAM. PostgreSQL application connections use the fixed private SCRAM DSN. No public login/PAM namespace/userdb service or local-account/OS-namespace management interface exists.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-15534",
+      "source": "perl",
+      "version": "5.40.1-6+deb13u1",
+      "binaries": [
+        "perl-base"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-15534",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public HTTP requests execute Python services and fixed PostgreSQL queries, without Perl execution, embedded Perl, Perl regex, POD/FTP, Archive::Tar or user-supplied Perl modules. The private/OS administration CLI is outside this public HTTP claim.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-40558",
+      "source": "perl",
+      "version": "5.40.1-6+deb13u1",
+      "binaries": [
+        "perl-base"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-40558",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public HTTP requests execute Python services and fixed PostgreSQL queries, without Perl execution, embedded Perl, Perl regex, POD/FTP, Archive::Tar or user-supplied Perl modules. The private/OS administration CLI is outside this public HTTP claim.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-82560",
+      "source": "perl",
+      "version": "5.40.1-6+deb13u1",
+      "binaries": [
+        "perl-base"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-82560",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public HTTP requests execute Python services and fixed PostgreSQL queries, without Perl execution, embedded Perl, Perl regex, POD/FTP, Archive::Tar or user-supplied Perl modules. The private/OS administration CLI is outside this public HTTP claim.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-9538",
+      "source": "perl",
+      "version": "5.40.1-6+deb13u1",
+      "binaries": [
+        "perl-base"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-9538",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public HTTP requests execute Python services and fixed PostgreSQL queries, without Perl execution, embedded Perl, Perl regex, POD/FTP, Archive::Tar or user-supplied Perl modules. The private/OS administration CLI is outside this public HTTP claim.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2024-56433",
+      "source": "shadow",
+      "version": "1:4.17.4-2",
+      "binaries": [
+        "login.defs",
+        "passwd"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2024-56433",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The public application neither creates OS users/subuids nor runs newuidmap/NFS/remote-login services. Application database accounts are independent of OS user mappings. Native uidmap package is absent.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0628843-DBAD28",
+      "source": "shadow",
+      "version": "1:4.17.4-2",
+      "binaries": [
+        "login.defs",
+        "passwd"
+      ],
+      "status": "open",
+      "urgency": "unimportant",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0628843-DBAD28",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary tracker relates this record to OS su/session/terminal behaviour. No public terminal, su/OS login or local-user execution interface exists; application account authentication is independent of OS accounts.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-119371",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-119371",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-119372",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-119372",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-119373",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-119373",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-119374",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-119374",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-119375",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-119375",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-119376",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-119376",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-119377",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-119377",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-119378",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-119378",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-119379",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-119379",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-119586",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "undetermined",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-119586",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-119591",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-119591",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-145576",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-145576",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-145577",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-145577",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-50812",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-50812",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-50813",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-50813",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-runtime-bytes-absent",
+      "technicalBasis": "The public API image physically removes native libsqlite3 and the _sqlite3 extension. Debian package metadata/copyright is retained honestly; no native SQLite parser binary remains.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-15059",
+      "source": "systemd",
+      "version": "257.13-1~deb13u1",
+      "binaries": [
+        "libsystemd0",
+        "libudev1"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-15059",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "No systemd-homed or systemd-oomd daemon/IPC service is started by the fixed API/PostgreSQL runtime. Only the four declared application services exist; no public OS-account or IPC management interface is exposed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-16742",
+      "source": "systemd",
+      "version": "257.13-1~deb13u1",
+      "binaries": [
+        "libsystemd0",
+        "libudev1"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-16742",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "No systemd-homed or systemd-oomd daemon/IPC service is started by the fixed API/PostgreSQL runtime. Only the four declared application services exist; no public OS-account or IPC management interface is exposed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0517018-A83CE6",
+      "source": "sysvinit",
+      "version": "3.14-4",
+      "binaries": [
+        "sysvinit-utils"
+      ],
+      "status": "open",
+      "urgency": "unimportant",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0517018-A83CE6",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary tracker concerns expert installation with no-root and local rescue/init behaviour. The image contains sysvinit-utils, not a Debian installer/rescue service; neither image runs SysV init as the public service. Public HTTP cannot access installation or local console controls.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-18477",
+      "source": "tar",
+      "version": "1.35+dfsg-3.1",
+      "binaries": [
+        "tar"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-18477",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "GNU tar extraction/incremental restore is not used by the public HTTP service. Only bounded JSON/CSV imports are enabled; XLSX and media are disabled. Public requests cannot launch tar or create attacker-controlled on-disk restore trees.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-18508",
+      "source": "tar",
+      "version": "1.35+dfsg-3.1",
+      "binaries": [
+        "tar"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-18508",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "GNU tar extraction/incremental restore is not used by the public HTTP service. Only bounded JSON/CSV imports are enabled; XLSX and media are disabled. Public requests cannot launch tar or create attacker-controlled on-disk restore trees.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-5704",
+      "source": "tar",
+      "version": "1.35+dfsg-3.1",
+      "binaries": [
+        "tar"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-5704",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "GNU tar extraction/incremental restore is not used by the public HTTP service. Only bounded JSON/CSV imports are enabled; XLSX and media are disabled. Public requests cannot launch tar or create attacker-controlled on-disk restore trees.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0290435-0B57B5",
+      "source": "tar",
+      "version": "1.35+dfsg-3.1",
+      "binaries": [
+        "tar"
+      ],
+      "status": "open",
+      "urgency": "unimportant",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0290435-0B57B5",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary tracker identifies remote tape rmt command behaviour. Supported HTTP paths do not launch tar/rmt or expose a remote tape/backup restore protocol. Operator CLI backup administration is a separate scope.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-3184",
+      "source": "util-linux",
+      "version": "2.41.5-0+deb13u1",
+      "binaries": [
+        "bsdutils",
+        "libblkid1",
+        "liblastlog2-2",
+        "libmount1",
+        "libsmartcols1",
+        "libuuid1",
+        "login",
+        "mount",
+        "util-linux"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-3184",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public HTTP handlers cannot invoke login -h, mount/post-mount hooks, nsenter --join-cgroup or alter fstab/OS namespaces. Fixed read-only application runtime has no such administration interface and drops capabilities. This does not claim these installed OS tools are globally patched.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-76642",
+      "source": "util-linux",
+      "version": "2.41.5-0+deb13u1",
+      "binaries": [
+        "bsdutils",
+        "libblkid1",
+        "liblastlog2-2",
+        "libmount1",
+        "libsmartcols1",
+        "libuuid1",
+        "login",
+        "mount",
+        "util-linux"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-76642",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public HTTP handlers cannot invoke login -h, mount/post-mount hooks, nsenter --join-cgroup or alter fstab/OS namespaces. Fixed read-only application runtime has no such administration interface and drops capabilities. This does not claim these installed OS tools are globally patched.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-78408",
+      "source": "util-linux",
+      "version": "2.41.5-0+deb13u1",
+      "binaries": [
+        "bsdutils",
+        "libblkid1",
+        "liblastlog2-2",
+        "libmount1",
+        "libsmartcols1",
+        "libuuid1",
+        "login",
+        "mount",
+        "util-linux"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-78408",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public HTTP handlers cannot invoke login -h, mount/post-mount hooks, nsenter --join-cgroup or alter fstab/OS namespaces. Fixed read-only application runtime has no such administration interface and drops capabilities. This does not claim these installed OS tools are globally patched.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-78409",
+      "source": "util-linux",
+      "version": "2.41.5-0+deb13u1",
+      "binaries": [
+        "bsdutils",
+        "libblkid1",
+        "liblastlog2-2",
+        "libmount1",
+        "libsmartcols1",
+        "libuuid1",
+        "login",
+        "mount",
+        "util-linux"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-78409",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public HTTP handlers cannot invoke login -h, mount/post-mount hooks, nsenter --join-cgroup or alter fstab/OS namespaces. Fixed read-only application runtime has no such administration interface and drops capabilities. This does not claim these installed OS tools are globally patched.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-78410",
+      "source": "util-linux",
+      "version": "2.41.5-0+deb13u1",
+      "binaries": [
+        "bsdutils",
+        "libblkid1",
+        "liblastlog2-2",
+        "libmount1",
+        "libsmartcols1",
+        "libuuid1",
+        "login",
+        "mount",
+        "util-linux"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-78410",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public HTTP handlers cannot invoke login -h, mount/post-mount hooks, nsenter --join-cgroup or alter fstab/OS namespaces. Fixed read-only application runtime has no such administration interface and drops capabilities. This does not claim these installed OS tools are globally patched.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-071C74",
+      "source": "xz-utils",
+      "version": "5.8.1-1+deb13u2",
+      "binaries": [
+        "liblzma5"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-071C74",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor identifies LZMA2 encoder / x86 BCJ filter / threaded-encoder reinitialization bugs. Supported HTTP paths expose no XZ/LZMA encoding, decoding or filter selection; PostgreSQL compression and Python gzip/ZIP code are different implementations. Host architecture alone is not used as nonapplicability for the selectable x86 filter.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-6EAC3E",
+      "source": "xz-utils",
+      "version": "5.8.1-1+deb13u2",
+      "binaries": [
+        "liblzma5"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-6EAC3E",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor identifies LZMA2 encoder / x86 BCJ filter / threaded-encoder reinitialization bugs. Supported HTTP paths expose no XZ/LZMA encoding, decoding or filter selection; PostgreSQL compression and Python gzip/ZIP code are different implementations. Host architecture alone is not used as nonapplicability for the selectable x86 filter.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-BA0480",
+      "source": "xz-utils",
+      "version": "5.8.1-1+deb13u2",
+      "binaries": [
+        "liblzma5"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "api",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-BA0480",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor identifies LZMA2 encoder / x86 BCJ filter / threaded-encoder reinitialization bugs. Supported HTTP paths expose no XZ/LZMA encoding, decoding or filter selection; PostgreSQL compression and Python gzip/ZIP code are different implementations. Host architecture alone is not used as nonapplicability for the selectable x86 filter.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-54369",
+      "source": "acl",
+      "version": "2.3.1-3",
+      "binaries": [
+        "libacl1"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-54369",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected pathname ACL operations require an attacker-controlled on-disk pathname/symlink and a privileged caller. Public catalogue/training requests persist parameterized database values; they cannot create a filesystem tree or invoke ACL utilities. Runtime application root is read-only, without extra capabilities.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-54370",
+      "source": "acl",
+      "version": "2.3.1-3",
+      "binaries": [
+        "libacl1"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-54370",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected pathname ACL operations require an attacker-controlled on-disk pathname/symlink and a privileged caller. Public catalogue/training requests persist parameterized database values; they cannot create a filesystem tree or invoke ACL utilities. Runtime application root is read-only, without extra capabilities.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-54371",
+      "source": "attr",
+      "version": "1:2.5.1-4",
+      "binaries": [
+        "libattr1"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-54371",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-binary-component-absent",
+      "technicalBasis": "The named getfattr/setfattr utilities are not installed; only libattr1 is present. The affected utility traversal implementation is not supplied by that shared-library binary.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "TEMP-0841856-B18BAF",
+      "source": "bash",
+      "version": "5.2.15-2",
+      "binaries": [
+        "bash"
+      ],
+      "status": "open",
+      "urgency": "unimportant",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0841856-B18BAF",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The primary tracker identifies a privileged-shell environment/startup issue. Public HTTP handlers cannot launch shells or set process environment. Fixed image entrypoints receive trusted deployment configuration, not HTTP-derived shell/environment input.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-42250",
+      "source": "bzip2",
+      "version": "1.0.8-5",
+      "binaries": [
+        "libbz2-1.0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-42250",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-binary-component-absent",
+      "technicalBasis": "Only libbz2 is installed; the affected bzip2recover program is not installed. This is not a finding about ordinary libbz2 decompression.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2016-2781",
+      "source": "coreutils",
+      "version": "9.1-1",
+      "binaries": [
+        "coreutils"
+      ],
+      "status": "open",
+      "urgency": "low",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2016-2781",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected chroot --userspec plus local terminal/TIOCSTI path requires a local execution/terminal interface. No public HTTP endpoint launches chroot or provides a terminal or shell.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-91094",
+      "source": "dpkg",
+      "version": "1.21.23",
+      "binaries": [
+        "dpkg"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-91094",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-binary-component-absent",
+      "technicalBasis": "The issue concerns dpkg-source extraction of source format 3.0 (quilt), supplied by dpkg-dev. The image has dpkg, without dpkg-dev/dpkg-source, and no public package/source installation interface.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-102010",
+      "source": "gcc-12",
+      "version": "12.2.0-14+deb12u1",
+      "binaries": [
+        "gcc-12-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-102010",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "No technical disposition has been completed for this source record.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-114690",
+      "source": "gcc-12",
+      "version": "12.2.0-14+deb12u1",
+      "binaries": [
+        "gcc-12-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-114690",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "No technical disposition has been completed for this source record.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-114691",
+      "source": "gcc-12",
+      "version": "12.2.0-14+deb12u1",
+      "binaries": [
+        "gcc-12-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-114691",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "No technical disposition has been completed for this source record.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-115456",
+      "source": "gcc-12",
+      "version": "12.2.0-14+deb12u1",
+      "binaries": [
+        "gcc-12-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-115456",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "No technical disposition has been completed for this source record.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-125709",
+      "source": "gcc-12",
+      "version": "12.2.0-14+deb12u1",
+      "binaries": [
+        "gcc-12-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-125709",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "No technical disposition has been completed for this source record.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-95619",
+      "source": "gcc-12",
+      "version": "12.2.0-14+deb12u1",
+      "binaries": [
+        "gcc-12-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-95619",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "No technical disposition has been completed for this source record.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-18374",
+      "source": "glibc",
+      "version": "2.36-9+deb12u15",
+      "binaries": [
+        "libc-bin",
+        "libc-l10n",
+        "libc6",
+        "locales"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-18374",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected fopen mode extension requires caller-controlled mode text. Public HTTP accepts bounded catalogue/training data persisted with PostgreSQL parameters; it provides no file-open mode, filesystem operation or native SQL/COPY selector. Fixed server datafile opens use deployment/program-owned modes.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "03343ec481fbdb55b7b21c0a2d96a61e27fa5304e80a7552c4556a43a777c205"
+    },
+    {
+      "id": "CVE-2026-19499",
+      "source": "glibc",
+      "version": "2.36-9+deb12u15",
+      "binaries": [
+        "libc-bin",
+        "libc-l10n",
+        "libc6",
+        "locales"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-19499",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Debian lists bookworm open despite a later upstream introduction range, so no version-only exclusion is claimed. No supported public handler invokes libc monetary-format strfmon/strfmon_l or accepts a native monetary-format/width selector; fixed server queries do not expose arbitrary SQL or currency-format programs.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "87e1b025aecf348a9d6a4d23a42b8429b9090b6d9984b83f9b0d50d94f40d1c2"
+    },
+    {
+      "id": "CVE-2026-19542",
+      "source": "glibc",
+      "version": "2.36-9+deb12u15",
+      "binaries": [
+        "libc-bin",
+        "libc-l10n",
+        "libc6",
+        "locales"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-19542",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "UNKNOWN",
+      "technicalBasis": "A million-node native tsearch/tdelete tree is required. Public source does not call these directly, but absence in the actual amd64 native dependency call graph has not been established. Package version equality and ARM ELF imports are insufficient proof for a new architecture.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "9dd9b538cc3ad19c88008a8d9087b52c516ccbce1e111f721fb391945478d3a9",
+      "sourceReviewFollowup": {
+        "scope": "candidate exclusion for the observed ncurses consumer, not whole-platform acceptance",
+        "accepted": false,
+        "dispositionRemains": "UNKNOWN",
+        "primarySources": [
+          {
+            "url": "https://invisible-island.net/archives/ncurses/ncurses-6.4.tar.gz",
+            "sha256": "6931283d9ac87c5073f30b6290c4c75f21632bb4fc3603ac8100812bed248159",
+            "bytes": 3612591
+          },
+          {
+            "url": "https://deb.debian.org/debian/pool/main/n/ncurses/ncurses_6.4-4.dsc",
+            "sha256": "a35710b02a3de6ab8f9da7fa2e3726a609cc26c936ad85b2094ef91aa996fc94",
+            "bytes": 4110,
+            "signatureVerifiedLocally": false,
+            "hashCrossCheck": "DSC SHA256 entries match both downloaded source archives."
+          },
+          {
+            "url": "https://deb.debian.org/debian/pool/main/n/ncurses/ncurses_6.4-4.debian.tar.xz",
+            "sha256": "97218f48c32e375121d33ebc8a0f53afadb776ddace9003f032970749a33677d",
+            "bytes": 56556,
+            "patchSeries": [
+              "01-debian-no-ada-doc.diff",
+              "02-debian-backspace.diff",
+              "02-debian-xterm.diff",
+              "03-debian-ncursesconfig-omit-L.diff",
+              "fix_crash_on_very_long_tc-use_clause.diff",
+              "fix-configure-root-args-option.diff",
+              "debian-env-access.diff"
+            ],
+            "patchesChangingTparmOrTsearch": []
+          },
+          {
+            "url": "https://raw.githubusercontent.com/bminor/glibc/glibc-2.36/misc/tsearch.c",
+            "sha256": "43e12bb8fe7d4288a3bb3f79077289f58911abd00fdb3f4dfe18e53c4ef31853",
+            "bytes": 22546,
+            "purpose": "Primary upstream mirror at affected base release; source check only, not a byte-identity claim for Debian patched libc."
+          }
+        ],
+        "sourceCallsites": [
+          {
+            "file": "ncurses/tinfo/lib_tparm.c",
+            "sha256": "2d4e7b077098d2cebb0a0e6db3a14f916c42c4ec93f04c885211bea9da33a51b",
+            "lines": [
+              142,
+              174,
+              185,
+              600,
+              657,
+              658
+            ],
+            "meaning": "The libtinfo tsearch tree is cached_tparm. tparm_setup keys it by strdup(string), the terminal capability-format argument. _nc_free_tparm deletes those cached format objects. No database rows or query plans are keys of this tree."
+          },
+          {
+            "file": "ncurses/tinfo/lib_cur_term.c",
+            "sha256": "2b0f284393f118ef1ed3c5c30cd43281ae4d67c16bff388eb7fc4b545aba275c",
+            "lines": [
+              174,
+              175
+            ],
+            "meaning": "Terminal deletion calls _nc_free_tparm when terminal_count reaches zero."
+          },
+          {
+            "file": "misc/tsearch.c",
+            "sha256": "43e12bb8fe7d4288a3bb3f79077289f58911abd00fdb3f4dfe18e53c4ef31853",
+            "lines": [
+              403,
+              412,
+              414,
+              430,
+              476
+            ],
+            "meaning": "Affected upstream tdelete uses an alloca parent stack initially40 pointers, extended in increments20. This agrees with the primary advisory precondition."
+          }
+        ],
+        "observedArmConsumer": {
+          "scope": "postgres-native-imports-read-only",
+          "imageId": "sha256:c036cddc65be9be724fda196fab521ccb7885e6be05602b01dba58418a1a18fb",
+          "architecture": "arm64",
+          "inventorySHA256": "925f47de6fa76eb5128ab21f3e5cbab72080315c85bed5aa4804cd79a1ea4fd8",
+          "recordCount": 51,
+          "observedImporters": [
+            "/lib/aarch64-linux-gnu/libtinfo.so.6"
+          ],
+          "limitation": "This is solely the existing ARM ELF inventory; no claim that amd64 undefined-symbol sets or bytes match."
+        },
+        "candidateInterfaceArgument": "The observed ARM libtinfo consumer keys a tparm terminal-capability-format cache, not database rows or query plans. The fixed public HTTP surface has no terminal/tparm/TERM/TERMINFO or writable terminfo selector. This is a source-based exclusion candidate for that observed consumer only.",
+        "remainingUnknown": "Complete exact amd64 consumer and call-path coverage has not been established. ARM sole-importer observation is not amd64 symbol equality and cannot close the whole-platform candidate.",
+        "supplementalManifestSHA256": "d99ef8eebda73ed5b7f4bd110bdf9fb3593f2b7469805bea135fe8fe7d674a84"
+      }
+    },
+    {
+      "id": "CVE-2026-5435",
+      "source": "glibc",
+      "version": "2.36-9+deb12u15",
+      "binaries": [
+        "libc-bin",
+        "libc-l10n",
+        "libc6",
+        "locales"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-5435",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected ns_printrrf/ns_printrr/fp_nquery DNS record-printing APIs are not the ordinary DNS resolver. Public handlers provide no DNS debugging/record-formatting feature or invocation of those native diagnostic APIs.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "b1a64e2b5fd445b49c42f8fc36d0be5034a8f94fca28d5196d90393997b542ac"
+    },
+    {
+      "id": "CVE-2026-5450",
+      "source": "glibc",
+      "version": "2.36-9+deb12u15",
+      "binaries": [
+        "libc-bin",
+        "libc-l10n",
+        "libc6",
+        "locales"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-5450",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The issue requires a native scanf %mc format with explicit width greater than1024. Supported HTTP inputs cannot select a C scanf format or native parser routine. Fixed parameterized PostgreSQL statements and typed application fields expose no such conversion/format primitive; arbitrary SQL, native extensions and program execution are unavailable.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "d799720a78e2aef8c546a07bb5aa214a311370d22902c9842359397a105ea05a"
+    },
+    {
+      "id": "CVE-2026-5928",
+      "source": "glibc",
+      "version": "2.36-9+deb12u15",
+      "binaries": [
+        "libc-bin",
+        "libc-l10n",
+        "libc6",
+        "locales"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-5928",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected ungetwc wide-FILE pushback path requires a non-Unicode character set with overlapping single/multibyte representations. Public service fixes C.UTF-8/client_encodingUTF8, with no legacy-encoding selector or wide-FILE parsing interface. Python text decoding is not libc ungetwc.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "4cb79f37274e144264ad5d6c3d8a88db933385fa1b24de9e500ef29bb76b32cf"
+    },
+    {
+      "id": "CVE-2026-6238",
+      "source": "glibc",
+      "version": "2.36-9+deb12u15",
+      "binaries": [
+        "libc-bin",
+        "libc-l10n",
+        "libc6",
+        "locales"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-6238",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor states the affected legacy DNS record printers are debugging-only, outside the resolver code path. Supported HTTP offers no DNS-record debugger or user-selected native diagnostic API.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "7a9676eca305d6122cb15f7209fc98d35403a8099c3b6959c9d575e3bfc2c13c"
+    },
+    {
+      "id": "CVE-2026-6368",
+      "source": "glibc",
+      "version": "2.36-9+deb12u15",
+      "binaries": [
+        "libc-bin",
+        "libc-l10n",
+        "libc6",
+        "locales"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-6368",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected WRDE_APPEND/wordfree sequence requires native shell-word expansion. Supported HTTP does not call wordexp, expand OS paths from user input or execute a user program/shell; stored exercise strings do not become native expansion programs.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "18ac04dae7a2a918ef39bb2639b90b58509651f64909fe2ab168381dbb98610b"
+    },
+    {
+      "id": "CVE-2026-6791",
+      "source": "glibc",
+      "version": "2.36-9+deb12u15",
+      "binaries": [
+        "libc-bin",
+        "libc-l10n",
+        "libc6",
+        "locales"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-6791",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected wordexp tilde/username expansion requires a public input path into native shell-word expansion. This feature set offers no native path expansion or program execution interface; catalogue values remain bounded database data.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "4422ca3f09e19356c5874b43546c0b6f5fd69ad29207c1098370e8a7f71dd44e"
+    },
+    {
+      "id": "CVE-2026-77117",
+      "source": "glibc",
+      "version": "2.36-9+deb12u15",
+      "binaries": [
+        "libc-bin",
+        "libc-l10n",
+        "libc6",
+        "locales"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-77117",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Only SHIFT_JISX0213 conversion is affected. Fixed C.UTF-8/database client_encodingUTF8 and no SQL/native encoding selector prevent selection of that legacy converter through supported public HTTP.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "2549ab929cfd6c06fd7f1aa121ae96f55fec75244102d2f0f364158a91d9e1be"
+    },
+    {
+      "id": "CVE-2026-80489",
+      "source": "glibc",
+      "version": "2.36-9+deb12u15",
+      "binaries": [
+        "libc-bin",
+        "libc-l10n",
+        "libc6",
+        "locales"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-80489",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Only EUC_JISX0213 conversion is affected. Fixed C.UTF-8/database client_encodingUTF8 and no SQL/native encoding selector prevent selection of that legacy converter through supported public HTTP.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "12f3658278b18fa5a041a4520648f1f303282d8eaf589b8ee45c5133953ea8a6"
+    },
+    {
+      "id": "CVE-2026-8674",
+      "source": "glibc",
+      "version": "2.36-9+deb12u15",
+      "binaries": [
+        "libc-bin",
+        "libc-l10n",
+        "libc6",
+        "locales"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-8674",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected DNS search list comes from trusted resolver configuration or LOCALDOMAIN environment, not DNS answer payloads. Supported HTTP cannot edit either or choose deployment network configuration. Host DHCP/VPN administration and a prior host compromise are outside this application-interface claim.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "0dbcf62d84cbcfd1ad25df712688d6e4636e807dedaa27e0a86ed0c6d31654d6"
+    },
+    {
+      "id": "CVE-2026-89092",
+      "source": "glibc",
+      "version": "2.36-9+deb12u15",
+      "binaries": [
+        "libc-bin",
+        "libc-l10n",
+        "libc6",
+        "locales"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-89092",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-binary-component-absent",
+      "technicalBasis": "The issue is in the nscd daemon. Native inventory contains libc but no nscd package/service; the declared four-service profile starts no nscd daemon. The source-package match is not a finding about ordinary libc DNS calls.",
+      "componentMayRemainVulnerable": false,
+      "primaryPageSHA256": "05d42e87b6da07c90e190611c78a9ef96170442d054a443a12e5d69551299993"
+    },
+    {
+      "id": "CVE-2025-30258",
+      "source": "gnupg2",
+      "version": "2.2.40-1.1+deb12u2",
+      "binaries": [
+        "dirmngr",
+        "gnupg",
+        "gnupg-l10n",
+        "gnupg-utils",
+        "gpg",
+        "gpg-agent",
+        "gpg-wks-client",
+        "gpg-wks-server",
+        "gpgconf",
+        "gpgsm",
+        "gpgv"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2025-30258",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "GnuPG certificate import, GPG clear-sign verification, gpgtar extraction and gpgsm CMS processing are not public application features. The fixed server process does not invoke those executables with HTTP-controlled input.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2025-68972",
+      "source": "gnupg2",
+      "version": "2.2.40-1.1+deb12u2",
+      "binaries": [
+        "dirmngr",
+        "gnupg",
+        "gnupg-l10n",
+        "gnupg-utils",
+        "gpg",
+        "gpg-agent",
+        "gpg-wks-client",
+        "gpg-wks-server",
+        "gpgconf",
+        "gpgsm",
+        "gpgv"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2025-68972",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "GnuPG certificate import, GPG clear-sign verification, gpgtar extraction and gpgsm CMS processing are not public application features. The fixed server process does not invoke those executables with HTTP-controlled input.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-105712",
+      "source": "gnupg2",
+      "version": "2.2.40-1.1+deb12u2",
+      "binaries": [
+        "dirmngr",
+        "gnupg",
+        "gnupg-l10n",
+        "gnupg-utils",
+        "gpg",
+        "gpg-agent",
+        "gpg-wks-client",
+        "gpg-wks-server",
+        "gpgconf",
+        "gpgsm",
+        "gpgv"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-105712",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "GnuPG certificate import, GPG clear-sign verification, gpgtar extraction and gpgsm CMS processing are not public application features. The fixed server process does not invoke those executables with HTTP-controlled input.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-57062",
+      "source": "gnupg2",
+      "version": "2.2.40-1.1+deb12u2",
+      "binaries": [
+        "dirmngr",
+        "gnupg",
+        "gnupg-l10n",
+        "gnupg-utils",
+        "gpg",
+        "gpg-agent",
+        "gpg-wks-client",
+        "gpg-wks-server",
+        "gpgconf",
+        "gpgsm",
+        "gpgv"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-57062",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "GnuPG certificate import, GPG clear-sign verification, gpgtar extraction and gpgsm CMS processing are not public application features. The fixed server process does not invoke those executables with HTTP-controlled input.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-127039",
+      "source": "gnutls28",
+      "version": "3.7.9-2+deb12u7",
+      "binaries": [
+        "libgnutls30"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-127039",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The issue requires GnuTLS certificate-authentication processing under allocation failure. Public ingress uses nginx/OpenSSL; PostgreSQL/psycopg TLS uses OpenSSL, not GnuTLS. No supported HTTP route invokes GnuTLS or selects LDAP/GnuTLS peers; PostgreSQL LDAP/PAM and OS administration protocols are not public features.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "e12e42803cc4c08a004127f5ca9df5b3a186a41ff8bd806e2171307c168cfa58"
+    },
+    {
+      "id": "CVE-2026-127040",
+      "source": "gnutls28",
+      "version": "3.7.9-2+deb12u7",
+      "binaries": [
+        "libgnutls30"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-127040",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The issue requires the GnuTLS RSA-PSK handshake handler. Supported application transports do not use GnuTLS or offer DTLS/RSA-PSK/LDAP peer selectors; public nginx and PostgreSQL use OpenSSL.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "af0b33783848c7b9789f40d2128f0221855abd756f6158ce425cc89d497b2eb4"
+    },
+    {
+      "id": "CVE-2026-127231",
+      "source": "gnutls28",
+      "version": "3.7.9-2+deb12u7",
+      "binaries": [
+        "libgnutls30"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-127231",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "No version-only exclusion is claimed while Debian lists this older branch open. The affected GnuTLS certificate name-constraints lifecycle is not used by supported public transport; no GnuTLS/LDAP/certificate parser peer is selectable by HTTP input. Active nginx/PostgreSQL TLS implementation is OpenSSL.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "27c1c3f01b8b8fc6dbbd384360eee88e63558bf00e5f4bfa9fa63b98f3ad315f"
+    },
+    {
+      "id": "CVE-2026-41991",
+      "source": "gzip",
+      "version": "1.12-1",
+      "binaries": [
+        "gzip"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-41991",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected gzexe / legacy command-line LZH decoding implementations are not used by supported public inputs. There is no public GNU gzip command execution or archive extraction path. Python/network zlib decoding is a different implementation.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-41992",
+      "source": "gzip",
+      "version": "1.12-1",
+      "binaries": [
+        "gzip"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-41992",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected gzexe / legacy command-line LZH decoding implementations are not used by supported public inputs. There is no public GNU gzip command execution or archive extraction path. Python/network zlib decoding is a different implementation.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-107708",
+      "source": "krb5",
+      "version": "1.20.1-2+deb12u5",
+      "binaries": [
+        "libgssapi-krb5-2",
+        "libk5crypto3",
+        "libkrb5-3",
+        "libkrb5support0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-107708",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-binary-component-absent",
+      "technicalBasis": "The affected get_pac_princ_with_realm implementation is in krb5kdc. Only Kerberos client/shared libraries are installed; no krb5-kdc daemon package or service exists in the declared image/profile.",
+      "componentMayRemainVulnerable": false,
+      "primaryPageSHA256": "397155a23801fbfc81109c1dcc850531c8accc4e6c20e38fd443609e6570420e"
+    },
+    {
+      "id": "CVE-2026-107778",
+      "source": "krb5",
+      "version": "1.20.1-2+deb12u5",
+      "binaries": [
+        "libgssapi-krb5-2",
+        "libk5crypto3",
+        "libkrb5-3",
+        "libkrb5support0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-107778",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The library remains potentially vulnerable in GSS acceptor use. Supported HTTP cannot initiate a database-wire GSS negotiation: API DSN forces gssencmode=disable and uses fixed private SCRAM credentials; PostgreSQL wire is not published. Internal database-wire/lateral clients and a compromised API are explicitly outside this bounded claim.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "dc8530af94bb49d0143e2acd3715b3699d020cdf8ce4b959d64352d409b71914"
+    },
+    {
+      "id": "TEMP-0000000-402D17",
+      "source": "libseccomp",
+      "version": "2.5.4-1+deb12u1",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-402D17",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-414660",
+      "source": "libseccomp",
+      "version": "2.5.4-1+deb12u1",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-414660",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-43231F",
+      "source": "libseccomp",
+      "version": "2.5.4-1+deb12u1",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-43231F",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-AE2C66",
+      "source": "libseccomp",
+      "version": "2.5.4-1+deb12u1",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-AE2C66",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-ED49F3",
+      "source": "libseccomp",
+      "version": "2.5.4-1+deb12u1",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-ED49F3",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-F88C7E",
+      "source": "libseccomp",
+      "version": "2.5.4-1+deb12u1",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-F88C7E",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-FCA4C0",
+      "source": "libseccomp",
+      "version": "2.5.4-1+deb12u1",
+      "binaries": [
+        "libseccomp2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-FCA4C0",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor descriptions identify rule/filter construction, transaction, BPF-generation or argument-merge bugs. The supported public application does not construct or accept seccomp filters/rules. Docker host/runc seccomp implementation is distinct from image-installed libseccomp and is outside this four-image claim; no host patch is claimed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2025-13151",
+      "source": "libtasn1-6",
+      "version": "4.19.0-2+deb12u1",
+      "binaries": [
+        "libtasn1-6"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2025-13151",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected ASN.1 expansion API is reachable through consumers such as GnuTLS; supported public service exposes neither a native ASN.1 expansion primitive nor a GnuTLS/LDAP certificate parser peer. Active public TLS/database drivers use OpenSSL. No generic libtasn1 patch claim is made.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "2f30b3b88ee41c98838aefd3441f1d03668f59a62ced95a0e7f1e4b515f6b951"
+    },
+    {
+      "id": "CVE-2026-137067",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-137067",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Supported public HTTP interfaces do not invoke native XML/XPointer/XInclude/DTD-validation/catalog processing. XLSX is rejected before decoder/parser; media/Customer paths are disabled. BPMN/XML-formatted exercise artifacts are bounded strings, stored with PostgreSQL parameters and interpreted in the browser, not native XML SQL.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-137068",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-137068",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Supported public HTTP interfaces do not invoke native XML/XPointer/XInclude/DTD-validation/catalog processing. XLSX is rejected before decoder/parser; media/Customer paths are disabled. BPMN/XML-formatted exercise artifacts are bounded strings, stored with PostgreSQL parameters and interpreted in the browser, not native XML SQL.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-137069",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-137069",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The Debian vendor still lists this branch open despite a later upstream introduction range in the description; no version-only nonapplicability is claimed. Supported public HTTP features provide no native XML/reader/buffer processing entrypoint: XLSX/media/Customer are disabled, XML exercise artifacts remain stored strings, and server-side SQL is fixed and parameterized without XML functions.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-137072",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-137072",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Supported public HTTP interfaces do not invoke native XML/XPointer/XInclude/DTD-validation/catalog processing. XLSX is rejected before decoder/parser; media/Customer paths are disabled. BPMN/XML-formatted exercise artifacts are bounded strings, stored with PostgreSQL parameters and interpreted in the browser, not native XML SQL.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-137073",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-137073",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Supported public HTTP interfaces do not invoke native XML/XPointer/XInclude/DTD-validation/catalog processing. XLSX is rejected before decoder/parser; media/Customer paths are disabled. BPMN/XML-formatted exercise artifacts are bounded strings, stored with PostgreSQL parameters and interpreted in the browser, not native XML SQL.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-137074",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-137074",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The Debian vendor still lists this branch open despite a later upstream introduction range in the description; no version-only nonapplicability is claimed. Supported public HTTP features provide no native XML/reader/buffer processing entrypoint: XLSX/media/Customer are disabled, XML exercise artifacts remain stored strings, and server-side SQL is fixed and parameterized without XML functions.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-137075",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-137075",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The Debian vendor still lists this branch open despite a later upstream introduction range in the description; no version-only nonapplicability is claimed. Supported public HTTP features provide no native XML/reader/buffer processing entrypoint: XLSX/media/Customer are disabled, XML exercise artifacts remain stored strings, and server-side SQL is fixed and parameterized without XML functions.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-137082",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-137082",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Supported public HTTP interfaces do not invoke native XML/XPointer/XInclude/DTD-validation/catalog processing. XLSX is rejected before decoder/parser; media/Customer paths are disabled. BPMN/XML-formatted exercise artifacts are bounded strings, stored with PostgreSQL parameters and interpreted in the browser, not native XML SQL.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-6653",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-6653",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "fixed-by-verified-local-vendor-derived-backport",
+      "technicalBasis": "This exact named defect is patched by the recorded Ubuntu-derived patch with locked archive/source hashes. The custom Debian package retains analyst1 suffix; CI native inventory verifies the installed library/provenance and ordinary XML ABI probe. This does not fix other XML advisories.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-74860",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-74860",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-binary-component-absent",
+      "technicalBasis": "The affected libxml2 Python SAX bindings are not installed in the PostgreSQL image. It has native libxml2 C library without the python3-libxml2 binding package.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "CVE-2026-76781",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-76781",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Supported public HTTP interfaces do not invoke native XML/XPointer/XInclude/DTD-validation/catalog processing. XLSX is rejected before decoder/parser; media/Customer paths are disabled. BPMN/XML-formatted exercise artifacts are bounded strings, stored with PostgreSQL parameters and interpreted in the browser, not native XML SQL.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-86138",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-86138",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Supported public HTTP interfaces do not invoke native XML/XPointer/XInclude/DTD-validation/catalog processing. XLSX is rejected before decoder/parser; media/Customer paths are disabled. BPMN/XML-formatted exercise artifacts are bounded strings, stored with PostgreSQL parameters and interpreted in the browser, not native XML SQL.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-86140",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-86140",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Supported public HTTP interfaces do not invoke native XML/XPointer/XInclude/DTD-validation/catalog processing. XLSX is rejected before decoder/parser; media/Customer paths are disabled. BPMN/XML-formatted exercise artifacts are bounded strings, stored with PostgreSQL parameters and interpreted in the browser, not native XML SQL.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-86142",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-86142",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Supported public HTTP interfaces do not invoke native XML/XPointer/XInclude/DTD-validation/catalog processing. XLSX is rejected before decoder/parser; media/Customer paths are disabled. BPMN/XML-formatted exercise artifacts are bounded strings, stored with PostgreSQL parameters and interpreted in the browser, not native XML SQL.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-86143",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-86143",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Supported public HTTP interfaces do not invoke native XML/XPointer/XInclude/DTD-validation/catalog processing. XLSX is rejected before decoder/parser; media/Customer paths are disabled. BPMN/XML-formatted exercise artifacts are bounded strings, stored with PostgreSQL parameters and interpreted in the browser, not native XML SQL.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-86144",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3~deb12u6+analyst1",
+      "binaries": [
+        "libxml2"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-86144",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Supported public HTTP interfaces do not invoke native XML/XPointer/XInclude/DTD-validation/catalog processing. XLSX is rejected before decoder/parser; media/Customer paths are disabled. BPMN/XML-formatted exercise artifacts are bounded strings, stored with PostgreSQL parameters and interpreted in the browser, not native XML SQL.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2025-10911",
+      "source": "libxslt",
+      "version": "1.1.35-1+deb12u4",
+      "binaries": [
+        "libxslt1.1"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2025-10911",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "No public server-side XSL/EXSLT processing, arbitrary SQL, XML SQL function or stylesheet upload/interpretation exists. Media and XLSX/Customer paths are disabled before parsing. Installed library state is not declared globally patched.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2025-11731",
+      "source": "libxslt",
+      "version": "1.1.35-1+deb12u4",
+      "binaries": [
+        "libxslt1.1"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2025-11731",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "No public server-side XSL/EXSLT processing, arbitrary SQL, XML SQL function or stylesheet upload/interpretation exists. Media and XLSX/Customer paths are disabled before parsing. Installed library state is not declared globally patched.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2024-7883",
+      "source": "llvm-toolchain-19",
+      "version": "1:19.1.7-3~deb12u1",
+      "binaries": [
+        "libllvm19"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2024-7883",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The defect concerns code generation for ARM Cortex-M CMSE secure-to-nonsecure floating-point transition code. Host architecture alone would not exclude a cross-compiler. Supported public HTTP has no compiler/LLVM IR/code-generation selector; PostgreSQL JIT is explicitly disabled, with no arbitrary SQL. No generated Cortex-M executable is provided by this feature set.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2023-50495",
+      "source": "ncurses",
+      "version": "6.4-4",
+      "binaries": [
+        "libncursesw6",
+        "libtinfo6",
+        "ncurses-base",
+        "ncurses-bin"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2023-50495",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Termcap/terminfo compiler and infocmp input are not supported public HTTP inputs. The API is a noninteractive Python HTTP process; PostgreSQL handles fixed parameterized SQL with a binary driver. No user-controlled terminal database, terminal environment, compiler invocation or interactive psql input is exposed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2025-6141",
+      "source": "ncurses",
+      "version": "6.4-4",
+      "binaries": [
+        "libncursesw6",
+        "libtinfo6",
+        "ncurses-base",
+        "ncurses-bin"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2025-6141",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Termcap/terminfo compiler and infocmp input are not supported public HTTP inputs. The API is a noninteractive Python HTTP process; PostgreSQL handles fixed parameterized SQL with a binary driver. No user-controlled terminal database, terminal environment, compiler invocation or interactive psql input is exposed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2025-69720",
+      "source": "ncurses",
+      "version": "6.4-4",
+      "binaries": [
+        "libncursesw6",
+        "libtinfo6",
+        "ncurses-base",
+        "ncurses-bin"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2025-69720",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Termcap/terminfo compiler and infocmp input are not supported public HTTP inputs. The API is a noninteractive Python HTTP process; PostgreSQL handles fixed parameterized SQL with a binary driver. No user-controlled terminal database, terminal environment, compiler invocation or interactive psql input is exposed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2023-2953",
+      "source": "openldap",
+      "version": "2.5.13+dfsg-5",
+      "binaries": [
+        "libldap-2.5-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2023-2953",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected OpenLDAP BER allocation requires an LDAP consumer path. Public profile exposes application authentication and fixed SCRAM PostgreSQL connections, without LDAP auth, LDAP URL/query selectors or raw DB wire; HTTP data does not become an LDAP message.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "3a68460ef761828086af079c2e41fbd92f215f72c62e2f7bf1d81ea656902fef"
+    },
+    {
+      "id": "CVE-2026-13757",
+      "source": "p11-kit",
+      "version": "0.24.1-2",
+      "binaries": [
+        "libp11-kit0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-13757",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The affected nested-attribute RPC parser requires a p11-kit RPC channel. The fixed four-service profile runs no p11-kit RPC daemon and publishes no RPC/Unix socket, PKCS#11 URI selector or native token-management interface.",
+      "componentMayRemainVulnerable": true,
+      "primaryPageSHA256": "9d3a5153c1f3caeaffcbbed1a85054d1c1e72f95e565d4630315e80b3c9945d4"
+    },
+    {
+      "id": "CVE-2026-18938",
+      "source": "p11-kit",
+      "version": "0.24.1-2",
+      "binaries": [
+        "libp11-kit0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-18938",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-architecture",
+      "technicalBasis": "Primary vendor limits the integer-overflow issue to32-bit systems. Actual CI image architecture is amd64 with native amd64 package inventory; reviewed private ARM artifacts are separately64-bit. No32-bit p11-kit/libc runtime package or32-bit process is supplied in these native64-bit profiles. This is an independently checked target-architecture condition.",
+      "componentMayRemainVulnerable": false,
+      "primaryPageSHA256": "6202077e5c7e7c4a7654f4c2a254e3ac26bb24906646634ed084349a2a31f9b1"
+    },
+    {
+      "id": "CVE-2024-10041",
+      "source": "pam",
+      "version": "1.5.2-6+deb12u3",
+      "binaries": [
+        "libpam-modules",
+        "libpam-modules-bin",
+        "libpam-runtime",
+        "libpam0g"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2024-10041",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public account verification uses application password hashes, not PAM. PostgreSQL application connections use the fixed private SCRAM DSN. No public login/PAM namespace/userdb service or local-account/OS-namespace management interface exists.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2025-8941",
+      "source": "pam",
+      "version": "1.5.2-6+deb12u3",
+      "binaries": [
+        "libpam-modules",
+        "libpam-modules-bin",
+        "libpam-runtime",
+        "libpam0g"
+      ],
+      "status": "undetermined",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2025-8941",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public account verification uses application password hashes, not PAM. PostgreSQL application connections use the fixed private SCRAM DSN. No public login/PAM namespace/userdb service or local-account/OS-namespace management interface exists.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-54411",
+      "source": "pam",
+      "version": "1.5.2-6+deb12u3",
+      "binaries": [
+        "libpam-modules",
+        "libpam-modules-bin",
+        "libpam-runtime",
+        "libpam0g"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-54411",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public account verification uses application password hashes, not PAM. PostgreSQL application connections use the fixed private SCRAM DSN. No public login/PAM namespace/userdb service or local-account/OS-namespace management interface exists.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-15534",
+      "source": "perl",
+      "version": "5.36.0-7+deb12u4",
+      "binaries": [
+        "libperl5.36",
+        "perl",
+        "perl-base",
+        "perl-modules-5.36"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-15534",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public HTTP requests execute Python services and fixed PostgreSQL queries, without Perl execution, embedded Perl, Perl regex, POD/FTP, Archive::Tar or user-supplied Perl modules. The private/OS administration CLI is outside this public HTTP claim.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-40558",
+      "source": "perl",
+      "version": "5.36.0-7+deb12u4",
+      "binaries": [
+        "libperl5.36",
+        "perl",
+        "perl-base",
+        "perl-modules-5.36"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-40558",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public HTTP requests execute Python services and fixed PostgreSQL queries, without Perl execution, embedded Perl, Perl regex, POD/FTP, Archive::Tar or user-supplied Perl modules. The private/OS administration CLI is outside this public HTTP claim.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-82560",
+      "source": "perl",
+      "version": "5.36.0-7+deb12u4",
+      "binaries": [
+        "libperl5.36",
+        "perl",
+        "perl-base",
+        "perl-modules-5.36"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-82560",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public HTTP requests execute Python services and fixed PostgreSQL queries, without Perl execution, embedded Perl, Perl regex, POD/FTP, Archive::Tar or user-supplied Perl modules. The private/OS administration CLI is outside this public HTTP claim.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-9538",
+      "source": "perl",
+      "version": "5.36.0-7+deb12u4",
+      "binaries": [
+        "libperl5.36",
+        "perl",
+        "perl-base",
+        "perl-modules-5.36"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-9538",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Public HTTP requests execute Python services and fixed PostgreSQL queries, without Perl execution, embedded Perl, Perl regex, POD/FTP, Archive::Tar or user-supplied Perl modules. The private/OS administration CLI is outside this public HTTP claim.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2024-56433",
+      "source": "shadow",
+      "version": "1:4.13+dfsg1-1+deb12u2",
+      "binaries": [
+        "login",
+        "passwd"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2024-56433",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The public application neither creates OS users/subuids nor runs newuidmap/NFS/remote-login services. Application database accounts are independent of OS user mappings. Native uidmap package is absent.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0628843-DBAD28",
+      "source": "shadow",
+      "version": "1:4.13+dfsg1-1+deb12u2",
+      "binaries": [
+        "login",
+        "passwd"
+      ],
+      "status": "open",
+      "urgency": "unimportant",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0628843-DBAD28",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary tracker relates this record to OS su/session/terminal behaviour. No public terminal, su/OS login or local-user execution interface exists; application account authentication is independent of OS accounts.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2025-7458",
+      "source": "sqlite3",
+      "version": "3.40.1-2+deb12u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2025-7458",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The PostgreSQL image retains native SQLite for OS tools; supported HTTP requests do not open SQLite databases, changesets, FTS tables or SQLite SQL. Fixed server-side queries target PostgreSQL only. No raw database-wire, arbitrary SQL or OS-tool execution interface is published.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-11822",
+      "source": "sqlite3",
+      "version": "3.40.1-2+deb12u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-11822",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The PostgreSQL image retains native SQLite for OS tools; supported HTTP requests do not open SQLite databases, changesets, FTS tables or SQLite SQL. Fixed server-side queries target PostgreSQL only. No raw database-wire, arbitrary SQL or OS-tool execution interface is published.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-11824",
+      "source": "sqlite3",
+      "version": "3.40.1-2+deb12u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-11824",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The PostgreSQL image retains native SQLite for OS tools; supported HTTP requests do not open SQLite databases, changesets, FTS tables or SQLite SQL. Fixed server-side queries target PostgreSQL only. No raw database-wire, arbitrary SQL or OS-tool execution interface is published.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-119377",
+      "source": "sqlite3",
+      "version": "3.40.1-2+deb12u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-119377",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The PostgreSQL image retains native SQLite for OS tools; supported HTTP requests do not open SQLite databases, changesets, FTS tables or SQLite SQL. Fixed server-side queries target PostgreSQL only. No raw database-wire, arbitrary SQL or OS-tool execution interface is published.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-119586",
+      "source": "sqlite3",
+      "version": "3.40.1-2+deb12u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "undetermined",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-119586",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The PostgreSQL image retains native SQLite for OS tools; supported HTTP requests do not open SQLite databases, changesets, FTS tables or SQLite SQL. Fixed server-side queries target PostgreSQL only. No raw database-wire, arbitrary SQL or OS-tool execution interface is published.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-50812",
+      "source": "sqlite3",
+      "version": "3.40.1-2+deb12u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-50812",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The PostgreSQL image retains native SQLite for OS tools; supported HTTP requests do not open SQLite databases, changesets, FTS tables or SQLite SQL. Fixed server-side queries target PostgreSQL only. No raw database-wire, arbitrary SQL or OS-tool execution interface is published.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-50813",
+      "source": "sqlite3",
+      "version": "3.40.1-2+deb12u2",
+      "binaries": [
+        "libsqlite3-0"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-50813",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "The PostgreSQL image retains native SQLite for OS tools; supported HTTP requests do not open SQLite databases, changesets, FTS tables or SQLite SQL. Fixed server-side queries target PostgreSQL only. No raw database-wire, arbitrary SQL or OS-tool execution interface is published.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-15059",
+      "source": "systemd",
+      "version": "252.39-1~deb12u2",
+      "binaries": [
+        "libsystemd-shared",
+        "libsystemd0",
+        "libudev1",
+        "systemd"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-15059",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "No systemd-homed or systemd-oomd daemon/IPC service is started by the fixed API/PostgreSQL runtime. Only the four declared application services exist; no public OS-account or IPC management interface is exposed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-16742",
+      "source": "systemd",
+      "version": "252.39-1~deb12u2",
+      "binaries": [
+        "libsystemd-shared",
+        "libsystemd0",
+        "libudev1",
+        "systemd"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-16742",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "No systemd-homed or systemd-oomd daemon/IPC service is started by the fixed API/PostgreSQL runtime. Only the four declared application services exist; no public OS-account or IPC management interface is exposed.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0517018-A83CE6",
+      "source": "sysvinit",
+      "version": "3.06-4",
+      "binaries": [
+        "sysvinit-utils"
+      ],
+      "status": "open",
+      "urgency": "unimportant",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0517018-A83CE6",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary tracker concerns expert installation with no-root and local rescue/init behaviour. The image contains sysvinit-utils, not a Debian installer/rescue service; neither image runs SysV init as the public service. Public HTTP cannot access installation or local console controls.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-18477",
+      "source": "tar",
+      "version": "1.34+dfsg-1.2+deb12u1",
+      "binaries": [
+        "tar"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-18477",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "GNU tar extraction/incremental restore is not used by the public HTTP service. Only bounded JSON/CSV imports are enabled; XLSX and media are disabled. Public requests cannot launch tar or create attacker-controlled on-disk restore trees.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-18508",
+      "source": "tar",
+      "version": "1.34+dfsg-1.2+deb12u1",
+      "binaries": [
+        "tar"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-18508",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "GNU tar extraction/incremental restore is not used by the public HTTP service. Only bounded JSON/CSV imports are enabled; XLSX and media are disabled. Public requests cannot launch tar or create attacker-controlled on-disk restore trees.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-5704",
+      "source": "tar",
+      "version": "1.34+dfsg-1.2+deb12u1",
+      "binaries": [
+        "tar"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-5704",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "GNU tar extraction/incremental restore is not used by the public HTTP service. Only bounded JSON/CSV imports are enabled; XLSX and media are disabled. Public requests cannot launch tar or create attacker-controlled on-disk restore trees.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0290435-0B57B5",
+      "source": "tar",
+      "version": "1.34+dfsg-1.2+deb12u1",
+      "binaries": [
+        "tar"
+      ],
+      "status": "open",
+      "urgency": "unimportant",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0290435-0B57B5",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary tracker identifies remote tape rmt command behaviour. Supported HTTP paths do not launch tar/rmt or expose a remote tape/backup restore protocol. Operator CLI backup administration is a separate scope.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2026-3184",
+      "source": "util-linux",
+      "version": "2.38.1-5+deb12u4",
+      "binaries": [
+        "bsdutils",
+        "libblkid1",
+        "libfdisk1",
+        "libmount1",
+        "libsmartcols1",
+        "libuuid1",
+        "mount",
+        "util-linux",
+        "util-linux-extra"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2026-3184",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-debian-build",
+      "technicalBasis": "Debian bookworm does not build login from src:util-linux; login was taken over only in 2.40.2-3, as explicitly recorded in this vendor feed. This image has util-linux2.38.1 and src:shadow login.",
+      "componentMayRemainVulnerable": false
+    },
+    {
+      "id": "TEMP-0000000-071C74",
+      "source": "xz-utils",
+      "version": "5.4.1-1+deb12u2",
+      "binaries": [
+        "liblzma5",
+        "xz-utils"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-071C74",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor identifies LZMA2 encoder / x86 BCJ filter / threaded-encoder reinitialization bugs. Supported HTTP paths expose no XZ/LZMA encoding, decoding or filter selection; PostgreSQL compression and Python gzip/ZIP code are different implementations. Host architecture alone is not used as nonapplicability for the selectable x86 filter.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-6EAC3E",
+      "source": "xz-utils",
+      "version": "5.4.1-1+deb12u2",
+      "binaries": [
+        "liblzma5",
+        "xz-utils"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-6EAC3E",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor identifies LZMA2 encoder / x86 BCJ filter / threaded-encoder reinitialization bugs. Supported HTTP paths expose no XZ/LZMA encoding, decoding or filter selection; PostgreSQL compression and Python gzip/ZIP code are different implementations. Host architecture alone is not used as nonapplicability for the selectable x86 filter.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "TEMP-0000000-BA0480",
+      "source": "xz-utils",
+      "version": "5.4.1-1+deb12u2",
+      "binaries": [
+        "liblzma5",
+        "xz-utils"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/TEMP-0000000-BA0480",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "technicalBasis": "Primary vendor identifies LZMA2 encoder / x86 BCJ filter / threaded-encoder reinitialization bugs. Supported HTTP paths expose no XZ/LZMA encoding, decoding or filter selection; PostgreSQL compression and Python gzip/ZIP code are different implementations. Host architecture alone is not used as nonapplicability for the selectable x86 filter.",
+      "componentMayRemainVulnerable": true
+    },
+    {
+      "id": "CVE-2023-45853",
+      "source": "zlib",
+      "version": "1:1.2.13.dfsg-1+deb12u1",
+      "binaries": [
+        "zlib1g"
+      ],
+      "status": "open",
+      "urgency": "not yet assigned",
+      "role": "postgres",
+      "primaryVendorURL": "https://security-tracker.debian.org/tracker/CVE-2023-45853",
+      "riskWaiver": false,
+      "accepted": false,
+      "disposition": "not-applicable-binary-component-absent",
+      "technicalBasis": "This issue is in contrib/minizip zipOpenNewFileInZip4_64, not libz compression. Debian zlib1g does not contain that unsupported contrib implementation; no libminizip binary package is installed.",
+      "componentMayRemainVulnerable": false
+    }
+  ],
+  "limitations": [
+    "Official source-package candidates may match absent binary subpackages or header-only code; they are not all reachable image vulnerabilities.",
+    "No ARM architecture disposition is inherited for x86_64.",
+    "Proposal only: successful exact-platform CI/runtime proof and independent final acceptance are still required.",
+    "Unreviewed source records and unsupported local interfaces are not declared patched.",
+    "The dated ARM advisory set is reused only for matching component versions and architecture-independent conditions. ARM ELF symbol/hash assertions are not copied as amd64 assertions.",
+    "Full/media/private production gates remain independent. This evidence deliberately remains accepted:false while14 role/source CVE candidates lack a completed native implementation/call-path determination."
+  ],
+  "dispositionCounts": {
+    "not-exposed-through-supported-public-interfaces": 121,
+    "not-applicable-binary-component-absent": 10,
+    "UNKNOWN": 14,
+    "not-applicable-runtime-bytes-absent": 15,
+    "fixed-by-verified-local-vendor-derived-backport": 1,
+    "not-applicable-architecture": 1,
+    "not-applicable-debian-build": 1
+  },
+  "unknownByRole": {
+    "api": [
+      "CVE-2026-102010",
+      "CVE-2026-114690",
+      "CVE-2026-114691",
+      "CVE-2026-115455",
+      "CVE-2026-115456",
+      "CVE-2026-125709",
+      "CVE-2026-95619"
+    ],
+    "postgres": [
+      "CVE-2026-102010",
+      "CVE-2026-114690",
+      "CVE-2026-114691",
+      "CVE-2026-115456",
+      "CVE-2026-125709",
+      "CVE-2026-95619",
+      "CVE-2026-19542"
+    ]
+  },
+  "externalProductionAccepted": false,
+  "unresolvedRoleSourceAdvisoryCount": 14,
+  "countsSemantics": "Unique role/advisory/source-package-version candidates, not repeated binary aliases or scanner occurrences. Source candidates are not all reachable image vulnerabilities.",
+  "primaryCompilerFixFiles": {
+    "CVE-2026-102010": {
+      "commit": "aaa8351f4d2e636f9680a1f0a8ebc2f0a60611e6",
+      "files": [
+        "libstdc++-v3/include/ext/pb_ds/detail/binary_heap_/erase_fn_imps.hpp"
+      ],
+      "title": "libstdc++: Fix use-after-free in pbds binary heap (CVE-2026-102010) [PR127656]",
+      "url": "https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=aaa8351f4d2e636f9680a1f0a8ebc2f0a60611e6"
+    },
+    "CVE-2026-114690": {
+      "commit": "c1f32b67510f6f9998deadaef5090b6663adb979",
+      "files": [
+        "libstdc++-v3/include/parallel/search.h"
+      ],
+      "title": "libstdc++: Fix buffer overrun in __gnu_parallel search (CVE-2026-114690)",
+      "url": "https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=c1f32b67510f6f9998deadaef5090b6663adb979"
+    },
+    "CVE-2026-114691": {
+      "commit": "2fd8866591b5aea7098835f80ab7e176382175ae",
+      "files": [
+        "libstdc++-v3/include/bits/stl_bvector.h"
+      ],
+      "title": "libstdc++: Fix overflow in std::vector<bool> constructors (CVE-2026-114691)",
+      "url": "https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=2fd8866591b5aea7098835f80ab7e176382175ae"
+    },
+    "CVE-2026-115455": {
+      "commit": "5d419c69ce2e6b86d7da75f18736904885674219",
+      "files": [
+        "libstdc++-v3/include/std/bitset"
+      ],
+      "title": "libstdc++: Fix stack corruption in std::bitset stream extraction [PR124370]",
+      "url": "https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=5d419c69ce2e6b86d7da75f18736904885674219"
+    },
+    "CVE-2026-115456": {
+      "commit": "524847fec983eaedca147840ce46fcbb0cd38952",
+      "files": [
+        "libstdc++-v3/src/c++17/floating_from_chars.cc"
+      ],
+      "title": "libstdc++: Fix std::from_chars to not read past end of input [PR127666]",
+      "url": "https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=524847fec983eaedca147840ce46fcbb0cd38952"
+    },
+    "CVE-2026-125709": {
+      "commit": "2d296e9f024edbb49cad1f3ebb5ae34c71ea5f7a",
+      "files": [
+        "libstdc++-v3/include/bits/fstream.tcc"
+      ],
+      "title": "libstdc++: Fix buffer overflows in basic_filebuf::overflow [PR118099]",
+      "url": "https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=2d296e9f024edbb49cad1f3ebb5ae34c71ea5f7a"
+    },
+    "CVE-2026-95619": {
+      "commit": "59d235ffa5a69231eb42e5290d52dc8c90d28b7a",
+      "files": [
+        "libstdc++-v3/libsupc++/new_opa.cc"
+      ],
+      "title": "libstdc++: Ensure that aligned new detects size_t overflow (CVE-2026-95619)",
+      "url": "https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=59d235ffa5a69231eb42e5290d52dc8c90d28b7a"
+    }
+  },
+  "vendorFeeds": [
+    {
+      "url": "https://security-tracker.debian.org/tracker/data/json",
+      "sha256": "b6b5989549705e35f3723d9eb94605eaed45d35cc373959e01d028f1978ae6ca",
+      "bytes": 99162321,
+      "fetchedOn": "2026-12-10",
+      "method": "Public standalone GET; no SBOM or project input transmitted",
+      "snapshotIdentity": "sha256:b6b5989549705e35f3723d9eb94605eaed45d35cc373959e01d028f1978ae6ca",
+      "snapshotPinnedByHash": true,
+      "distributionReleases": [
+        "Debian12/bookworm",
+        "Debian13/trixie"
+      ]
+    },
+    {
+      "url": "https://secdb.alpinelinux.org/v3.23/main.json",
+      "sha256": "857bc85694aac4310e009e06f7a7cd702d535efb4179e5f70bd04aa4641c528a",
+      "bytes": 102897,
+      "fetchedOn": "2026-12-10",
+      "method": "Public standalone GET; no SBOM or project input transmitted",
+      "snapshotIdentity": "sha256:857bc85694aac4310e009e06f7a7cd702d535efb4179e5f70bd04aa4641c528a",
+      "snapshotPinnedByHash": true,
+      "distributionReleases": [
+        "Alpine3.23/main",
+        "Alpine3.23/community"
+      ]
+    },
+    {
+      "url": "https://secdb.alpinelinux.org/v3.23/community.json",
+      "sha256": "96d5f45f1ef1bb07c1b84bab2df6deb04a47179581711ac45b1749544e6fb2c0",
+      "bytes": 171332,
+      "fetchedOn": "2026-12-10",
+      "method": "Public standalone GET; no SBOM or project input transmitted",
+      "snapshotIdentity": "sha256:96d5f45f1ef1bb07c1b84bab2df6deb04a47179581711ac45b1749544e6fb2c0",
+      "snapshotPinnedByHash": true,
+      "distributionReleases": [
+        "Alpine3.23/main",
+        "Alpine3.23/community"
+      ]
+    },
+    {
+      "url": "https://security.alpinelinux.org/branch/3.23-main",
+      "sha256": "e93c03335a7986e1543b3dee2662773bfec58297dcfcdde897ae07076c1638a4",
+      "bytes": 37870,
+      "fetchedOn": "2026-12-10",
+      "method": "Public standalone GET; no SBOM or project input transmitted",
+      "snapshotIdentity": "sha256:e93c03335a7986e1543b3dee2662773bfec58297dcfcdde897ae07076c1638a4",
+      "snapshotPinnedByHash": true,
+      "distributionReleases": [
+        "Alpine3.23/main"
+      ]
+    }
+  ],
+  "partialCI": {
+    "runId": "48553896478",
+    "url": "https://github.com/ilushka-off/Analyst-Lab/actions/runs/48553896478",
+    "sourceRevision": "b7da66bc096cce09c0106f7be1ae90770d38fcf7",
+    "passed": false,
+    "cleaned": true,
+    "meaning": "All images/inventories/Syft artifacts and gosu extraction succeeded; later PostgreSQL QA fixture startup failed. Image evidence is usable, release admission is not accepted.",
+    "artifacts": {
+      "amd64": {
+        "manifestSHA256": "ce306cbda0bed74a49597f82430504a08aee0a16b42ae75d925bc9b1ef508559",
+        "images": {
+          "api": {
+            "imageId": "sha256:0d1492583d582db9269b11fa7c4666a53a59a1e9424b27568399319af1471a48",
+            "architecture": "amd64",
+            "repoDigests": [],
+            "sourceRevision": "b7da66bc096cce09c0106f7be1ae90770d38fcf7",
+            "runtimeSHA256": "294ed10b2230ef79da1845d11aca66b551d882e07ee8f93495b3d4698f830643",
+            "sbomSHA256": "ccf74884ce031baac1fb1f381ce18d89775a71d363bfa4b5f9ac39cc3a26e1c2",
+            "packageInventorySha256": "713700b84b8353fb410091a6e330ee23f0381baf27f5839c40bc28747df0c7de"
+          },
+          "postgres": {
+            "imageId": "sha256:552e2b511ad1ab0ca009c209777b6366df7acd4a55e0278c1c1df11dca0390d0",
+            "architecture": "amd64",
+            "repoDigests": [],
+            "sourceRevision": null,
+            "runtimeSHA256": "372ff917a122e22cf96ed0c95603b282e2f6b5c6a440b285093eb168eb5b269d",
+            "sbomSHA256": "c4de651f6d379f57ea438d14dbdbbe6ec447f2d44038c6e1db5258c1ed343c38",
+            "packageInventorySha256": "1bcc198dfac2ee32d193e98bddd923fed37c329bcd4da33c6434e614af07e2a2"
+          },
+          "nginx": {
+            "imageId": "sha256:fd1b4436f82878d1e9acb5f6ca145083c5c3d4d1e916ec8c2f5ff5b8a5f9f3d5",
+            "architecture": "amd64",
+            "repoDigests": [],
+            "sourceRevision": "61141700fbe3bb03ee7379fd0a5cba5c9c5fc885",
+            "runtimeSHA256": "4502b5a835bc0fcd6b48ce4f50205e195673cbfb2dbfed7c68dd949a598d85ba",
+            "sbomSHA256": "b3916a207f07140dd3231c821c3a46a1978763a393d9d5cfb03c7240f4d5b1bd",
+            "packageInventorySha256": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe"
+          },
+          "redis": {
+            "imageId": "sha256:d58692085df2aa2578185151a82c0890cf7f5831d9c0e1f0b285959f792388ff",
+            "architecture": "amd64",
+            "repoDigests": [
+              "redis@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434"
+            ],
+            "sourceRevision": null,
+            "runtimeSHA256": "e33f37207d6ff811dd79c6cdbcd6e40e4e0a404165e86f99bdd2ae94c46bf210",
+            "sbomSHA256": "20e433bcc7e6acd1bab85f2c6806e66cb15732b198d7b893bd8e46e0a69ef16e",
+            "packageInventorySha256": "e62e6b7699ea22409ccf747ed6376e6f95f562836f03f653a1835635077edae8"
+          }
+        },
+        "packageInventories": {
+          "linux/amd64": {
+            "api": "713700b84b8353fb410091a6e330ee23f0381baf27f5839c40bc28747df0c7de",
+            "postgres": "1bcc198dfac2ee32d193e98bddd923fed37c329bcd4da33c6434e614af07e2a2",
+            "nginx": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+            "redis": "e62e6b7699ea22409ccf747ed6376e6f95f562836f03f653a1835635077edae8"
+          }
+        },
+        "gosu": {
+          "version": "1.20 (go1.24.6 on linux/amd64; gc)",
+          "imageId": "sha256:552e2b511ad1ab0ca009c209777b6366df7acd4a55e0278c1c1df11dca0390d0",
+          "path": "/usr/local/bin/gosu",
+          "binarySHA256": "b1892636c281590f34bc63c1118f058cd9de66c4ea463772e3909672d8b302ac",
+          "license": "Apache-2.0",
+          "licenseURL": "https://raw.githubusercontent.com/tianon/gosu/1.20/LICENSE",
+          "licenseSHA256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      },
+      "arm64": {
+        "manifestSHA256": "dde7adc9c6d6b1f982889d0ea065ef7008454e57493eefef0ad32113c41bdd5e",
+        "images": {
+          "api": {
+            "imageId": "sha256:f01006424b4a1c1921e927ed2d7437b1954cb799a47a996035237472ddeb672f",
+            "architecture": "arm64",
+            "repoDigests": [],
+            "sourceRevision": "b7da66bc096cce09c0106f7be1ae90770d38fcf7",
+            "runtimeSHA256": "1240381cb56cc6f0652f56aa7d436f3b5cc712ff80cdf2daca8740b609fef25c",
+            "sbomSHA256": "afb387a713c7d491967107cc2d33442f7774e7c648641a5975ab79b1f8a85da0",
+            "packageInventorySha256": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e"
+          },
+          "postgres": {
+            "imageId": "sha256:5a61e6baa853e376d023d62847f83db3ebb8b9712585e77abb4346e2ac8f6be1",
+            "architecture": "arm64",
+            "repoDigests": [],
+            "sourceRevision": null,
+            "runtimeSHA256": "8d2f893db86ae6934401a579ea4382d4dd062bf4c251c3ea5f42314b86c5c85d",
+            "sbomSHA256": "64b407146d10b86fcfdeeadf97ac1bcfd521dbf37c695f6604395ebc47d9983a",
+            "packageInventorySha256": "eb4392224da3e6cb07fb3719102f325730312e978026cfcaf261f09cf064bdb6"
+          },
+          "nginx": {
+            "imageId": "sha256:beedde0a10ac1d604656c43191bb92235a55a1b7e00713fd22a77b3793e0ddd3",
+            "architecture": "arm64",
+            "repoDigests": [],
+            "sourceRevision": "61141700fbe3bb03ee7379fd0a5cba5c9c5fc885",
+            "runtimeSHA256": "4502b5a835bc0fcd6b48ce4f50205e195673cbfb2dbfed7c68dd949a598d85ba",
+            "sbomSHA256": "4b4986448bbfd9dd78010a0ca3b65610f63ffa3ca7cda7634376ab71889c76b5",
+            "packageInventorySha256": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe"
+          },
+          "redis": {
+            "imageId": "sha256:1ec95c66cf7e4fcd04020e7e27a85cba983c9bce09310319978327a957ece827",
+            "architecture": "arm64",
+            "repoDigests": [
+              "redis@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434"
+            ],
+            "sourceRevision": null,
+            "runtimeSHA256": "c2b0b9a73b4321ed3305ccac8b984d4c30e43cb9273f6275e10731dd0253378f",
+            "sbomSHA256": "919a26704e3863e97d5d7c2e9d0707fbd99640ba430d10ec0f1a331db2861531",
+            "packageInventorySha256": "da7f2df8faa6a1a578c577f5c65fac220ac99de18db71c926330b17f55cd4bd4"
+          }
+        },
+        "packageInventories": {
+          "linux/arm64": {
+            "api": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e",
+            "postgres": "eb4392224da3e6cb07fb3719102f325730312e978026cfcaf261f09cf064bdb6",
+            "nginx": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+            "redis": "da7f2df8faa6a1a578c577f5c65fac220ac99de18db71c926330b17f55cd4bd4"
+          }
+        },
+        "gosu": {
+          "version": "1.20 (go1.24.6 on linux/arm64; gc)",
+          "imageId": "sha256:5a61e6baa853e376d023d62847f83db3ebb8b9712585e77abb4346e2ac8f6be1",
+          "path": "/usr/local/bin/gosu",
+          "binarySHA256": "c216cb762520edb5ab0acb21cb9bc4bcc5f1544d365e8952a21514f04ea233ee",
+          "license": "Apache-2.0",
+          "licenseURL": "https://raw.githubusercontent.com/tianon/gosu/1.20/LICENSE",
+          "licenseSHA256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      }
+    }
+  },
+  "amd64GosuOfflineReview": {
+    "reportSHA256": "ccb79f3665f3f7cb1548763c2b0333e065c11d5d4d5960e2fa46a2348b56f4d0",
+    "toolSHA256": "90801452089d3b2032fa3b30856e7244007f21c4c00cb0958df3093812191205",
+    "databaseIndexSHA256": "26dd44e546f36414bd936d06b2afebdbcaee7b3abfc98fba7b167064394e2c12",
+    "configuration": {
+      "protocol_version": "v1.0.0",
+      "scanner_name": "govulncheck",
+      "scanner_version": "v1.10.0",
+      "db": "file:///private/tmp/analyst-public-govulndb-offline-2026-12-10",
+      "db_last_modified": "2026-12-04T21:12:45Z",
+      "scan_level": "symbol",
+      "scan_mode": "binary"
+    },
+    "targetExecuted": false,
+    "symbolFindings": [],
+    "moduleOrPackageFindingCount": 67,
+    "databaseArchiveSHA256": "2852263518bdd713669e9933f20b63e6574d361ef7849c77df4038d806bdbe80",
+    "accepted": false
+  },
+  "crossArchitecturePackageReview": {
+    "api": {
+      "amd64": {
+        "imageId": "sha256:0d1492583d582db9269b11fa7c4666a53a59a1e9424b27568399319af1471a48",
+        "spdxPackageURLCount": 133,
+        "packageInventorySHA256": "713700b84b8353fb410091a6e330ee23f0381baf27f5839c40bc28747df0c7de",
+        "runtimeSHA256": "294ed10b2230ef79da1845d11aca66b551d882e07ee8f93495b3d4698f830643",
+        "sbomSHA256": "ccf74884ce031baac1fb1f381ce18d89775a71d363bfa4b5f9ac39cc3a26e1c2"
+      },
+      "arm64": {
+        "imageId": "sha256:f01006424b4a1c1921e927ed2d7437b1954cb799a47a996035237472ddeb672f",
+        "spdxPackageURLCount": 133,
+        "packageInventorySHA256": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e",
+        "runtimeSHA256": "1240381cb56cc6f0652f56aa7d436f3b5cc712ff80cdf2daca8740b609fef25c",
+        "sbomSHA256": "afb387a713c7d491967107cc2d33442f7774e7c648641a5975ab79b1f8a85da0"
+      },
+      "onlyAmd64": [
+        [
+          "grep",
+          "3.11-4"
+        ]
+      ],
+      "onlyArm64": [
+        [
+          "grep",
+          "3.11-4+b1"
+        ]
+      ]
+    },
+    "postgres": {
+      "amd64": {
+        "imageId": "sha256:552e2b511ad1ab0ca009c209777b6366df7acd4a55e0278c1c1df11dca0390d0",
+        "spdxPackageURLCount": 162,
+        "packageInventorySHA256": "1bcc198dfac2ee32d193e98bddd923fed37c329bcd4da33c6434e614af07e2a2",
+        "runtimeSHA256": "372ff917a122e22cf96ed0c95603b282e2f6b5c6a440b285093eb168eb5b269d",
+        "sbomSHA256": "c4de651f6d379f57ea438d14dbdbbe6ec447f2d44038c6e1db5258c1ed343c38"
+      },
+      "arm64": {
+        "imageId": "sha256:5a61e6baa853e376d023d62847f83db3ebb8b9712585e77abb4346e2ac8f6be1",
+        "spdxPackageURLCount": 162,
+        "packageInventorySHA256": "eb4392224da3e6cb07fb3719102f325730312e978026cfcaf261f09cf064bdb6",
+        "runtimeSHA256": "8d2f893db86ae6934401a579ea4382d4dd062bf4c251c3ea5f42314b86c5c85d",
+        "sbomSHA256": "64b407146d10b86fcfdeeadf97ac1bcfd521dbf37c695f6604395ebc47d9983a"
+      },
+      "onlyAmd64": [],
+      "onlyArm64": []
+    },
+    "nginx": {
+      "amd64": {
+        "imageId": "sha256:fd1b4436f82878d1e9acb5f6ca145083c5c3d4d1e916ec8c2f5ff5b8a5f9f3d5",
+        "spdxPackageURLCount": 40,
+        "packageInventorySHA256": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+        "runtimeSHA256": "4502b5a835bc0fcd6b48ce4f50205e195673cbfb2dbfed7c68dd949a598d85ba",
+        "sbomSHA256": "b3916a207f07140dd3231c821c3a46a1978763a393d9d5cfb03c7240f4d5b1bd"
+      },
+      "arm64": {
+        "imageId": "sha256:beedde0a10ac1d604656c43191bb92235a55a1b7e00713fd22a77b3793e0ddd3",
+        "spdxPackageURLCount": 40,
+        "packageInventorySHA256": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+        "runtimeSHA256": "4502b5a835bc0fcd6b48ce4f50205e195673cbfb2dbfed7c68dd949a598d85ba",
+        "sbomSHA256": "4b4986448bbfd9dd78010a0ca3b65610f63ffa3ca7cda7634376ab71889c76b5"
+      },
+      "onlyAmd64": [],
+      "onlyArm64": []
+    },
+    "redis": {
+      "amd64": {
+        "imageId": "sha256:d58692085df2aa2578185151a82c0890cf7f5831d9c0e1f0b285959f792388ff",
+        "spdxPackageURLCount": 24,
+        "packageInventorySHA256": "e62e6b7699ea22409ccf747ed6376e6f95f562836f03f653a1835635077edae8",
+        "runtimeSHA256": "e33f37207d6ff811dd79c6cdbcd6e40e4e0a404165e86f99bdd2ae94c46bf210",
+        "sbomSHA256": "20e433bcc7e6acd1bab85f2c6806e66cb15732b198d7b893bd8e46e0a69ef16e"
+      },
+      "arm64": {
+        "imageId": "sha256:1ec95c66cf7e4fcd04020e7e27a85cba983c9bce09310319978327a957ece827",
+        "spdxPackageURLCount": 24,
+        "packageInventorySHA256": "da7f2df8faa6a1a578c577f5c65fac220ac99de18db71c926330b17f55cd4bd4",
+        "runtimeSHA256": "c2b0b9a73b4321ed3305ccac8b984d4c30e43cb9273f6275e10731dd0253378f",
+        "sbomSHA256": "919a26704e3863e97d5d7c2e9d0707fbd99640ba430d10ec0f1a331db2861531"
+      },
+      "onlyAmd64": [
+        [
+          ".redis-rundeps-20261204.203707",
+          ""
+        ]
+      ],
+      "onlyArm64": [
+        [
+          ".redis-rundeps-20261204.203906",
+          ""
+        ]
+      ]
+    }
+  },
+  "requiredPublicContracts": [
+    "Successful final target-architecture CI and runtime admission still required.",
+    "All backend handlers and native runtime recipes remain source-bound; any handler/dependency/native execution route change invalidates this review.",
+    "Public profile: exactly API/PostgreSQL/nginx/Redis; raw DB/Redis/API wire not published.",
+    "Registration/media/Customer/server-XLSX/PlantUML disabled before any relevant parser/process use; JSON+CSV remain available.",
+    "Server queries are fixed and parameterized; student SQL execution remains browser-local.",
+    "API gssencmode=disable and client_encoding=UTF8; PostgreSQL C.UTF-8 and jit=off; no public native SQL/XML/encoding or peer-URL selectors.",
+    "No public arbitrary program/shell/OS-user/mount/terminal/seccomp/compiler interface.",
+    "Read-only runtime root, dropped capabilities, no extra daemon/socket or host filesystem exposure.",
+    "No claim about arbitrary private database-wire clients, operator OS/backup commands, a compromised API, Docker host packages or all OS CVEs."
+  ],
+  "alpineReview": {
+    "method": "Current secfixes plus open-source table matched to actual Syft source component set, no SBOM uploader.",
+    "nginxOpenSourceCandidates": [
+      "busybox:CVE-2025-60876",
+      "sqlite:CVE-2026-119371",
+      "sqlite:CVE-2026-119372",
+      "sqlite:CVE-2026-119373",
+      "sqlite:CVE-2026-119374",
+      "sqlite:CVE-2026-119375",
+      "sqlite:CVE-2026-119376",
+      "sqlite:CVE-2026-119377",
+      "sqlite:CVE-2026-119378",
+      "sqlite:CVE-2026-119379",
+      "sqlite:CVE-2026-119586",
+      "sqlite:CVE-2026-119591"
+    ],
+    "redisOpenSourceCandidates": [
+      "busybox:CVE-2025-60876"
+    ],
+    "sharedExistingReview": "docs/evidence/public-image-inventory-arm64-2026-12-10.json",
+    "amd64MuslLoaderSHA256": "01e3b793ecda1146c4853dfa350e0515f2137f380fb9fa2370428f7bf9481148",
+    "muslSecurityVersion": "1.2.5-r24",
+    "busyboxOpenRCFixVersion": "1.37.0-r31",
+    "componentConditions": [
+      "Native SQLite bytes/_sqlite3 physically absent from public nginx; package metadata retained honestly.",
+      "Actual musl runtime r24 fixes three prior CVEs; old musl-utils source metadata does not replace the patched loader.",
+      "BusyBox OpenRC httpd service/subpackage absent; wget health target is a server-owned constant localhost URL.",
+      "These actual target facts/conditions need final successful-CI runtime binding; package equality alone is not architecture acceptance."
+    ]
+  },
+  "primaryCompilerFixDiscoverySHA256": "6932e9d0371e87df2a242f87f0e761633d96c081f9b7de56746a893e1b84ce99",
+  "sourceBindingLimits": [
+    "The partial image artifacts name source revision b7da66bc096cce09c0106f7be1ae90770d38fcf7, not a later commit by implication.",
+    "The release validator must separately bind all current backend handlers, native recipes, Compose/CLI guards and public runtime conditions before any acceptance.",
+    "Package inventory equality does not prove architecture-specific ELF imports, compiled template implementations, host packages, all bundled native libraries or future builds unaffected.",
+    "Compiler source fix paths are primary evidence about affected implementations; header-only paths do not alone prove precompiled extensions safe.",
+    "CVE-2026-19542 remains UNKNOWN without evidence for the actual native tsearch/tdelete consumer path.",
+    "This file is durable evidence of work and unresolved candidates, not an accepted production gate or risk waiver."
+  ]
+}

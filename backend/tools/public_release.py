@@ -205,7 +205,7 @@ server {{
 
 
 XML_ABSENCE_PROBE = r'''import importlib.util,json,os,pathlib
-for name in ('pyexpat','_elementtree'):
+for name in ('pyexpat','_elementtree','_sqlite3'):
     assert importlib.util.find_spec(name) is None, name
     try:
         __import__(name)
@@ -213,16 +213,21 @@ for name in ('pyexpat','_elementtree'):
         pass
     else:
         raise AssertionError(name)
-for base in ('/usr/lib','/usr/local/lib'):
+for base in ('/usr/lib','/usr/local/lib','/app/backend/.venv'):
     for directory,dirs,files in os.walk(base):
         for name in files:
-            assert not ((name.startswith('libexpat') and ('.so' in name or name.endswith('.a'))) or (name.startswith('pyexpat') and '.so' in name)), 'native XML consumer remains'
+            assert not ((name.startswith(('libexpat','libsqlite3')) and ('.so' in name or name.endswith('.a'))) or (name.startswith(('pyexpat','_sqlite3')) and '.so' in name)), 'excluded native consumer remains'
 assert not pathlib.Path('/usr/bin/ffmpeg').exists() and not pathlib.Path('/usr/bin/ffprobe').exists()
 '''
 API_PROBE = XML_ABSENCE_PROBE + r'''
 assert os.environ.get('ANALYST_PUBLIC_IMAGE') == '1'
 assert os.environ.get('ANALYST_REDUCED_IMAGE') == '1'
-assert not any(pathlib.Path('/usr/lib').glob('**/libxml2.so*'))
+for name in ('pip','ensurepip'):
+    assert importlib.util.find_spec(name) is None, name
+assert not pathlib.Path('/usr/local/bin/uv').exists()
+assert not any(pathlib.Path('/usr/local/bin').glob('pip*'))
+for base in ('/usr/lib','/usr/local/lib','/app/backend/.venv'):
+    assert not any(pathlib.Path(base).glob('**/libxml2*.so*'))
 print(json.dumps({'accepted':True,'scope':'public-api-excluded-xml-consumers','xmlConsumersAbsent':True}))
 '''
 NGINX_PROBE = XML_ABSENCE_PROBE + r'''

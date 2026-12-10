@@ -68,3 +68,38 @@ Gosu is not automatically vulnerable to every advisory for its Go compiler:
 upstream [SECURITY.md](https://github.com/tianon/gosu/blob/master/SECURITY.md)
 requires checking whether the affected functionality is actually used. Do not
 blanket-suppress Go findings or infer closure from package versions alone.
+
+## Current public release decision — 2026-12-10
+
+The public native-runtime gate remains **OPEN**, with no accepted platform package
+inventories and no public release waiver. XML/PlantUML exclusions and passing
+functional tests do not close this gate.
+
+The full current Debian vendor feed adds source-package candidates beyond the
+initial Scout report. The durable follow-up records 163 role/source/advisory
+candidates; 14 remain `UNKNOWN` across API/PostgreSQL, representing eight unique
+CVE IDs. These are unresolved applicability candidates, not eight demonstrated
+exploitable public vulnerabilities. Seven concern libstdc++ implementations and
+compiled consumers; the eighth concerns glibc `tdelete`. The observed ncurses
+consumer has a source-based terminal-interface exclusion candidate, but complete
+exact amd64 consumer coverage has not been established.
+
+Primary implementation paths, official security/backports index hashes, actual
+ARM64 API ELF dependencies and architecture limitations are retained in:
+
+- [Additional vendor-feed review](evidence/public-vendor-feed-review-2026-12-10.json)
+- [Compiler/runtime component review](evidence/public-compiler-component-review-2026-12-10.json)
+- [Unaccepted native readiness record](evidence/public-native-readiness-2026-12-10.json)
+
+The checked stable security/backports indexes provide no reviewed fixed
+libstdc++6 replacement for these candidates. Deleting the library unchanged
+would break the API's compiled protobuf extension; Pydantic also needs libgcc_s.
+The GCC source-group match does not imply every binary in that group is affected.
+
+To close the P0 release gate, obtain a reviewed supported vendor update/backport,
+or complete exact-consumer implementation/call-path evidence for every remaining
+candidate on the target architecture. A separately maintained replacement image
+is another implementation project: it requires its own dependency review,
+ordinary API/database acceptance, dump/restore, locale/collation and rollback
+checks. Moving stable runtime packages to testing/unstable is not an accepted
+substitute. Full/media gates and external backup acceptance remain separate.

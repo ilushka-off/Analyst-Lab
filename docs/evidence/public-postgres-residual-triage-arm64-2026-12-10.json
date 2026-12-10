@@ -3816,7 +3816,7 @@
     "defaultKerberosConfigurationAndKeytabsAbsent": true,
     "gssAuthenticationConfigured": false,
     "ldapAuthenticationConfigured": false,
-    "limitations": "GSS encryption negotiation is independent of the selected HBA authentication method. HBA alone is not proof of GSS parser absence; unresolved GSS findings remain UNKNOWN."
+    "limitations": "GSS encryption negotiation is independent of the selected HBA authentication method. HBA alone does not establish GSS parser absence. The separate bounded public-interface dispositions rely on the fixed gssencmode=disable API DSN and source-bound runtime contract; the native libraries are not declared patched or absent."
   },
   "acceptedBoundedReview": true,
   "boundedReviewScope": "Supported HTTP interfaces of this exact reduced public source/runtime contract; vulnerable component code and direct DB-wire attack surface are not declared absent.",

@@ -172,3 +172,14 @@ def test_api_restart_refuses_foreign_container_before_restart(monkeypatch):
     monkeypatch.setattr(ci, "wait_api", lambda *_args: pytest.fail("Foreign container must not be contacted"))
     with pytest.raises(RuntimeError, match="ownership"):
         ci.restart_api("foreign-api", "public-ci-012345abcdef")
+
+
+@pytest.mark.parametrize("implementation,version", [("CPython", "3.14.10"), ("PyPy", "3.14.11")])
+def test_native_ci_requires_exact_host_cpython_before_docker(monkeypatch, implementation, version):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(ci.sys, "platform", "linux")
+    monkeypatch.setattr(ci.platform, "python_implementation", lambda: implementation)
+    monkeypatch.setattr(ci.platform, "python_version", lambda: version)
+    monkeypatch.setattr(ci, "run", lambda *_args, **_kwargs: pytest.fail("No Docker expected for a different interpreter"))
+    with pytest.raises(RuntimeError, match="exact setup-python CPython 3.14.11"):
+        ci.verify_ci_environment("amd64")

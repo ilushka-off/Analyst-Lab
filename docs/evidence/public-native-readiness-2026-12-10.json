@@ -4,7 +4,7 @@
   "gateId": "public-native-runtime",
   "accepted": false,
   "reviewedOn": "2026-12-10",
-  "status": "pending-native-amd64-ci-and-artifact-review",
+  "status": "blocked-unresolved-native-consumer-applicability",
   "sourceSha256": {
     "backend/app/__init__.py": "11343ea7b50112aaa018a6e6d3687561a1db5e64062f3ea603b232dff18020cb",
     "backend/app/accounts/__init__.py": "ee478e304560d5afdbe2251d3f6d66bd94220a8329ec259ee9e33a41f28f43e9",
@@ -101,7 +101,7 @@
     "backend/app/workers/media.py": "aa14d8fa1433a98bd6985e8e9fa9143c84367cb0f702f46a6a85d651783867f8",
     "backend/pyproject.toml": "d1e340d81be7466eecf7c5ae7c31eb2b65ba38a58079adaf681671a1396aea6a",
     "backend/tools/pilot.py": "10f3380fb60107c0ec7717f655183407a843219abb367141419b067e4ab8e47b",
-    "backend/tools/public_release.py": "34b75f909a1ba6ced674d05b17de2916b7d14e0534e080f3e869f5fe9d962030",
+    "backend/tools/public_release.py": "0bc8f7239ff9e1dc1e363659b6d8c679076e1b9c282ed9fb4bcffc7891119b84",
     "backend/tools/serve.py": "ce2767d7894c8703902c464810f1e56587b7a5a434fc19e3006ae6d88574f004",
     "backend/uv.lock": "efb523d638b450e1c843ae8ceb0037080009b47c0ea7acd917a06e6bca3b1d27",
     "configs/dependencies/libxml2/bootstrap.sh": "9ff613069417c106097298582e5a34f31a9b7668ca120d7e1036640380dc4c60",
@@ -139,12 +139,56 @@
     },
     {
       "path": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
-      "sha256": "69e5a0ff249f73858e0ff9bce33432d6939d9dbca2adaee98f88f47634030b79"
+      "sha256": "d41860eaf4312d64de88b9a54f97ac5b6ea39df97ffcdadead3a80d68fbc4411"
+    },
+    {
+      "path": "docs/evidence/public-compiler-component-review-2026-12-10.json",
+      "sha256": "9bc2da2d5ce09d206d4077a233dc2d83b42bda4ec003fbf3ce86633b83cf441a"
+    },
+    {
+      "path": "docs/evidence/public-vendor-feed-review-2026-12-10.json",
+      "sha256": "1e0b31e8330ff6cf85a433819d924f5faa1e448921eb719f646b4add2d5f2237"
     }
   ],
   "limitations": [
-    "amd64 has not yet been accepted.",
+    "Native amd64 dependency acceptance is not granted.",
+    "Supported stable security/backports indexes provide no reviewed fixed libstdc++6 replacement for the recorded candidates.",
+    "Exact native CI/runtime proof and individual implementation/call-path dispositions are independent requirements.",
     "Full/media production gates remain independent and open.",
     "allOSFindingsClosed is not claimed."
-  ]
+  ],
+  "unresolvedVendorCandidates": {
+    "roleSourceAdvisoryMatches": 14,
+    "uniqueAdvisoryIds": [
+      "CVE-2026-102010",
+      "CVE-2026-114690",
+      "CVE-2026-114691",
+      "CVE-2026-115455",
+      "CVE-2026-115456",
+      "CVE-2026-125709",
+      "CVE-2026-19542",
+      "CVE-2026-95619"
+    ],
+    "byRole": {
+      "api": [
+        "CVE-2026-102010",
+        "CVE-2026-114690",
+        "CVE-2026-114691",
+        "CVE-2026-115455",
+        "CVE-2026-115456",
+        "CVE-2026-125709",
+        "CVE-2026-95619"
+      ],
+      "postgres": [
+        "CVE-2026-102010",
+        "CVE-2026-114690",
+        "CVE-2026-114691",
+        "CVE-2026-115456",
+        "CVE-2026-125709",
+        "CVE-2026-95619",
+        "CVE-2026-19542"
+      ]
+    },
+    "semantics": "Unresolved applicability candidates, not demonstrated exploitable public vulnerabilities. Successful CI is not a disposition or a release waiver."
+  }
 }

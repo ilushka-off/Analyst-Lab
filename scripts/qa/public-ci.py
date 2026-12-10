@@ -338,6 +338,8 @@ def collect_portable_evidence(output, workspace, proof, owner):
 def verify_ci_environment(architecture):
     require(os.environ.get("GITHUB_ACTIONS") == "true" and sys.platform == "linux",
             "This CI runner requires a native Linux GitHub Actions job")
+    require(platform.python_implementation() == "CPython" and platform.python_version() == PYTHON_VERSION,
+            "CI requires the exact setup-python CPython " + PYTHON_VERSION + " interpreter")
     native = {"x86_64": "amd64", "aarch64": "arm64"}.get(platform.machine())
     require(native == architecture, "CI must use the requested native architecture, not emulation")
     configured_host = os.environ.get("DOCKER_HOST", "")
@@ -361,6 +363,7 @@ def execute(output, architecture, revision):
     private_values = {owner_password, app_password, redis_password, relay_token}
     proof = {"schemaVersion": 1, "scope": "public-profile-native-ci", "owner": owner,
              "sourceRevision": revision, "architecture": architecture, "passed": False, "releaseAccepted": False,
+             "hostInterpreter": {"implementation": "CPython", "version": platform.python_version(), "architecture": architecture},
              "startedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(), "images": {},
              "limitations": ["No production gate is closed by this CI smoke.",
                              "No application image is published and no VPS is contacted.",
@@ -480,7 +483,7 @@ print(json.dumps({'buildId':manifest['buildId'],'graphs':len(graphs),'plantumlEx
         wait_api(base)
         proof["application"] = test_api(base, api, private_values, owner)
         uv = install_uv(owner, workspace)
-        run([str(uv), "sync", "--project", "backend", "--frozen", "--python", PYTHON_VERSION], timeout=300,
+        run([str(uv), "sync", "--project", "backend", "--frozen", "--python", sys.executable, "--no-python-downloads"], timeout=300,
             log=output / "host-environment.log", private_values=private_values)
         db_url = "postgresql://analyst_owner:" + owner_password + "@127.0.0.1:" + str(pg_port) + "/analyst"
         private_values.add(db_url)

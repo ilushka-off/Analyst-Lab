@@ -25,7 +25,7 @@
       "status": "open",
       "priority": "P0",
       "requiredForExternalProduction": true,
-      "reason": "ARM64 exact images and component-specific public-interface conditions reviewed. Native amd64 CI/artifact/vendor review remains required; no global library remediation or residual-risk waiver is claimed.",
+      "reason": "Current Debian vendor data includes unresolved native C++/glibc applicability candidates. Successful native CI alone cannot close this gate: a reviewed vendor fix/backport or exact-consumer proof is required, together with per-platform image admission. No library-wide remediation or residual-risk waiver is claimed.",
       "evidence": []
     },
     {
