@@ -138,6 +138,59 @@ test('Data Flow validates a connected PlantUML and JSON contract and JSON roundt
   assert.deepEqual(inspectDataFlow(JSON.stringify(JSON.parse(JSON.stringify(model))), diagram).errors, []);
 });
 
+test('warehouse Data Flow preserves document-grain lineage and first posting after a draft warehouse move', () => {
+  // Check that the supplied business fixture has a consistent document/line/view
+  // grain and is expressible by the actual validator. This is not an ETL runner.
+  for (const grade of GRADE_IDS) {
+    const task = buildExercise('data-flow', 'warehouse', grade);
+    const [contract, , sequence] = task.caseMaterials;
+    const items = JSON.parse(/items=(\[[^\n]+?\])/.exec(sequence.source)[1]);
+    assert.deepEqual(items, [{ productId: 7, quantity: 2 }, { productId: 8, quantity: 3 }]);
+    const events = [...sequence.source.matchAll(/^eventId=(e[1-3]) receiptId=(\d+) version=(\d+)[^\n]*warehouseId=(\d+) status=(draft|posted)/gm)]
+      .map(([, eventId, receiptId, version, warehouseId, status]) => ({ eventId, receiptId: Number(receiptId), version: Number(version), warehouseId: Number(warehouseId), status }));
+    assert.deepEqual(events.map(({ eventId, version, warehouseId, status }) => [eventId, version, warehouseId, status]), [
+      ['e1', 1, 7, 'draft'], ['e3', 3, 9, 'posted'], ['e3', 3, 9, 'posted'], ['e2', 2, 8, 'draft'],
+    ], 'the warehouse changes while draft; first posting precedes its repeat and a delayed draft');
+    const latest = events.reduce((current, event) => event.version > current.version ? event : current);
+    assert.equal(latest.status, 'posted');
+    assert.deepEqual(items.map(item => [latest.warehouseId, item.productId, item.quantity]), [[9, 7, 2], [9, 8, 3]],
+      'the first posting counts both document positions at warehouse 9; drafts have no posted contribution');
+    const control = /Контрольный снимок[^\n]*receiptId=(\d+) version=(\d+), warehouseId=(\d+) status=(posted)/.exec(sequence.source);
+    assert.deepEqual(control.slice(1, 4).map(Number), [latest.receiptId, latest.version, latest.warehouseId]);
+    assert.equal(control[4], latest.status);
+    const model = {
+      nodes: [
+        { id: 'raw', kind: 'source', owner: 'Склад', key: ['receiptId'], fields: [
+          { name: 'receiptId', type: 'bigint' }, { name: 'warehouseId', type: 'bigint' },
+          { name: 'items', type: 'array<{productId:bigint,quantity:integer}>' },
+        ] },
+        { id: 'lines', kind: 'transform', owner: 'Витрины', key: ['receiptId', 'productId'], fields: [
+          { name: 'receiptId', type: 'bigint', source: 'raw.receiptId' },
+          { name: 'warehouseId', type: 'bigint', source: 'raw.warehouseId' },
+          { name: 'productId', type: 'bigint', source: 'raw.items' },
+          { name: 'quantity', type: 'integer', source: 'raw.items' },
+        ] },
+        { id: 'view', kind: 'consumer', owner: 'Операционный склад', key: ['warehouseId', 'productId'], fields: [
+          { name: 'warehouseId', type: 'bigint', source: 'lines.warehouseId' },
+          { name: 'productId', type: 'bigint', source: 'lines.productId' },
+          { name: 'quantity', type: 'integer', source: 'lines.quantity' },
+        ] },
+      ],
+      edges: [
+        { id: 'receipt_lines', from: 'raw', to: 'lines', contract: 'receipt.updated.v1', delivery: 'at-least-once' },
+        { id: 'line_totals', from: 'lines', to: 'view', contract: 'receipt.lines.v1', delivery: 'at-least-once' },
+      ],
+      quality: [{ nodeId: 'lines', rule: 'Разворот items; новая версия заменяет предыдущий вклад документа, productId уникален в документе.' }],
+      freshnessSeconds: 60,
+    };
+    for (const field of model.nodes[0].fields) assert.ok(new RegExp(`\\b${field.name}:`).test(contract.source),
+      `${field.name} must be present in the issued snapshot contract`);
+    const diagram = '@startuml\ncomponent "Снимки" as raw\ncomponent "Позиции" as lines\ncomponent "Витрина" as view\nraw --> lines\nlines --> view\n@enduml';
+    const checked = inspectDataFlow(JSON.stringify(model), diagram);
+    assert.deepEqual(checked.errors, []); assert.deepEqual(checked.warnings, []);
+  }
+});
+
 test('Data Flow catches broken references, lineage, keys, owners and mismatched PlantUML', () => {
   const { diagram, model } = flowExample();
   model.edges[0].to = 'missing'; model.nodes[1].owner = ''; model.nodes[1].key = ['absent'];

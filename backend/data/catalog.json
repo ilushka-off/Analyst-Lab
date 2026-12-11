@@ -9194,7 +9194,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 orderId=104 version=1 occurredAt=10:00:00Z pickupPointId=7\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9 (повтор доставки)\neventId=e2 orderId=104 version=2 occurredAt=10:00:10Z pickupPointId=8 (опоздало)\neventId=e4 orderId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing pickupPointId\nКонтрольный снимок 10:01 UTC: orderId=104 version=3, pickupPointId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 orderId=104 version=1 occurredAt=10:00:00Z pickupPointId=7\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9 (повтор доставки)\neventId=e2 orderId=104 version=2 occurredAt=10:00:10Z pickupPointId=8 (опоздало)\neventId=e4 orderId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing pickupPointId\nКонтрольный снимок 10:01 UTC: orderId=104 version=3, pickupPointId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9233,7 +9233,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 orderId=104 version=1 occurredAt=10:00:00Z pickupPointId=7\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9 (повтор доставки)\neventId=e2 orderId=104 version=2 occurredAt=10:00:10Z pickupPointId=8 (опоздало)\neventId=e4 orderId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing pickupPointId\nКонтрольный снимок 10:01 UTC: orderId=104 version=3, pickupPointId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 orderId=104 version=1 occurredAt=10:00:00Z pickupPointId=7\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9 (повтор доставки)\neventId=e2 orderId=104 version=2 occurredAt=10:00:10Z pickupPointId=8 (опоздало)\neventId=e4 orderId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing pickupPointId\nКонтрольный снимок 10:01 UTC: orderId=104 version=3, pickupPointId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9272,7 +9272,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 orderId=104 version=1 occurredAt=10:00:00Z pickupPointId=7\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9 (повтор доставки)\neventId=e2 orderId=104 version=2 occurredAt=10:00:10Z pickupPointId=8 (опоздало)\neventId=e4 orderId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing pickupPointId\nКонтрольный снимок 10:01 UTC: orderId=104 version=3, pickupPointId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 orderId=104 version=1 occurredAt=10:00:00Z pickupPointId=7\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9 (повтор доставки)\neventId=e2 orderId=104 version=2 occurredAt=10:00:10Z pickupPointId=8 (опоздало)\neventId=e4 orderId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing pickupPointId\nКонтрольный снимок 10:01 UTC: orderId=104 version=3, pickupPointId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9311,7 +9311,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 orderId=104 version=1 occurredAt=10:00:00Z pickupPointId=7\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9 (повтор доставки)\neventId=e2 orderId=104 version=2 occurredAt=10:00:10Z pickupPointId=8 (опоздало)\neventId=e4 orderId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing pickupPointId\nКонтрольный снимок 10:01 UTC: orderId=104 version=3, pickupPointId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 orderId=104 version=1 occurredAt=10:00:00Z pickupPointId=7\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9\neventId=e3 orderId=104 version=3 occurredAt=10:00:20Z pickupPointId=9 (повтор доставки)\neventId=e2 orderId=104 version=2 occurredAt=10:00:10Z pickupPointId=8 (опоздало)\neventId=e4 orderId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing pickupPointId\nКонтрольный снимок 10:01 UTC: orderId=104 version=3, pickupPointId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       }
@@ -9352,7 +9352,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 reservationId=104 version=1 occurredAt=10:00:00Z slotId=7\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9 (повтор доставки)\neventId=e2 reservationId=104 version=2 occurredAt=10:00:10Z slotId=8 (опоздало)\neventId=e4 reservationId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing slotId\nКонтрольный снимок 10:01 UTC: reservationId=104 version=3, slotId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 reservationId=104 version=1 occurredAt=10:00:00Z slotId=7\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9 (повтор доставки)\neventId=e2 reservationId=104 version=2 occurredAt=10:00:10Z slotId=8 (опоздало)\neventId=e4 reservationId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing slotId\nКонтрольный снимок 10:01 UTC: reservationId=104 version=3, slotId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9391,7 +9391,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 reservationId=104 version=1 occurredAt=10:00:00Z slotId=7\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9 (повтор доставки)\neventId=e2 reservationId=104 version=2 occurredAt=10:00:10Z slotId=8 (опоздало)\neventId=e4 reservationId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing slotId\nКонтрольный снимок 10:01 UTC: reservationId=104 version=3, slotId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 reservationId=104 version=1 occurredAt=10:00:00Z slotId=7\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9 (повтор доставки)\neventId=e2 reservationId=104 version=2 occurredAt=10:00:10Z slotId=8 (опоздало)\neventId=e4 reservationId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing slotId\nКонтрольный снимок 10:01 UTC: reservationId=104 version=3, slotId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9430,7 +9430,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 reservationId=104 version=1 occurredAt=10:00:00Z slotId=7\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9 (повтор доставки)\neventId=e2 reservationId=104 version=2 occurredAt=10:00:10Z slotId=8 (опоздало)\neventId=e4 reservationId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing slotId\nКонтрольный снимок 10:01 UTC: reservationId=104 version=3, slotId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 reservationId=104 version=1 occurredAt=10:00:00Z slotId=7\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9 (повтор доставки)\neventId=e2 reservationId=104 version=2 occurredAt=10:00:10Z slotId=8 (опоздало)\neventId=e4 reservationId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing slotId\nКонтрольный снимок 10:01 UTC: reservationId=104 version=3, slotId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9469,7 +9469,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 reservationId=104 version=1 occurredAt=10:00:00Z slotId=7\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9 (повтор доставки)\neventId=e2 reservationId=104 version=2 occurredAt=10:00:10Z slotId=8 (опоздало)\neventId=e4 reservationId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing slotId\nКонтрольный снимок 10:01 UTC: reservationId=104 version=3, slotId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 reservationId=104 version=1 occurredAt=10:00:00Z slotId=7\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9\neventId=e3 reservationId=104 version=3 occurredAt=10:00:20Z slotId=9 (повтор доставки)\neventId=e2 reservationId=104 version=2 occurredAt=10:00:10Z slotId=8 (опоздало)\neventId=e4 reservationId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing slotId\nКонтрольный снимок 10:01 UTC: reservationId=104 version=3, slotId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       }
@@ -9510,7 +9510,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 deliveryId=104 version=1 occurredAt=10:00:00Z courierId=7\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9 (повтор доставки)\neventId=e2 deliveryId=104 version=2 occurredAt=10:00:10Z courierId=8 (опоздало)\neventId=e4 deliveryId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courierId\nКонтрольный снимок 10:01 UTC: deliveryId=104 version=3, courierId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 deliveryId=104 version=1 occurredAt=10:00:00Z courierId=7\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9 (повтор доставки)\neventId=e2 deliveryId=104 version=2 occurredAt=10:00:10Z courierId=8 (опоздало)\neventId=e4 deliveryId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courierId\nКонтрольный снимок 10:01 UTC: deliveryId=104 version=3, courierId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9549,7 +9549,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 deliveryId=104 version=1 occurredAt=10:00:00Z courierId=7\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9 (повтор доставки)\neventId=e2 deliveryId=104 version=2 occurredAt=10:00:10Z courierId=8 (опоздало)\neventId=e4 deliveryId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courierId\nКонтрольный снимок 10:01 UTC: deliveryId=104 version=3, courierId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 deliveryId=104 version=1 occurredAt=10:00:00Z courierId=7\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9 (повтор доставки)\neventId=e2 deliveryId=104 version=2 occurredAt=10:00:10Z courierId=8 (опоздало)\neventId=e4 deliveryId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courierId\nКонтрольный снимок 10:01 UTC: deliveryId=104 version=3, courierId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9588,7 +9588,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 deliveryId=104 version=1 occurredAt=10:00:00Z courierId=7\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9 (повтор доставки)\neventId=e2 deliveryId=104 version=2 occurredAt=10:00:10Z courierId=8 (опоздало)\neventId=e4 deliveryId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courierId\nКонтрольный снимок 10:01 UTC: deliveryId=104 version=3, courierId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 deliveryId=104 version=1 occurredAt=10:00:00Z courierId=7\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9 (повтор доставки)\neventId=e2 deliveryId=104 version=2 occurredAt=10:00:10Z courierId=8 (опоздало)\neventId=e4 deliveryId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courierId\nКонтрольный снимок 10:01 UTC: deliveryId=104 version=3, courierId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9627,7 +9627,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 deliveryId=104 version=1 occurredAt=10:00:00Z courierId=7\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9 (повтор доставки)\neventId=e2 deliveryId=104 version=2 occurredAt=10:00:10Z courierId=8 (опоздало)\neventId=e4 deliveryId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courierId\nКонтрольный снимок 10:01 UTC: deliveryId=104 version=3, courierId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 deliveryId=104 version=1 occurredAt=10:00:00Z courierId=7\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9\neventId=e3 deliveryId=104 version=3 occurredAt=10:00:20Z courierId=9 (повтор доставки)\neventId=e2 deliveryId=104 version=2 occurredAt=10:00:10Z courierId=8 (опоздало)\neventId=e4 deliveryId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courierId\nКонтрольный снимок 10:01 UTC: deliveryId=104 version=3, courierId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       }
@@ -9668,7 +9668,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 enrollmentId=104 version=1 occurredAt=10:00:00Z courseVersionId=7\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9 (повтор доставки)\neventId=e2 enrollmentId=104 version=2 occurredAt=10:00:10Z courseVersionId=8 (опоздало)\neventId=e4 enrollmentId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courseVersionId\nКонтрольный снимок 10:01 UTC: enrollmentId=104 version=3, courseVersionId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 enrollmentId=104 version=1 occurredAt=10:00:00Z courseVersionId=7\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9 (повтор доставки)\neventId=e2 enrollmentId=104 version=2 occurredAt=10:00:10Z courseVersionId=8 (опоздало)\neventId=e4 enrollmentId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courseVersionId\nКонтрольный снимок 10:01 UTC: enrollmentId=104 version=3, courseVersionId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9707,7 +9707,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 enrollmentId=104 version=1 occurredAt=10:00:00Z courseVersionId=7\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9 (повтор доставки)\neventId=e2 enrollmentId=104 version=2 occurredAt=10:00:10Z courseVersionId=8 (опоздало)\neventId=e4 enrollmentId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courseVersionId\nКонтрольный снимок 10:01 UTC: enrollmentId=104 version=3, courseVersionId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 enrollmentId=104 version=1 occurredAt=10:00:00Z courseVersionId=7\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9 (повтор доставки)\neventId=e2 enrollmentId=104 version=2 occurredAt=10:00:10Z courseVersionId=8 (опоздало)\neventId=e4 enrollmentId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courseVersionId\nКонтрольный снимок 10:01 UTC: enrollmentId=104 version=3, courseVersionId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9746,7 +9746,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 enrollmentId=104 version=1 occurredAt=10:00:00Z courseVersionId=7\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9 (повтор доставки)\neventId=e2 enrollmentId=104 version=2 occurredAt=10:00:10Z courseVersionId=8 (опоздало)\neventId=e4 enrollmentId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courseVersionId\nКонтрольный снимок 10:01 UTC: enrollmentId=104 version=3, courseVersionId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 enrollmentId=104 version=1 occurredAt=10:00:00Z courseVersionId=7\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9 (повтор доставки)\neventId=e2 enrollmentId=104 version=2 occurredAt=10:00:10Z courseVersionId=8 (опоздало)\neventId=e4 enrollmentId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courseVersionId\nКонтрольный снимок 10:01 UTC: enrollmentId=104 version=3, courseVersionId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9785,7 +9785,7 @@
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 enrollmentId=104 version=1 occurredAt=10:00:00Z courseVersionId=7\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9 (повтор доставки)\neventId=e2 enrollmentId=104 version=2 occurredAt=10:00:10Z courseVersionId=8 (опоздало)\neventId=e4 enrollmentId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courseVersionId\nКонтрольный снимок 10:01 UTC: enrollmentId=104 version=3, courseVersionId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 enrollmentId=104 version=1 occurredAt=10:00:00Z courseVersionId=7\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9\neventId=e3 enrollmentId=104 version=3 occurredAt=10:00:20Z courseVersionId=9 (повтор доставки)\neventId=e2 enrollmentId=104 version=2 occurredAt=10:00:10Z courseVersionId=8 (опоздало)\neventId=e4 enrollmentId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing courseVersionId\nКонтрольный снимок 10:01 UTC: enrollmentId=104 version=3, courseVersionId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       }
@@ -9814,19 +9814,19 @@
             "id": "F1",
             "title": "F1 · Источник и контракт",
             "format": "text",
-            "source": "Владелец: Команда складского учёта. Таблица receipts — источник истины; CDC публикует receipt.updated.v1 в stock.changes.\nСхема payload: receiptId: bigint, warehouseId: bigint, productId: bigint, status: string, quantity: integer, version: bigint, occurredAt: UTC timestamp. Envelope: eventId UUID, schemaVersion integer=1, payload object.\nОдна запись описывает полное состояние одного поступление; receiptId — бизнес-ключ, version монотонно растёт внутри ключа. Доставка at-least-once, порядок между партициями не обещан. Удаление передаётся tombstone с ключом и version.\nНельзя выгружать имя, email и телефон пользователя в аналитическую витрину."
+            "source": "Владелец: Команда складского учёта. Источник истины — документ receipt и его позиции receipt_item. После фиксации изменения документа компонент формирования снимка согласованно читает данные поступления и полный состав позиций одной версии. После первого posted исходный документ неизменяем; корректировка оформляется отдельным документом. Компонент публикации отправляет receipt.updated.v1 в stock.changes.\nСхема payload: receiptId: bigint, warehouseId: bigint, status: string, items: array[{productId: bigint, quantity: integer}], version: bigint, occurredAt: UTC timestamp. Envelope: eventId UUID, schemaVersion integer=1, payload object.\nОдна запись описывает полное состояние одного поступление; receiptId — бизнес-ключ, version монотонно растёт внутри ключа. Доставка at-least-once, порядок между партициями не обещан. Удаление передаётся tombstone с ключом и version.\nНельзя выгружать имя, email и телефон пользователя в аналитическую витрину."
           },
           {
             "id": "F2",
             "title": "F2 · Потребитель и качество",
             "format": "text",
-            "source": "Экран поступлений склада, id=stock_dashboard. Витрина поступлений считает проведённые количества по складу и товару. Коррекция — отдельное движение; черновики не меняют остаток.\nПотребитель должен видеть изменения не позднее 60 секунд после occurredAt для 99% событий. Ночной финансовый/операционный экспорт читает ту же согласованную витрину; ему требуется ежедневная сверка до 02:00 UTC.\nИсточник доступен только на чтение; потребитель не исправляет исходную таблицу. Укажите владельца исправления, карантин и диагностический идентификатор.\nПокажите один источник, преобразование и потребителя. Задайте ключ, владельца и поля каждого узла; свяжите каждую стрелку с проверяемым контрактом."
+            "source": "Экран поступлений склада, id=stock_dashboard. Витрина поступлений считает проведённые количества по складу и товару. При новой версии receiptId вклад предыдущего снимка удаляется или заменяется, затем полный items[] разворачивается в позиции и quantity агрегируется по warehouseId и productId только для posted. Повтор eventId и устаревшая version не меняют вклад; удаление снимает прежний вклад. Коррекция — отдельный документ движения; черновики не меняют остаток.\nПотребитель должен видеть изменения не позднее 60 секунд после occurredAt для 99% событий. Ночной финансовый/операционный экспорт читает ту же согласованную витрину; ему требуется ежедневная сверка до 02:00 UTC.\nИсточник доступен только на чтение; потребитель не исправляет исходную таблицу. Укажите владельца исправления, карантин и диагностический идентификатор.\nПокажите один источник, преобразование и потребителя. Задайте ключ, владельца и поля каждого узла; свяжите каждую стрелку с проверяемым контрактом."
           },
           {
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 receiptId=104 version=1 occurredAt=10:00:00Z warehouseId=7\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9 (повтор доставки)\neventId=e2 receiptId=104 version=2 occurredAt=10:00:10Z warehouseId=8 (опоздало)\neventId=e4 receiptId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing warehouseId\nКонтрольный снимок 10:01 UTC: receiptId=104 version=3, warehouseId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\nПозиции документа 104 во всех его снимках: items=[{\"productId\":7,\"quantity\":2},{\"productId\":8,\"quantity\":3}]. Версии 1 и 2 — черновики: их вклад в витрину равен 0, склад можно менять до проведения. Версия 3 — первое проведение на склад 9, учитываются обе позиции. После posted исходный документ неизменяем, корректировка оформляется отдельно; повтор снимка не прибавляет вклад снова.\neventId=e1 receiptId=104 version=1 occurredAt=10:00:00Z warehouseId=7 status=draft\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9 status=posted\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9 status=posted (повтор доставки)\neventId=e2 receiptId=104 version=2 occurredAt=10:00:10Z warehouseId=8 status=draft (опоздало)\neventId=e4 receiptId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing warehouseId status=draft\nКонтрольный снимок 10:01 UTC: receiptId=104 version=3, warehouseId=9 status=posted. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9853,19 +9853,19 @@
             "id": "F1",
             "title": "F1 · Источник и контракт",
             "format": "text",
-            "source": "Владелец: Команда складского учёта. Таблица receipts — источник истины; CDC публикует receipt.updated.v1 в stock.changes.\nСхема payload: receiptId: bigint, warehouseId: bigint, productId: bigint, status: string, quantity: integer, version: bigint, occurredAt: UTC timestamp. Envelope: eventId UUID, schemaVersion integer=1, payload object.\nОдна запись описывает полное состояние одного поступление; receiptId — бизнес-ключ, version монотонно растёт внутри ключа. Доставка at-least-once, порядок между партициями не обещан. Удаление передаётся tombstone с ключом и version.\nНельзя выгружать имя, email и телефон пользователя в аналитическую витрину."
+            "source": "Владелец: Команда складского учёта. Источник истины — документ receipt и его позиции receipt_item. После фиксации изменения документа компонент формирования снимка согласованно читает данные поступления и полный состав позиций одной версии. После первого posted исходный документ неизменяем; корректировка оформляется отдельным документом. Компонент публикации отправляет receipt.updated.v1 в stock.changes.\nСхема payload: receiptId: bigint, warehouseId: bigint, status: string, items: array[{productId: bigint, quantity: integer}], version: bigint, occurredAt: UTC timestamp. Envelope: eventId UUID, schemaVersion integer=1, payload object.\nОдна запись описывает полное состояние одного поступление; receiptId — бизнес-ключ, version монотонно растёт внутри ключа. Доставка at-least-once, порядок между партициями не обещан. Удаление передаётся tombstone с ключом и version.\nНельзя выгружать имя, email и телефон пользователя в аналитическую витрину."
           },
           {
             "id": "F2",
             "title": "F2 · Потребитель и качество",
             "format": "text",
-            "source": "Экран поступлений склада, id=stock_dashboard. Витрина поступлений считает проведённые количества по складу и товару. Коррекция — отдельное движение; черновики не меняют остаток.\nПотребитель должен видеть изменения не позднее 60 секунд после occurredAt для 99% событий. Ночной финансовый/операционный экспорт читает ту же согласованную витрину; ему требуется ежедневная сверка до 02:00 UTC.\nИсточник доступен только на чтение; потребитель не исправляет исходную таблицу. Укажите владельца исправления, карантин и диагностический идентификатор.\nДобавьте raw-слой, дедупликацию по eventId и применение версий. Укажите зерно витрины, время события и проверку количества/сумм при повторе."
+            "source": "Экран поступлений склада, id=stock_dashboard. Витрина поступлений считает проведённые количества по складу и товару. При новой версии receiptId вклад предыдущего снимка удаляется или заменяется, затем полный items[] разворачивается в позиции и quantity агрегируется по warehouseId и productId только для posted. Повтор eventId и устаревшая version не меняют вклад; удаление снимает прежний вклад. Коррекция — отдельный документ движения; черновики не меняют остаток.\nПотребитель должен видеть изменения не позднее 60 секунд после occurredAt для 99% событий. Ночной финансовый/операционный экспорт читает ту же согласованную витрину; ему требуется ежедневная сверка до 02:00 UTC.\nИсточник доступен только на чтение; потребитель не исправляет исходную таблицу. Укажите владельца исправления, карантин и диагностический идентификатор.\nДобавьте raw-слой, дедупликацию по eventId и применение версий. Укажите зерно витрины, время события и проверку количества/сумм при повторе."
           },
           {
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 receiptId=104 version=1 occurredAt=10:00:00Z warehouseId=7\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9 (повтор доставки)\neventId=e2 receiptId=104 version=2 occurredAt=10:00:10Z warehouseId=8 (опоздало)\neventId=e4 receiptId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing warehouseId\nКонтрольный снимок 10:01 UTC: receiptId=104 version=3, warehouseId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\nПозиции документа 104 во всех его снимках: items=[{\"productId\":7,\"quantity\":2},{\"productId\":8,\"quantity\":3}]. Версии 1 и 2 — черновики: их вклад в витрину равен 0, склад можно менять до проведения. Версия 3 — первое проведение на склад 9, учитываются обе позиции. После posted исходный документ неизменяем, корректировка оформляется отдельно; повтор снимка не прибавляет вклад снова.\neventId=e1 receiptId=104 version=1 occurredAt=10:00:00Z warehouseId=7 status=draft\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9 status=posted\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9 status=posted (повтор доставки)\neventId=e2 receiptId=104 version=2 occurredAt=10:00:10Z warehouseId=8 status=draft (опоздало)\neventId=e4 receiptId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing warehouseId status=draft\nКонтрольный снимок 10:01 UTC: receiptId=104 version=3, warehouseId=9 status=posted. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9892,19 +9892,19 @@
             "id": "F1",
             "title": "F1 · Источник и контракт",
             "format": "text",
-            "source": "Владелец: Команда складского учёта. Таблица receipts — источник истины; CDC публикует receipt.updated.v1 в stock.changes.\nСхема payload: receiptId: bigint, warehouseId: bigint, productId: bigint, status: string, quantity: integer, version: bigint, occurredAt: UTC timestamp. Envelope: eventId UUID, schemaVersion integer=1, payload object.\nОдна запись описывает полное состояние одного поступление; receiptId — бизнес-ключ, version монотонно растёт внутри ключа. Доставка at-least-once, порядок между партициями не обещан. Удаление передаётся tombstone с ключом и version.\nНельзя выгружать имя, email и телефон пользователя в аналитическую витрину."
+            "source": "Владелец: Команда складского учёта. Источник истины — документ receipt и его позиции receipt_item. После фиксации изменения документа компонент формирования снимка согласованно читает данные поступления и полный состав позиций одной версии. После первого posted исходный документ неизменяем; корректировка оформляется отдельным документом. Компонент публикации отправляет receipt.updated.v1 в stock.changes.\nСхема payload: receiptId: bigint, warehouseId: bigint, status: string, items: array[{productId: bigint, quantity: integer}], version: bigint, occurredAt: UTC timestamp. Envelope: eventId UUID, schemaVersion integer=1, payload object.\nОдна запись описывает полное состояние одного поступление; receiptId — бизнес-ключ, version монотонно растёт внутри ключа. Доставка at-least-once, порядок между партициями не обещан. Удаление передаётся tombstone с ключом и version.\nНельзя выгружать имя, email и телефон пользователя в аналитическую витрину."
           },
           {
             "id": "F2",
             "title": "F2 · Потребитель и качество",
             "format": "text",
-            "source": "Экран поступлений склада, id=stock_dashboard. Витрина поступлений считает проведённые количества по складу и товару. Коррекция — отдельное движение; черновики не меняют остаток.\nПотребитель должен видеть изменения не позднее 60 секунд после occurredAt для 99% событий. Ночной финансовый/операционный экспорт читает ту же согласованную витрину; ему требуется ежедневная сверка до 02:00 UTC.\nИсточник доступен только на чтение; потребитель не исправляет исходную таблицу. Укажите владельца исправления, карантин и диагностический идентификатор.\nРазберите задержанное событие версии 2 после версии 3 и повтор eventId. Добавьте карантин несовместимых сообщений, freshness и безопасный replay; проследите один объект до экрана."
+            "source": "Экран поступлений склада, id=stock_dashboard. Витрина поступлений считает проведённые количества по складу и товару. При новой версии receiptId вклад предыдущего снимка удаляется или заменяется, затем полный items[] разворачивается в позиции и quantity агрегируется по warehouseId и productId только для posted. Повтор eventId и устаревшая version не меняют вклад; удаление снимает прежний вклад. Коррекция — отдельный документ движения; черновики не меняют остаток.\nПотребитель должен видеть изменения не позднее 60 секунд после occurredAt для 99% событий. Ночной финансовый/операционный экспорт читает ту же согласованную витрину; ему требуется ежедневная сверка до 02:00 UTC.\nИсточник доступен только на чтение; потребитель не исправляет исходную таблицу. Укажите владельца исправления, карантин и диагностический идентификатор.\nРазберите задержанное событие версии 2 после версии 3 и повтор eventId. Добавьте карантин несовместимых сообщений, freshness и безопасный replay; проследите один объект до экрана."
           },
           {
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 receiptId=104 version=1 occurredAt=10:00:00Z warehouseId=7\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9 (повтор доставки)\neventId=e2 receiptId=104 version=2 occurredAt=10:00:10Z warehouseId=8 (опоздало)\neventId=e4 receiptId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing warehouseId\nКонтрольный снимок 10:01 UTC: receiptId=104 version=3, warehouseId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\nПозиции документа 104 во всех его снимках: items=[{\"productId\":7,\"quantity\":2},{\"productId\":8,\"quantity\":3}]. Версии 1 и 2 — черновики: их вклад в витрину равен 0, склад можно менять до проведения. Версия 3 — первое проведение на склад 9, учитываются обе позиции. После posted исходный документ неизменяем, корректировка оформляется отдельно; повтор снимка не прибавляет вклад снова.\neventId=e1 receiptId=104 version=1 occurredAt=10:00:00Z warehouseId=7 status=draft\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9 status=posted\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9 status=posted (повтор доставки)\neventId=e2 receiptId=104 version=2 occurredAt=10:00:10Z warehouseId=8 status=draft (опоздало)\neventId=e4 receiptId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing warehouseId status=draft\nКонтрольный снимок 10:01 UTC: receiptId=104 version=3, warehouseId=9 status=posted. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       },
@@ -9931,19 +9931,19 @@
             "id": "F1",
             "title": "F1 · Источник и контракт",
             "format": "text",
-            "source": "Владелец: Команда складского учёта. Таблица receipts — источник истины; CDC публикует receipt.updated.v1 в stock.changes.\nСхема payload: receiptId: bigint, warehouseId: bigint, productId: bigint, status: string, quantity: integer, version: bigint, occurredAt: UTC timestamp. Envelope: eventId UUID, schemaVersion integer=1, payload object.\nОдна запись описывает полное состояние одного поступление; receiptId — бизнес-ключ, version монотонно растёт внутри ключа. Доставка at-least-once, порядок между партициями не обещан. Удаление передаётся tombstone с ключом и version.\nНельзя выгружать имя, email и телефон пользователя в аналитическую витрину."
+            "source": "Владелец: Команда складского учёта. Источник истины — документ receipt и его позиции receipt_item. После фиксации изменения документа компонент формирования снимка согласованно читает данные поступления и полный состав позиций одной версии. После первого posted исходный документ неизменяем; корректировка оформляется отдельным документом. Компонент публикации отправляет receipt.updated.v1 в stock.changes.\nСхема payload: receiptId: bigint, warehouseId: bigint, status: string, items: array[{productId: bigint, quantity: integer}], version: bigint, occurredAt: UTC timestamp. Envelope: eventId UUID, schemaVersion integer=1, payload object.\nОдна запись описывает полное состояние одного поступление; receiptId — бизнес-ключ, version монотонно растёт внутри ключа. Доставка at-least-once, порядок между партициями не обещан. Удаление передаётся tombstone с ключом и version.\nНельзя выгружать имя, email и телефон пользователя в аналитическую витрину."
           },
           {
             "id": "F2",
             "title": "F2 · Потребитель и качество",
             "format": "text",
-            "source": "Экран поступлений склада, id=stock_dashboard. Витрина поступлений считает проведённые количества по складу и товару. Коррекция — отдельное движение; черновики не меняют остаток.\nПотребитель должен видеть изменения не позднее 60 секунд после occurredAt для 99% событий. Ночной финансовый/операционный экспорт читает ту же согласованную витрину; ему требуется ежедневная сверка до 02:00 UTC.\nИсточник доступен только на чтение; потребитель не исправляет исходную таблицу. Укажите владельца исправления, карантин и диагностический идентификатор.\nПредложите эволюцию v1→v2 без потери потребителей, backfill, сверку и границу отката. Задайте владельцев контрактов, lineage полей и наблюдаемый контроль качества/свежести."
+            "source": "Экран поступлений склада, id=stock_dashboard. Витрина поступлений считает проведённые количества по складу и товару. При новой версии receiptId вклад предыдущего снимка удаляется или заменяется, затем полный items[] разворачивается в позиции и quantity агрегируется по warehouseId и productId только для posted. Повтор eventId и устаревшая version не меняют вклад; удаление снимает прежний вклад. Коррекция — отдельный документ движения; черновики не меняют остаток.\nПотребитель должен видеть изменения не позднее 60 секунд после occurredAt для 99% событий. Ночной финансовый/операционный экспорт читает ту же согласованную витрину; ему требуется ежедневная сверка до 02:00 UTC.\nИсточник доступен только на чтение; потребитель не исправляет исходную таблицу. Укажите владельца исправления, карантин и диагностический идентификатор.\nПредложите эволюцию v1→v2 без потери потребителей, backfill, сверку и границу отката. Задайте владельцев контрактов, lineage полей и наблюдаемый контроль качества/свежести."
           },
           {
             "id": "F3",
             "title": "F3 · Входная последовательность для проверки",
             "format": "text",
-            "source": "События поступили в указанном порядке. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\neventId=e1 receiptId=104 version=1 occurredAt=10:00:00Z warehouseId=7\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9 (повтор доставки)\neventId=e2 receiptId=104 version=2 occurredAt=10:00:10Z warehouseId=8 (опоздало)\neventId=e4 receiptId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing warehouseId\nКонтрольный снимок 10:01 UTC: receiptId=104 version=3, warehouseId=9. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
+            "source": "События поступили в указанном порядке. e1–e4 — условные обозначения четырёх разных валидных UUID; повтор e3 имеет тот же UUID. Сокращённые времена относятся к 18 марта 2026 года в UTC: 10:00:00Z означает 2026-03-18T10:00:00Z. Показаны поля проверки порядка; остальные поля корректны по F1 и неизменны, кроме явно отмеченного дефекта e4. Для этой учебной цепочки изменение измерения разрешено до окончательного подтверждения объекта.\nПозиции документа 104 во всех его снимках: items=[{\"productId\":7,\"quantity\":2},{\"productId\":8,\"quantity\":3}]. Версии 1 и 2 — черновики: их вклад в витрину равен 0, склад можно менять до проведения. Версия 3 — первое проведение на склад 9, учитываются обе позиции. После posted исходный документ неизменяем, корректировка оформляется отдельно; повтор снимка не прибавляет вклад снова.\neventId=e1 receiptId=104 version=1 occurredAt=10:00:00Z warehouseId=7 status=draft\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9 status=posted\neventId=e3 receiptId=104 version=3 occurredAt=10:00:20Z warehouseId=9 status=posted (повтор доставки)\neventId=e2 receiptId=104 version=2 occurredAt=10:00:10Z warehouseId=8 status=draft (опоздало)\neventId=e4 receiptId=105 version=1 occurredAt=10:00:30Z schemaVersion=2 missing warehouseId status=draft\nКонтрольный снимок 10:01 UTC: receiptId=104 version=3, warehouseId=9 status=posted. Снимок не является новым движением. Сравните результат своей схемы со снимком и объясните судьбу каждого входа."
           }
         ]
       }
@@ -45264,12 +45264,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -45544,12 +45544,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -45824,12 +45824,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -46104,12 +46104,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -46384,12 +46384,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -46664,12 +46664,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -46944,12 +46944,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -47224,12 +47224,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -47504,12 +47504,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -47784,12 +47784,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -48064,12 +48064,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -48344,12 +48344,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -48624,12 +48624,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -48904,12 +48904,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -49184,12 +49184,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -49464,12 +49464,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -49744,12 +49744,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -50024,12 +50024,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -50304,12 +50304,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -50584,12 +50584,12 @@
           {
             "id": "failures",
             "title": "Сбои и альтернативы",
-            "description": "Отсутствие ответа не приравнено к отказу операции."
+            "description": "Если потеря ответа предусмотрена условием, отсутствие ответа не приравнено к отказу операции."
           },
           {
             "id": "retries",
             "title": "Повторы и конкуренция",
-            "description": "Повтор возвращает согласованный результат без второго эффекта."
+            "description": "Предусмотренная условием конкуренция сохраняет инвариант; если задан повтор, он возвращает согласованный результат без второго эффекта."
           },
           {
             "id": "bounds",
@@ -50934,12 +50934,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -51214,12 +51214,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -51494,12 +51494,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -51774,12 +51774,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -52054,12 +52054,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -52334,12 +52334,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -52614,12 +52614,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -52894,12 +52894,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -53174,12 +53174,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -53454,12 +53454,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -53734,12 +53734,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -54014,12 +54014,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -54294,12 +54294,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -54574,12 +54574,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -54854,12 +54854,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -55134,12 +55134,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -55414,12 +55414,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -55694,12 +55694,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -55974,12 +55974,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -56254,12 +56254,12 @@
           {
             "id": "scenarios",
             "title": "Сценарии",
-            "description": "Описаны две стороны гонки и неизвестный результат операции."
+            "description": "Разобран заданный конфликт, повтор или частичный сбой; обе стороны гонки и неизвестный результат описаны, если предусмотрены условием."
           },
           {
             "id": "acceptance",
             "title": "Проверяемость",
-            "description": "Критерии воспроизводят границу, повтор и конкуренцию из условия."
+            "description": "Критерии воспроизводят именно выданные в условии границы, повторы, конфликты или частичные сбои."
           },
           {
             "id": "quality",
@@ -56563,7 +56563,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -56891,7 +56891,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -57219,7 +57219,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -57547,7 +57547,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -57758,9 +57758,9 @@
             "repair": "Проверять состояния, которые действительно занимают слот."
           },
           {
-            "problem": "Правило истории не связано с повтором",
-            "consequence": "Удаление или переиспользование без истории может потерять отменённое бронирование.",
-            "repair": "Сохранить отменённый факт и явно определить создание новой записи."
+            "problem": "Не заданы обязательные связи бронирования с клиентом и слотом",
+            "consequence": "Допустимы NULL и ссылки на несуществующего клиента или слот.",
+            "repair": "Задать NOT NULL для client_id/slot_id и FK к соответствующим сущностям."
           }
         ],
         "assessorNote": "Junior: достаточно корректно решить явно заданный сценарий, показать базовые ограничения и объяснить свой ответ на небольшом примере. Не требуйте распределённых механизмов, если их нет в условии.   Это ориентиры для обсуждения. Засчитывайте и другие обоснованные решения; не требуйте совпадения с единственной диаграммой или конкретным названием технологии."
@@ -57840,9 +57840,9 @@
             "repair": "Проверять состояния, которые действительно занимают слот."
           },
           {
-            "problem": "Правило истории не связано с повтором",
-            "consequence": "Удаление или переиспользование без истории может потерять отменённое бронирование.",
-            "repair": "Сохранить отменённый факт и явно определить создание новой записи."
+            "problem": "Не заданы обязательные связи бронирования с клиентом и слотом",
+            "consequence": "Допустимы NULL и ссылки на несуществующего клиента или слот.",
+            "repair": "Задать NOT NULL для client_id/slot_id и FK к соответствующим сущностям."
           }
         ],
         "assessorNote": "Middle: ожидается самостоятельное согласованное решение основного сценария и заданных исключений, проверяемые правила и объяснение границ. Засчитывайте разные обоснованные реализации.   Это ориентиры для обсуждения. Засчитывайте и другие обоснованные решения; не требуйте совпадения с единственной диаграммой или конкретным названием технологии."
@@ -57875,7 +57875,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -57922,9 +57922,9 @@
             "repair": "Проверять состояния, которые действительно занимают слот."
           },
           {
-            "problem": "Правило истории не связано с повтором",
-            "consequence": "Удаление или переиспользование без истории может потерять отменённое бронирование.",
-            "repair": "Сохранить отменённый факт и явно определить создание новой записи."
+            "problem": "Не заданы обязательные связи бронирования с клиентом и слотом",
+            "consequence": "Допустимы NULL и ссылки на несуществующего клиента или слот.",
+            "repair": "Задать NOT NULL для client_id/slot_id и FK к соответствующим сущностям."
           }
         ],
         "assessorNote": "Middle+: ожидается разбор указанной гонки, повтора или частичного сбоя, сохранение бизнес-инварианта и способ установить результат. Кандидат объясняет цену выбранного решения и один способ проверки.   Это ориентиры для обсуждения. Засчитывайте и другие обоснованные решения; не требуйте совпадения с единственной диаграммой или конкретным названием технологии."
@@ -58004,9 +58004,9 @@
             "repair": "Проверять состояния, которые действительно занимают слот."
           },
           {
-            "problem": "Правило истории не связано с повтором",
-            "consequence": "Удаление или переиспользование без истории может потерять отменённое бронирование.",
-            "repair": "Сохранить отменённый факт и явно определить создание новой записи."
+            "problem": "Не заданы обязательные связи бронирования с клиентом и слотом",
+            "consequence": "Допустимы NULL и ссылки на несуществующего клиента или слот.",
+            "repair": "Задать NOT NULL для client_id/slot_id и FK к соответствующим сущностям."
           }
         ],
         "assessorNote": "Senior: ожидается связное решение в заданных границах, явные гарантии и их пределы, восстановление и обоснованный компромисс. Для задач об эволюции оцените совместимость и судьбу существующих данных; не добавляйте невыданные требования.   Это ориентиры для обсуждения. Засчитывайте и другие обоснованные решения; не требуйте совпадения с единственной диаграммой или конкретным названием технологии."
@@ -58203,7 +58203,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -58531,7 +58531,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -58859,7 +58859,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -59187,7 +59187,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -59515,7 +59515,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -59843,7 +59843,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -60171,7 +60171,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -60499,7 +60499,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -60827,7 +60827,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -61155,7 +61155,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -61483,7 +61483,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -61811,7 +61811,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -62139,7 +62139,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -62467,7 +62467,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -62795,7 +62795,7 @@
           {
             "id": "repair",
             "title": "Исправление",
-            "description": "Исправление закрывает найденную гонку; назван регрессионный сценарий."
+            "description": "Исправление устраняет обнаруженный дефект; назван регрессионный сценарий."
           }
         ],
         "scale": [
@@ -68619,7 +68619,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -68879,7 +68879,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -69139,7 +69139,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -69399,7 +69399,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -69659,7 +69659,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -69919,7 +69919,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -70179,7 +70179,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -70439,7 +70439,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -70699,7 +70699,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -70959,7 +70959,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -71219,7 +71219,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -71479,7 +71479,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -71739,7 +71739,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -71999,7 +71999,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -72259,7 +72259,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -72519,7 +72519,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -72779,7 +72779,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -73039,7 +73039,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -73299,7 +73299,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -73559,7 +73559,7 @@
           {
             "id": "invariants",
             "title": "Запреты",
-            "description": "Повторное событие и устаревший результат имеют определённое поведение."
+            "description": "Предусмотренные условием повторные события и устаревшие результаты имеют определённое поведение; остальные явно запрещённые события не меняют состояние."
           },
           {
             "id": "alternatives",
@@ -73944,7 +73944,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -74204,7 +74204,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -74464,7 +74464,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -74724,7 +74724,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -74984,7 +74984,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -75244,7 +75244,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -75504,7 +75504,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -75764,7 +75764,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -76024,7 +76024,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -76284,7 +76284,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -76544,7 +76544,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -76804,7 +76804,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -77064,7 +77064,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -77324,7 +77324,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -77584,7 +77584,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -77844,7 +77844,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -78104,7 +78104,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -78364,7 +78364,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -78624,7 +78624,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -78884,7 +78884,7 @@
           {
             "id": "flow",
             "title": "Ход процесса",
-            "description": "Параллельные ветви имеют обоснованное объединение/завершение."
+            "description": "Если параллельные ветви предусмотрены условием, их объединение и завершение обоснованы; заданные циклы и ожидания имеют понятный выход."
           },
           {
             "id": "branches",
@@ -118133,5 +118133,5 @@
       }
     }
   },
-  "fingerprint": "c269b27cabae431c9845a7ca2b88df77c24df816ca3320c6439c6aca14ce10cb"
+  "fingerprint": "f8c997615beb82a3b682ec2bdbdeb6e926fdf4cec5fa54235d123b2fac3c9bde"
 }
