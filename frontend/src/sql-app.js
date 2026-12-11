@@ -7,7 +7,8 @@ import { Diagram } from './diagram.js';
 import { buildDatasetEr, buildDatasetErReference, renderDatasetErReference } from './sql-er.js';
 import { formatSql } from './sql-format.js';
 import { LiveSession } from './live-session.js';
-import { normalizeSqlLiveExtra } from './sql-live.js';
+import { normalizeSqlLiveExtra, buildSqlInterviewArtifact } from './sql-live.js';
+import { isInterviewEmbed } from './embedded-session.js';
 import { GRADES, isGrade, gradeTitle } from './grades.js';
 import { matchesSqlDraftTask, migrateSqlDraftAnswer } from './sql-drafts.js';
 import { requireSharingPermission, canShareAssignments, sharingState } from './account-permissions.js';
@@ -39,11 +40,11 @@ let activeOperation = 0;
 let dialect = routeParams.get('dialect') === 'sqlite' ? 'sqlite' : 'postgres';
 let engine;
 let erDiagram = null, erModel = null, erModelKey = null;
-let live = null, lastRun = null;
+let live = null, lastRun = null, transmissionTruncated = false;
 live = new LiveSession({
   lab: 'sql',
   getTask: () => payload('sql-task'),
-  getState: () => ({ snapshot: payload(), extra: lastRun ? { lastRun } : {} }),
+  getState: liveState,
   onLoad: loadLiveSession,
   onRemote: applyLiveState,
   onMode: () => {
@@ -52,6 +53,15 @@ live = new LiveSession({
     updateControls();
   }
 });
+
+function liveState() {
+  const state = { snapshot: payload(), extra: lastRun ? { lastRun } : {} };
+  if (!isInterviewEmbed()) return state;
+  const artifact = buildSqlInterviewArtifact(state.snapshot, state.extra);
+  const shortened = !!lastRun && (!artifact.extra.lastRun || artifact.extra.lastRun.displayTruncated === true);
+  if (shortened !== transmissionTruncated) { transmissionTruncated = shortened; renderRunCaption(); }
+  return artifact;
+}
 
 function liveBlocked() { return !!live?.active && !live.writable; }
 function liveObserver() { return !!live?.active && live.role === 'observer'; }
@@ -78,6 +88,7 @@ function loadLiveSession({ taskPayload, state }) {
   answer = incoming || blankAnswer();
   reviewing = false; busy = false; dbReady = !!engine;
   lastRun = normalizeSqlLiveExtra(state?.extra).lastRun || null;
+  transmissionTruncated = false;
   activeResults = []; resultIndex = 0; lastMeta = null;
   erDiagram?.destroy(); erDiagram = null; erModel = null; erModelKey = null;
   if (initialized) {
@@ -103,11 +114,12 @@ function applyLiveState({ state }) {
   paintCode();
   const nextRun = normalizeSqlLiveExtra(state?.extra).lastRun || null;
   const runChanged = JSON.stringify(nextRun) !== JSON.stringify(lastRun);
-  lastRun = nextRun;
+  lastRun = nextRun; transmissionTruncated = false;
   updateControls(); renderRunCaption();
   if (runChanged) renderRemoteRun();
 }
 function recordRun(run) {
+  transmissionTruncated = false;
   lastRun = normalizeSqlLiveExtra({ lastRun: run }).lastRun || null;
   renderRunCaption(); liveChanged();
 }
@@ -124,6 +136,7 @@ function renderRunCaption() {
   else if (different) notes.push('Этот результат относится к показанному ниже запуску; текущий код редактора отличается.');
   else notes.push('Результат относится к этому SQL-запуску.');
   if (lastRun.sqlTruncated) notes.push('Текст выполненного запроса сокращён для трансляции.');
+  if (transmissionTruncated || lastRun.displayTruncated) notes.push('Результаты сокращены для передачи в комнату. Исходный SQL и заметки не сокращаются.');
   if (live?.active) notes.push('Передаётся результат запроса. Изменения самой базы остаются в браузере участника.');
   $('sqlLastRunNote').textContent = notes.join(' ');
 }
