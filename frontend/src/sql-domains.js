@@ -330,7 +330,7 @@ ORDER BY price, course_id;`,
   {
     id: 'enrollment-progress', title: 'Прогресс каждой записи', level: 'Средний', minutes: 12,
     description: 'Для каждой неотменённой записи active или completed покажите количество уроков курса и число завершённых уроков с percent_complete = 100. Урок без строки прогресса не завершён; запись без прогресса должна остаться с нулём.\n\nКолонки: enrollment_id, student_name, course_title, lesson_count, completed_lessons. Порядок: enrollment_id по возрастанию.',
-    starterSql: '-- Соедините все уроки курса с необязательным прогрессом записи.\n', hint: 'От enrollment перейдите к студенту, курсу и всем его урокам. LEFT JOIN прогресса задайте одновременно по enrollment_id и lesson_id; завершённые уроки посчитайте через SUM(CASE...).',
+    starterSql: '-- Соедините все уроки курса с необязательным прогрессом записи.\n', hint: 'От enrollment перейдите к студенту и курсу. Уроки присоедините через LEFT JOIN, чтобы запись на курс без уроков осталась с нулями. LEFT JOIN прогресса задайте одновременно по enrollment_id и lesson_id; считайте COUNT(l.id), а завершённые уроки — через SUM(CASE...).',
     expectedColumns: ['enrollment_id', 'student_name', 'course_title', 'lesson_count', 'completed_lessons'], ordered: true,
     solutionSql: `SELECT e.id AS enrollment_id, s.full_name AS student_name, c.title AS course_title,
        COUNT(l.id) AS lesson_count,
@@ -338,7 +338,7 @@ ORDER BY price, course_id;`,
 FROM enrollment AS e
 JOIN student AS s ON s.id = e.student_id
 JOIN course AS c ON c.id = e.course_id
-JOIN lesson AS l ON l.course_id = c.id
+LEFT JOIN lesson AS l ON l.course_id = c.id
 LEFT JOIN lesson_progress AS p ON p.enrollment_id = e.id AND p.lesson_id = l.id
 WHERE e.status IN ('active', 'completed')
 GROUP BY e.id, s.full_name, c.title
@@ -430,14 +430,14 @@ ORDER BY warehouse_id, product_id;`,
   {
     id: 'posted-receipt-totals', title: 'Суммы проведённых поступлений', level: 'Средний', minutes: 10,
     description: 'Для каждого поступления posted посчитайте сумму количества товаров и закупочную стоимость по unit_cost. Черновики и отмены исключите. Добавьте название поставщика и склада.\n\nКолонки: receipt_id, supplier_name, warehouse_name, total_units, total_cost. Стоимость округлите до двух знаков. Порядок: receipt_id по возрастанию.',
-    starterSql: '-- Агрегируйте позиции проведённых документов.\n', hint: 'Количество — SUM(quantity), стоимость — SUM(quantity * unit_cost). Группируйте по документу и выводимым названиям.',
+    starterSql: '-- Агрегируйте позиции проведённых документов.\n', hint: 'Позиции присоедините через LEFT JOIN, чтобы сохранить каждый posted, включая документ без строк. Количество — SUM(quantity), стоимость — SUM(quantity * unit_cost); пустые суммы замените на 0 через COALESCE. Группируйте по документу и выводимым названиям.',
     expectedColumns: ['receipt_id', 'supplier_name', 'warehouse_name', 'total_units', 'total_cost'], ordered: true,
     solutionSql: `SELECT r.id AS receipt_id, s.name AS supplier_name, w.name AS warehouse_name,
-       SUM(i.quantity) AS total_units, ROUND(SUM(i.quantity * i.unit_cost), 2) AS total_cost
+       COALESCE(SUM(i.quantity), 0) AS total_units, ROUND(COALESCE(SUM(i.quantity * i.unit_cost), 0), 2) AS total_cost
 FROM receipt AS r
 JOIN supplier AS s ON s.id = r.supplier_id
 JOIN warehouse AS w ON w.id = r.warehouse_id
-JOIN receipt_item AS i ON i.receipt_id = r.id
+LEFT JOIN receipt_item AS i ON i.receipt_id = r.id
 WHERE r.status = 'posted'
 GROUP BY r.id, s.name, w.name
 ORDER BY receipt_id;`,

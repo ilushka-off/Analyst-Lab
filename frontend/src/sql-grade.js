@@ -1,6 +1,14 @@
 const RELATIVE_TOLERANCE = 1e-8;
 const fail = message => ({ passed: false, message });
 const columnKey = value => value.trim().toLowerCase();
+const DISPLAY_COLUMN_LIMIT = 140;
+function displayColumn(value) {
+  if (value.length <= DISPLAY_COLUMN_LIMIT) return value;
+  let end = DISPLAY_COLUMN_LIMIT - 1;
+  const unit = value.charCodeAt(end - 1);
+  if (unit >= 0xD800 && unit <= 0xDBFF) end--;
+  return value.slice(0, end) + '…';
+}
 
 function cellEqual(a, b) {
   if (typeof a !== typeof b) return false;
@@ -45,7 +53,7 @@ export function compareResults(actual, expected, { ordered = true, expectedColum
   }
   for (let i = 0; i < columns.length; i++) {
     if (columnKey(actual.columns[i]) !== columnKey(columns[i])) {
-      return fail(`Столбец ${i + 1}: проверьте имя и порядок столбцов. Ожидается имя «${columns[i]}».`);
+      return fail(`Столбец ${i + 1}: получено имя «${displayColumn(actual.columns[i])}», ожидается «${displayColumn(columns[i])}». Проверьте псевдоним AS и порядок столбцов в SELECT.`);
     }
   }
   if (actual.values.some(row => row.length !== columns.length)
@@ -59,7 +67,7 @@ export function compareResults(actual, expected, { ordered = true, expectedColum
     for (let row = 0; row < actual.values.length; row++) {
       for (let column = 0; column < columns.length; column++) {
         if (!cellEqual(actual.values[row][column], expected.values[row][column])) {
-          return fail(`Первое несовпадение: строка ${row + 1}, столбец ${column + 1} («${columns[column]}»). Проверьте значение и порядок строк.`);
+          return fail(`Имена и порядок столбцов верны. Первое несовпадение значений: строка ${row + 1}, столбец ${column + 1} («${displayColumn(columns[column])}»). Проверьте фильтры WHERE, вычисления и порядок строк ORDER BY.`);
         }
       }
     }
@@ -96,7 +104,7 @@ export function compareResults(actual, expected, { ordered = true, expectedColum
         }
       }
       if (freeExpected < 0) {
-        return fail(`Строке ${root + 1} результата не найдено соответствие с учётом количества повторов. Проверьте значения, фильтры и дубликаты.`);
+        return fail(`Имена и порядок столбцов верны. Строке ${root + 1} результата не найдено соответствие с учётом количества повторов. Проверьте значения, фильтры WHERE и дубликаты.`);
       }
       while (freeExpected !== -1) {
         const index = parents[freeExpected];
