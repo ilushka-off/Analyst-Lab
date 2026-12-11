@@ -21,6 +21,7 @@ import { requestCustomerReply } from './customer-chat.js';
 import { fetchLabExercises } from './lab-catalog-client.js';
 import { resolveStageExercise } from './stage-exercise.js';
 import { mountBrokerSimulator } from './broker-ui.js';
+import { brokerHelp } from './broker-help.js';
 
 import { bootstrapRuntimeCatalog } from './runtime-catalog.js';
 await bootstrapRuntimeCatalog();
@@ -557,7 +558,7 @@ async function snapshotCommand(command) {
 }
 
 const HELP = {
-  broker: ['Выберите Kafka или RabbitMQ, создайте сообщение и наблюдайте доставку. Проверяйте подтверждение, повторы, порядок, маршрутизацию и DLQ. Это учебная модель; состояние и журнал хранятся в JSON решения.', '{\n  "version": 1\n}'],
+  broker: brokerHelp(''),
   ...P2_HELP,
   ...REASONING_HELP,
   sequence: SEQUENCE_HELP,
@@ -566,7 +567,7 @@ const HELP = {
   review: ['Исходные материалы специально содержат проблемы. Выделите существенные риски, объясните последствия и предложите исправления. Исправленный код можно записать ниже редактора.', '# Ревью\n\n## Проблема\nВ требовании разрешён список тегов, но контракт принимает единственное значение.\n\n## Последствия\nКлиент не может передать несколько тегов без потери данных.\n\n## Приоритет\nВысокий: основной сценарий не реализуется.\n\n## Исправление\nСогласовать массив tags и ограничения уникальности и длины.'],
   integration: ['AsyncAPI 3: канал в channels, направление send/receive в operations, схема сообщения в payload. Проверка примера поддерживает основные ограничения JSON Schema. Внешние ссылки не загружаются.', 'asyncapi: 3.0.0\ninfo:\n  title: События заметок\n  version: 1.0.0\nchannels:\n  notes:\n    address: notes.created\n    messages:\n      created:\n        payload:\n          type: object\n          required: [eventId, noteId]\n          properties:\n            eventId:\n              type: string\n            noteId:\n              type: string\noperations:\n  receiveNote:\n    action: receive\n    channel:\n      $ref: "#/channels/notes"'],
   state: ['Модель вводится в JSON, диаграмма состояний строится в PlantUML. states — состояния с уникальными id; final: true отмечает конечное состояние. transitions — from, to, event и текстовые guard/action. В симуляторе отметьте выполненные условия; JavaScript не исполняется.', '{\n  "initial": "draft",\n  "states": [\n    { "id": "draft", "label": "Черновик" },\n    { "id": "published", "label": "Опубликовано", "final": true }\n  ],\n  "transitions": [\n    { "from": "draft", "to": "published", "event": "Опубликовать", "guard": "Название заполнено", "action": "Записать время публикации" }\n  ]\n}'],
-  bpmn: ['После старта используйте палитру слева на поле: события, задачи, шлюзы и участники. Контекстное меню выбранного элемента добавляет продолжение. XML отражает модель и расположение. Ctrl/⌘ + Z отменяет действие в поддерживаемом редактором контексте. Кнопка «Вписать» показывает весь процесс.', 'Процесс: начальное событие → задача → шлюз → альтернативные ветви → конечное событие.\n\nПул — участник взаимодействия.\nДорожка — ответственность внутри участника.\nПоток управления связывает действия внутри процесса.\nПоток сообщений показывает обмен между участниками.\n\nДобавьте ожидание и обработку исключения согласно условию.'],
+  bpmn: ['После старта используйте палитру слева на поле: события, задачи, шлюзы и участники. Контекстное меню выбранного элемента добавляет продолжение. Можно работать на визуальном поле или править BPMN 2.0 XML в редакторе исходника. XML отражает модель и расположение; после корректного изменения исходника обновляется поле. Ctrl/⌘ + Z отменяет действие в поддерживаемом редактором контексте. Кнопка «Вписать» показывает весь процесс.', 'Процесс: начальное событие → задача → шлюз → альтернативные ветви → конечное событие.\n\nПул — участник взаимодействия.\nДорожка — ответственность внутри участника.\nПоток управления связывает действия внутри процесса.\nПоток сообщений показывает обмен между участниками.\n\nДобавьте ожидание и обработку исключения согласно условию.'],
 };
 
 
@@ -669,7 +670,7 @@ $('labValidateMessage').addEventListener('click', () => {
   catch (error) { $('labMessageResult').replaceChildren(node('p', 'sa-error', error.message)); }
 });
 $('labSimulationReset').addEventListener('click', () => { if (!editable() || !stateResult) return; state.data.simulation = { current: stateResult.model.initial, log: [] }; $('labStateResult').textContent = 'Симуляция сброшена. Модель сохранена.'; renderStateTools(stateResult); changed(); });
-$('labHelp').addEventListener('click', () => { const help = ['sequence', 'architecture'].includes(lab) && diagramFormat() === 'mermaid' ? legacyDiagramHelp(lab) : HELP[lab]; $('labHelpTitle').textContent = `${moduleMeta(lab).title}: памятка`; $('labHelpText').textContent = help[0]; $('labHelpCode').textContent = help[1]; $('labHelpDialog').showModal(); });
+$('labHelp').addEventListener('click', () => { const help = lab === 'broker' ? brokerHelp(state.source) : ['sequence', 'architecture'].includes(lab) && diagramFormat() === 'mermaid' ? legacyDiagramHelp(lab) : HELP[lab]; $('labHelpTitle').textContent = `${moduleMeta(lab).title}: синтаксис`; $('labHelpText').textContent = help[0]; $('labHelpCode').textContent = help[1]; $('labHelpDialog').showModal(); });
 document.querySelectorAll('[data-lab-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
 $('labShare').addEventListener('click', async () => { try { await requireSharingPermission(); const url = new URL('./lab.html', location.href); url.search = new URLSearchParams({ lab, domain: domainId, level, exercise: exercise.id }); $('labShareUrl').value = url.href; $('labCopyStatus').textContent = ''; $('labShareDialog').showModal(); } catch(error) { toast(error.message); } });
 $('labCopyLink').addEventListener('click', async () => { try { await requireSharingPermission(); } catch(error) { toast(error.message); return; } try { await navigator.clipboard.writeText($('labShareUrl').value); $('labCopyStatus').textContent = 'Ссылка скопирована.'; } catch { $('labShareUrl').focus(); $('labShareUrl').select(); $('labCopyStatus').textContent = 'Выделена ссылка. Скопируйте её вручную.'; } });

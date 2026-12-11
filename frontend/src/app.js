@@ -780,6 +780,7 @@ $('resumeBtn').addEventListener('click', async () => {
   }
 });
 $('helpBtn').addEventListener('click', () => openDialog('helpDialog'));
+$('diagramHelpBtn').addEventListener('click', () => openDialog('helpDialog'));
 $('emptyHelpBtn').addEventListener('click', () => openDialog('helpDialog'));
 $('createBtn').addEventListener('click', () => fillCreateForm().catch(error => toast(error.message)));
 $('briefToggle').addEventListener('click', () => { const visible = $('briefPanel').classList.toggle('visible'); $('briefToggle').setAttribute('aria-expanded', String(visible)); });

@@ -643,6 +643,7 @@ $('apiFileInput').addEventListener('change',event=>importFile(event.target.files
 $('apiFormatSelect').addEventListener('change',()=>reformat($('apiFormatSelect').value));$('apiFormatBtn').addEventListener('click',()=>reformat());
 $('apiInsertBtn').addEventListener('click',insertMethod);$('apiValidateBtn').addEventListener('click',parseNow);
 $('apiHelpBtn').addEventListener('click',()=>dialog('apiHelpDialog'));
+$('apiPreviewHelpBtn').addEventListener('click',()=>dialog('apiHelpDialog'));
 $('apiUseExampleBtn').addEventListener('click',async()=>{
   if(!editable())return;$('apiHelpDialog').close();
   const session=answer,sessionStartedAt=answer.startedAt,sessionTaskId=task.id;

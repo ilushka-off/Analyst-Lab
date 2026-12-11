@@ -8,13 +8,17 @@ export function compactLabHeader() {
   if (!actions || actions.querySelector('.lab-actions-menu')) return;
   const details = document.createElement('details'); details.className = 'lab-actions-menu';
   const summary = document.createElement('summary'); summary.className = 'button outline';
-  summary.setAttribute('aria-label', 'Помощь и действия лаборатории'); summary.title = 'Помощь и действия лаборатории';
+  summary.setAttribute('aria-label', 'Действия лаборатории'); summary.title = 'Действия лаборатории';
   const label = document.createElement('span'); label.className = 'lab-actions-label'; label.textContent = 'Действия';
   const icon = document.createElement('span'); icon.className = 'lab-actions-icon'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = '⋯';
   summary.append(label, icon);
   const menu = document.createElement('div'); menu.className = 'lab-actions-content';
   menu.setAttribute('data-live-actions', ''); menu.setAttribute('data-lab-actions', '');
-  for (const control of Array.from(actions.children)) if (control.matches('button,a')) menu.append(control);
+  const controls = Array.from(actions.children).filter(control => control.matches('button,a'));
+  for (const control of controls) menu.append(control);
+  // When syntax lives in the workbench, this menu can contain only sharing
+  // actions. Hide the whole menu through the existing permission CSS too.
+  if (controls.length && controls.every(control => control.hasAttribute('data-share-action'))) details.setAttribute('data-share-action', '');
   details.append(summary, menu); actions.append(details); header.classList.add('compact-lab-header');
   document.addEventListener('click', event => { if (!details.contains(event.target) || event.target.closest('button,a')) details.open = false; });
   document.addEventListener('keydown', event => {
