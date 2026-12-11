@@ -1,0 +1,951 @@
+{
+  "schemaVersion": 1,
+  "scope": "public-reduced-exact-image-inventory-and-component-review",
+  "collected": true,
+  "accepted": false,
+  "externalProductionAccepted": false,
+  "allOSFindingsClosed": false,
+  "reviewedAt": "2026-12-10T12:53:50.495207+00:00",
+  "advisoryLookupStartedAt": "2026-12-10T12:47:27.908828+00:00",
+  "advisoryLookupFinishedAt": "2026-12-10T12:47:59.615188+00:00",
+  "scanner": "Docker Scout v1.16.3",
+  "countsSemantics": "counts are unique advisory/package groups; occurrenceCounts also records duplicate SARIF locations/aliases.",
+  "packageInventoryCanonicalization": "dpkg-query -W -f='${binary:Package}\\t${Version}\\t${Architecture}\\n' or apk --no-network info -v; strip nonempty lines, sort lexicographically, join with newline plus final newline, UTF-8 SHA-256",
+  "acceptedPackageInventories": {
+    "linux/arm64": {
+      "api": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e",
+      "postgres": "eb4392224da3e6cb07fb3719102f325730312e978026cfcaf261f09cf064bdb6",
+      "nginx": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+      "redis": "da7f2df8faa6a1a578c577f5c65fac220ac99de18db71c926330b17f55cd4bd4"
+    }
+  },
+  "images": {
+    "api": {
+      "imageId": "sha256:f8dcc6734136bc33c8db88a1b2d0e4a25645215f8598185ee9aec682f3c00d65",
+      "architecture": "arm64",
+      "repoDigests": [],
+      "sourceRevision": "working-tree",
+      "packageInventorySHA256": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e",
+      "files": {
+        "api-runtime.txt": "1240381cb56cc6f0652f56aa7d436f3b5cc712ff80cdf2daca8740b609fef25c",
+        "api-os-packages.txt": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e",
+        "api-sbom.spdx.json": "ac294ac21cff091a5c8b48c0cf5719b7646b5c0ce33b4e1a8954a09f6f7d8d9c",
+        "api-cves.sarif.json": "c2694889e71e5dcd740ccab6faa8b9dcac6c405218579ee74b953dd6d21dc7c6"
+      },
+      "counts": {
+        "LOW": 28,
+        "MEDIUM": 1,
+        "HIGH": 1
+      },
+      "occurrenceCounts": {
+        "LOW": 28,
+        "MEDIUM": 1,
+        "HIGH": 1
+      }
+    },
+    "postgres": {
+      "imageId": "sha256:c036cddc65be9be724fda196fab521ccb7885e6be05602b01dba58418a1a18fb",
+      "architecture": "arm64",
+      "repoDigests": [],
+      "sourceRevision": null,
+      "packageInventorySHA256": "eb4392224da3e6cb07fb3719102f325730312e978026cfcaf261f09cf064bdb6",
+      "files": {
+        "postgres-runtime.txt": "e8a69a7660315d63ad4ce83d165b17a11b331372c0308bb0f0de34252d7a9b64",
+        "postgres-os-packages.txt": "eb4392224da3e6cb07fb3719102f325730312e978026cfcaf261f09cf064bdb6",
+        "postgres-sbom.spdx.json": "6dff3c7573fb173087ca45e157fece71e249ee95da8149318d65ec5d6b8470b3",
+        "postgres-cves.sarif.json": "0d41760b55abb55b6aa3cb396611731423e8dd9b05aeaa134fa71d5478c7c844"
+      },
+      "counts": {
+        "UNSPECIFIED": 6,
+        "LOW": 68,
+        "MEDIUM": 44,
+        "HIGH": 47,
+        "CRITICAL": 4
+      },
+      "occurrenceCounts": {
+        "UNSPECIFIED": 6,
+        "LOW": 69,
+        "MEDIUM": 69,
+        "HIGH": 77,
+        "CRITICAL": 8
+      }
+    },
+    "nginx": {
+      "imageId": "sha256:9852447a436d645f5af3e44766e58e1c5977561abf9ab948ffe9810c8b62923f",
+      "architecture": "arm64",
+      "repoDigests": [],
+      "sourceRevision": "61141700fbe3bb03ee7379fd0a5cba5c9c5fc885",
+      "packageInventorySHA256": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+      "files": {
+        "nginx-runtime.txt": "4502b5a835bc0fcd6b48ce4f50205e195673cbfb2dbfed7c68dd949a598d85ba",
+        "nginx-os-packages.txt": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+        "nginx-sbom.spdx.json": "bdf066672f9ce545ac7ae4100efec9a21a8e3ca2125eb591fc17e933c5a51bf6",
+        "nginx-cves.sarif.json": "5d51c5f2f9135a000d75a7e7ae88631c2c57d09e375f56a116e2f64730e0c3a9"
+      },
+      "counts": {
+        "LOW": 1,
+        "MEDIUM": 8,
+        "HIGH": 7
+      },
+      "occurrenceCounts": {
+        "LOW": 1,
+        "MEDIUM": 8,
+        "HIGH": 7
+      }
+    },
+    "redis": {
+      "imageId": "sha256:1ec95c66cf7e4fcd04020e7e27a85cba983c9bce09310319978327a957ece827",
+      "architecture": "arm64",
+      "repoDigests": [
+        "redis@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434"
+      ],
+      "sourceRevision": null,
+      "packageInventorySHA256": "da7f2df8faa6a1a578c577f5c65fac220ac99de18db71c926330b17f55cd4bd4",
+      "files": {
+        "redis-runtime.txt": "c2b0b9a73b4321ed3305ccac8b984d4c30e43cb9273f6275e10731dd0253378f",
+        "redis-os-packages.txt": "da7f2df8faa6a1a578c577f5c65fac220ac99de18db71c926330b17f55cd4bd4",
+        "redis-sbom.spdx.json": "c1eebdd16c917851a234412a8e1dd7636a98853446029baaa876c698affd7e2e",
+        "redis-cves.sarif.json": "6a5326221cf585a5d0085e8948ccbd3a93b0adb99efa784ebc80cba902666b6a"
+      },
+      "counts": {
+        "MEDIUM": 1,
+        "HIGH": 1
+      },
+      "occurrenceCounts": {
+        "MEDIUM": 1,
+        "HIGH": 1
+      }
+    }
+  },
+  "apiReview": {
+    "reviewedFindings": 30,
+    "findings": [
+      {
+        "id": "CVE-2005-2541",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/tar@1.35%2Bdfsg-3.1?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2005-2541",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "rationale": "The public API starts the frozen Python environment directly and accepts JSON/CSV imports. It offers no tar extraction or package-installation interface; pip/ensurepip/uv runtime tooling is removed.",
+        "conditions": [
+          "no untrusted archive extraction route"
+        ]
+      },
+      {
+        "id": "CVE-2007-5686",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/shadow@1%3A4.17.4-2?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2007-5686",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "technicalBasis": "The report concerns operating-system login accounting. The container runs PostgreSQL rather than an SSH/login service; application accounts are rows and do not become Unix users.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "b9172f4e348426eada619b97c76ac4736cd5b845a288c05fcf8f898976a24353",
+        "rationale": "The affected OS login/PAM/system service, shell-program or file-management command is not reachable through the supported fixed API inputs. The API runs as UID10001 with a read-only root filesystem, no capabilities, and no new privileges; media/process workers are disabled. This is profile-specific absence of an input path, not a package fix.",
+        "conditions": [
+          "direct frozen Python service entrypoint",
+          "no OS-login/shell/admin command interface",
+          "MEDIA_ENABLED=0",
+          "no untrusted environment or filesystem operation"
+        ]
+      },
+      {
+        "id": "CVE-2010-0928",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/openssl@3.5.10-1~deb13u1?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2010-0928",
+        "disposition": "not-applicable-architecture",
+        "technicalBasis": "The cited advisory is architecture-specific; this exact image is Linux arm64. This is not a disposition for every future platform.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "233a3fe4732c101dbd8dc83fe9fe4d73739d88fbff4e36573b1bc57f05c0085f"
+      },
+      {
+        "id": "CVE-2010-4756",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/glibc@2.41-12%2Bdeb13u6?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2010-4756",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "rationale": "The fixed API interfaces expose neither OS glob patterns nor glibc regex patterns. Imports are bounded JSON/CSV; user data is not used as shell commands, Kerberos configuration or process environment. Python regular expressions use the Python engine.",
+        "conditions": [
+          "no native SQL/regex/LDAP/Kerberos/user-command interface",
+          "all backend source and runtime profile remain bound to release proof"
+        ]
+      },
+      {
+        "id": "CVE-2011-3374",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/apt@3.0.4?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2011-3374",
+        "disposition": "not-applicable-debian-configuration",
+        "technicalBasis": "Debian explicitly records that its configuration defines no affected keyring URI. Runtime package updates are outside application request handling.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "ea8fc7f5e5a6aded5df6c450bfe4c38a350dfad2bdc4291de00a23399675183c"
+      },
+      {
+        "id": "CVE-2011-4116",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/perl@5.40.1-6%2Bdeb13u1?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2011-4116",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "technicalBasis": "Perl modules are installed as distro tooling, but the public service entrypoint is postgres and the server/client dynamic dependency graph contains no libperl. No request path invokes Perl tooling or accepts Perl programs.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "19f21724d57db00e8373ba5514fe5a515c533d3c8894c15af0a4101c72600f93",
+        "rationale": "The affected OS login/PAM/system service, shell-program or file-management command is not reachable through the supported fixed API inputs. The API runs as UID10001 with a read-only root filesystem, no capabilities, and no new privileges; media/process workers are disabled. This is profile-specific absence of an input path, not a package fix.",
+        "conditions": [
+          "direct frozen Python service entrypoint",
+          "no OS-login/shell/admin command interface",
+          "MEDIA_ENABLED=0",
+          "no untrusted environment or filesystem operation"
+        ]
+      },
+      {
+        "id": "CVE-2013-4392",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/systemd@257.13-1~deb13u1?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2013-4392",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "technicalBasis": "The image includes systemd libraries/tooling, but public Compose starts postgres, not systemd or journald. The application exposes no unit, tmpfiles, SELinux-context or journal-file import route.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "7c8250933fd52360362eee1d6f240896d5bddfbec86d0f49a2aef0881975bc8e",
+        "rationale": "The affected OS login/PAM/system service, shell-program or file-management command is not reachable through the supported fixed API inputs. The API runs as UID10001 with a read-only root filesystem, no capabilities, and no new privileges; media/process workers are disabled. This is profile-specific absence of an input path, not a package fix.",
+        "conditions": [
+          "direct frozen Python service entrypoint",
+          "no OS-login/shell/admin command interface",
+          "MEDIA_ENABLED=0",
+          "no untrusted environment or filesystem operation"
+        ]
+      },
+      {
+        "id": "CVE-2017-18018",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/coreutils@9.7-3?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2017-18018",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "technicalBasis": "The vulnerable scenario requires a local actor to race a recursive ownership command. Public users cannot run Unix commands or create filesystem symlinks in PGDATA; their inputs are database parameters.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "24de608908d9369dbee8438287ff1ef00e8f206ea747b5c4105349179cf8a343",
+        "rationale": "The affected OS login/PAM/system service, shell-program or file-management command is not reachable through the supported fixed API inputs. The API runs as UID10001 with a read-only root filesystem, no capabilities, and no new privileges; media/process workers are disabled. This is profile-specific absence of an input path, not a package fix.",
+        "conditions": [
+          "direct frozen Python service entrypoint",
+          "no OS-login/shell/admin command interface",
+          "MEDIA_ENABLED=0",
+          "no untrusted environment or filesystem operation"
+        ]
+      },
+      {
+        "id": "CVE-2018-20796",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/glibc@2.41-12%2Bdeb13u6?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2018-20796",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "rationale": "The fixed API interfaces expose neither OS glob patterns nor glibc regex patterns. Imports are bounded JSON/CSV; user data is not used as shell commands, Kerberos configuration or process environment. Python regular expressions use the Python engine.",
+        "conditions": [
+          "no native SQL/regex/LDAP/Kerberos/user-command interface",
+          "all backend source and runtime profile remain bound to release proof"
+        ]
+      },
+      {
+        "id": "CVE-2019-1010022",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/glibc@2.41-12%2Bdeb13u6?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2019-1010022",
+        "disposition": "vendor-not-security-issue",
+        "technicalBasis": "Debian records the upstream position that these reports are not security vulnerabilities. Their package entries remain visible rather than being presented as patched.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "f5d2c6a851cadd05298693fd8ad64ed31adf8814fd2b6cce99116835b033ad9c"
+      },
+      {
+        "id": "CVE-2019-1010023",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/glibc@2.41-12%2Bdeb13u6?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2019-1010023",
+        "disposition": "vendor-not-security-issue",
+        "technicalBasis": "Debian records the upstream position that these reports are not security vulnerabilities. Their package entries remain visible rather than being presented as patched.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "0d314116a9958b29cfbe8d3b17ebee829ab5d6014df06289e88608f8bf831021"
+      },
+      {
+        "id": "CVE-2019-1010024",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/glibc@2.41-12%2Bdeb13u6?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2019-1010024",
+        "disposition": "vendor-not-security-issue",
+        "technicalBasis": "Debian records the upstream position that these reports are not security vulnerabilities. Their package entries remain visible rather than being presented as patched.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "1a62eebef81ad70559ff938b6b691f6f8a62965520925f603b1c310950bfe64b"
+      },
+      {
+        "id": "CVE-2019-1010025",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/glibc@2.41-12%2Bdeb13u6?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2019-1010025",
+        "disposition": "vendor-not-security-issue",
+        "technicalBasis": "Debian records the upstream position that these reports are not security vulnerabilities. Their package entries remain visible rather than being presented as patched.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "f20ec52c7a7e6dfc03a4a9efbf3a9a6e1f0c9feabea33cfb0ca85f9c15e4d8df"
+      },
+      {
+        "id": "CVE-2019-9192",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/glibc@2.41-12%2Bdeb13u6?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2019-9192",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "rationale": "The fixed API interfaces expose neither OS glob patterns nor glibc regex patterns. Imports are bounded JSON/CSV; user data is not used as shell commands, Kerberos configuration or process environment. Python regular expressions use the Python engine.",
+        "conditions": [
+          "no native SQL/regex/LDAP/Kerberos/user-command interface",
+          "all backend source and runtime profile remain bound to release proof"
+        ]
+      },
+      {
+        "id": "CVE-2021-45346",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/sqlite3@3.46.1-7%2Bdeb13u2?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2021-45346",
+        "disposition": "not-affected-native-component-excluded",
+        "rationale": "The public target removes the native SQLite extension and library bytes; package metadata remains because of the essential util-linux/liblastlog2 package relationship. Browser SQL is a separate client engine.",
+        "evidence": [
+          "native file scan",
+          "_sqlite3 module-absence probe",
+          "public Docker recipe"
+        ]
+      },
+      {
+        "id": "CVE-2022-0563",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/util-linux@2.41.5-0%2Bdeb13u1?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2022-0563",
+        "disposition": "not-applicable-debian-build",
+        "technicalBasis": "Debian disables util-linux chfn/chsh. The installed commands come from src:shadow, not the affected util-linux implementation.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "11f788f17b687b06a981d07e4428a2fcec16bfdc1347b47bb564f059efca66ef"
+      },
+      {
+        "id": "CVE-2023-31437",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/systemd@257.13-1~deb13u1?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2023-31437",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "technicalBasis": "The image includes systemd libraries/tooling, but public Compose starts postgres, not systemd or journald. The application exposes no unit, tmpfiles, SELinux-context or journal-file import route.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "bdc4307019fd37e793647fcda276a3ca4a2f60cb5d3bf7659791254933b96b46",
+        "rationale": "The affected OS login/PAM/system service, shell-program or file-management command is not reachable through the supported fixed API inputs. The API runs as UID10001 with a read-only root filesystem, no capabilities, and no new privileges; media/process workers are disabled. This is profile-specific absence of an input path, not a package fix.",
+        "conditions": [
+          "direct frozen Python service entrypoint",
+          "no OS-login/shell/admin command interface",
+          "MEDIA_ENABLED=0",
+          "no untrusted environment or filesystem operation"
+        ]
+      },
+      {
+        "id": "CVE-2023-31438",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/systemd@257.13-1~deb13u1?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2023-31438",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "technicalBasis": "The image includes systemd libraries/tooling, but public Compose starts postgres, not systemd or journald. The application exposes no unit, tmpfiles, SELinux-context or journal-file import route.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "e97c210b91bd1d7378c4e0a21757c63e2b17eb0c3dc0f11582057cc0180b390c",
+        "rationale": "The affected OS login/PAM/system service, shell-program or file-management command is not reachable through the supported fixed API inputs. The API runs as UID10001 with a read-only root filesystem, no capabilities, and no new privileges; media/process workers are disabled. This is profile-specific absence of an input path, not a package fix.",
+        "conditions": [
+          "direct frozen Python service entrypoint",
+          "no OS-login/shell/admin command interface",
+          "MEDIA_ENABLED=0",
+          "no untrusted environment or filesystem operation"
+        ]
+      },
+      {
+        "id": "CVE-2023-31439",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/systemd@257.13-1~deb13u1?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2023-31439",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "technicalBasis": "The image includes systemd libraries/tooling, but public Compose starts postgres, not systemd or journald. The application exposes no unit, tmpfiles, SELinux-context or journal-file import route.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "35b819b1da7cbe58acfa9b89a81bee0bd10980c595ac3580074fb8633fea6c57",
+        "rationale": "The affected OS login/PAM/system service, shell-program or file-management command is not reachable through the supported fixed API inputs. The API runs as UID10001 with a read-only root filesystem, no capabilities, and no new privileges; media/process workers are disabled. This is profile-specific absence of an input path, not a package fix.",
+        "conditions": [
+          "direct frozen Python service entrypoint",
+          "no OS-login/shell/admin command interface",
+          "MEDIA_ENABLED=0",
+          "no untrusted environment or filesystem operation"
+        ]
+      },
+      {
+        "id": "CVE-2025-5278",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/coreutils@9.7-3?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2025-5278",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "technicalBasis": "These findings require the affected CLI parser and attacker-controlled command options/input. Public API handlers execute parameterized database operations; no request invokes these commands.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "c96afff5a12d851ddedb174c7838c337d396926897275405ba50e250f49a5a21",
+        "rationale": "The affected OS login/PAM/system service, shell-program or file-management command is not reachable through the supported fixed API inputs. The API runs as UID10001 with a read-only root filesystem, no capabilities, and no new privileges; media/process workers are disabled. This is profile-specific absence of an input path, not a package fix.",
+        "conditions": [
+          "direct frozen Python service entrypoint",
+          "no OS-login/shell/admin command interface",
+          "MEDIA_ENABLED=0",
+          "no untrusted environment or filesystem operation"
+        ]
+      },
+      {
+        "id": "CVE-2025-70873",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/sqlite3@3.46.1-7%2Bdeb13u2?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2025-70873",
+        "disposition": "not-affected-native-component-excluded",
+        "rationale": "The public target removes the native SQLite extension and library bytes; package metadata remains because of the essential util-linux/liblastlog2 package relationship. Browser SQL is a separate client engine.",
+        "evidence": [
+          "native file scan",
+          "_sqlite3 module-absence probe",
+          "public Docker recipe"
+        ]
+      },
+      {
+        "id": "CVE-2026-102473",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/dash@0.5.12-12?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-102473",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "technicalBasis": "The container contains a shell for fixed operator/bootstrap scripts. Public inputs are not shell programs or shell-interpolated command text.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "c281b8690e2de9f9cfb82e884bc9719c1e6284e582042e647569d5f6fb6b94bb",
+        "rationale": "The affected OS login/PAM/system service, shell-program or file-management command is not reachable through the supported fixed API inputs. The API runs as UID10001 with a read-only root filesystem, no capabilities, and no new privileges; media/process workers are disabled. This is profile-specific absence of an input path, not a package fix.",
+        "conditions": [
+          "direct frozen Python service entrypoint",
+          "no OS-login/shell/admin command interface",
+          "MEDIA_ENABLED=0",
+          "no untrusted environment or filesystem operation"
+        ]
+      },
+      {
+        "id": "CVE-2026-102474",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/dash@0.5.12-12?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-102474",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "technicalBasis": "The container contains a shell for fixed operator/bootstrap scripts. Public inputs are not shell programs or shell-interpolated command text.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "2b5d0f4f2026f8f5d2c910cc6928526b1f89bfd6feee1a4d1a18ba1c977a4b14",
+        "rationale": "The affected OS login/PAM/system service, shell-program or file-management command is not reachable through the supported fixed API inputs. The API runs as UID10001 with a read-only root filesystem, no capabilities, and no new privileges; media/process workers are disabled. This is profile-specific absence of an input path, not a package fix.",
+        "conditions": [
+          "direct frozen Python service entrypoint",
+          "no OS-login/shell/admin command interface",
+          "MEDIA_ENABLED=0",
+          "no untrusted environment or filesystem operation"
+        ]
+      },
+      {
+        "id": "CVE-2026-135901",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/shadow@1%3A4.17.4-2?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "1:4.17.4-2+deb13u1",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-135901",
+        "disposition": "not-affected-component-absent",
+        "rationale": "The named newuidmap/newgidmap helpers are absent from the exact image; UID-map helper behaviour is not an API service.",
+        "evidence": [
+          "final-image command-presence probe"
+        ]
+      },
+      {
+        "id": "CVE-2026-137898",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/pam@1.7.0-5?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-137898",
+        "disposition": "not-applicable-debian-build",
+        "technicalBasis": "Debian does not build PAM with libeconf runtime support, and no libeconf file was found in the exact image.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "3c40bbdc36a9fab0f785cc8a21d8749ed671d3ad240a122e5b2eec1c782d5654"
+      },
+      {
+        "id": "CVE-2026-53910",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/diffutils@1%3A3.10-4?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-53910",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "technicalBasis": "These findings require the affected CLI parser and attacker-controlled command options/input. Public API handlers execute parameterized database operations; no request invokes these commands.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "009545bf64b158c2248f736c6ea2fb67f566d09904891681f94a324012161425",
+        "rationale": "The affected OS login/PAM/system service, shell-program or file-management command is not reachable through the supported fixed API inputs. The API runs as UID10001 with a read-only root filesystem, no capabilities, and no new privileges; media/process workers are disabled. This is profile-specific absence of an input path, not a package fix.",
+        "conditions": [
+          "direct frozen Python service entrypoint",
+          "no OS-login/shell/admin command interface",
+          "MEDIA_ENABLED=0",
+          "no untrusted environment or filesystem operation"
+        ]
+      },
+      {
+        "id": "CVE-2026-56391",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/coreutils@9.7-3?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-56391",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "technicalBasis": "These findings require the affected CLI parser and attacker-controlled command options/input. Public API handlers execute parameterized database operations; no request invokes these commands.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "fbb23c52ed4e8476cf012deaee7a642aede63f85f8885bb187cfffc6d8af0be1",
+        "rationale": "The affected OS login/PAM/system service, shell-program or file-management command is not reachable through the supported fixed API inputs. The API runs as UID10001 with a read-only root filesystem, no capabilities, and no new privileges; media/process workers are disabled. This is profile-specific absence of an input path, not a package fix.",
+        "conditions": [
+          "direct frozen Python service entrypoint",
+          "no OS-login/shell/admin command interface",
+          "MEDIA_ENABLED=0",
+          "no untrusted environment or filesystem operation"
+        ]
+      },
+      {
+        "id": "CVE-2026-56392",
+        "severity": "LOW",
+        "packages": [
+          "pkg:deb/debian/coreutils@9.7-3?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-56392",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "technicalBasis": "These findings require the affected CLI parser and attacker-controlled command options/input. Public API handlers execute parameterized database operations; no request invokes these commands.",
+        "sharedReview": "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json",
+        "sharedPrimaryPageSHA256": "721c7f1fb3516bc383b66e029019195ad1235af599665305e249e8553ad38129",
+        "rationale": "The affected OS login/PAM/system service, shell-program or file-management command is not reachable through the supported fixed API inputs. The API runs as UID10001 with a read-only root filesystem, no capabilities, and no new privileges; media/process workers are disabled. This is profile-specific absence of an input path, not a package fix.",
+        "conditions": [
+          "direct frozen Python service entrypoint",
+          "no OS-login/shell/admin command interface",
+          "MEDIA_ENABLED=0",
+          "no untrusted environment or filesystem operation"
+        ]
+      },
+      {
+        "id": "CVE-2025-45582",
+        "severity": "MEDIUM",
+        "packages": [
+          "pkg:deb/debian/tar@1.35%2Bdfsg-3.1?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2025-45582",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "rationale": "The public API starts the frozen Python environment directly and accepts JSON/CSV imports. It offers no tar extraction or package-installation interface; pip/ensurepip/uv runtime tooling is removed.",
+        "conditions": [
+          "no untrusted archive extraction route"
+        ]
+      },
+      {
+        "id": "CVE-2026-148636",
+        "severity": "HIGH",
+        "packages": [
+          "pkg:deb/debian/perl@5.40.1-6%2Bdeb13u1?os_distro=trixie&os_name=debian&os_version=13"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2026-148636",
+        "disposition": "not-affected-component-absent",
+        "rationale": "Only perl-base is installed; CPAN::Meta::YAML cannot be required in the exact final API image. No CPAN YAML parser is present.",
+        "evidence": [
+          "final-image CPAN require probe"
+        ]
+      }
+    ]
+  },
+  "nginxReview": {
+    "reviewedFindings": 16,
+    "findings": [
+      {
+        "id": "CVE-2026-119377",
+        "severity": "LOW",
+        "packages": [
+          "pkg:apk/alpine/sqlite@3.53.4-r0?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-119377",
+        "disposition": "not-affected-native-component-excluded",
+        "rationale": "SQLite library bytes and the _sqlite3 extension are absent in the public ingress. Its JSON log wrapper has no database consumer. Package metadata is retained for honest APK dependency accounting; client-side SQL engines are outside this native ingress claim.",
+        "evidence": [
+          "final native file scan",
+          "_sqlite3 import-spec probe",
+          "frontend Docker public exclusion"
+        ]
+      },
+      {
+        "id": "CVE-2026-6042",
+        "severity": "MEDIUM",
+        "packages": [
+          "pkg:apk/alpine/musl@1.2.5-r21?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "1.2.5-r22",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-6042",
+        "disposition": "vendor-fix-installed-runtime-library",
+        "rationale": "The source-package match is due to musl-utils1.2.5-r21. Actual loader/libc is owned by musl1.2.5-r24, beyond the vendor fixed releases r22/r23/r24 for these three advisories. getconf/getent link dynamically to this updated libc rather than embedding the older code.",
+        "runtimeLibraryPackage": "musl-1.2.5-r24",
+        "runtimeLibrarySHA256": "652a04bcb0326733f762eca799887bbc9e070df0a0d6668238769f6dfcdc77c2",
+        "evidence": [
+          "apk file ownership",
+          "scanelf NEEDED",
+          "runtime library SHA256",
+          "primary Alpine tracker"
+        ]
+      },
+      {
+        "id": "CVE-2025-60876",
+        "severity": "MEDIUM",
+        "packages": [
+          "pkg:apk/alpine/busybox@1.37.0-r30?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2025-60876",
+        "disposition": "not-exposed-through-supported-public-interfaces",
+        "rationale": "The only wget use is the image healthcheck with a constant http://127.0.0.1:8080/healthz URL. HTTP users cannot supply the process URL/request target; public requests are served by nginx, not passed to wget.",
+        "conditions": [
+          "healthcheck URL remains a literal constant",
+          "no user URL execution route"
+        ]
+      },
+      {
+        "id": "CVE-2026-119371",
+        "severity": "MEDIUM",
+        "packages": [
+          "pkg:apk/alpine/sqlite@3.53.4-r0?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-119371",
+        "disposition": "not-affected-native-component-excluded",
+        "rationale": "SQLite library bytes and the _sqlite3 extension are absent in the public ingress. Its JSON log wrapper has no database consumer. Package metadata is retained for honest APK dependency accounting; client-side SQL engines are outside this native ingress claim.",
+        "evidence": [
+          "final native file scan",
+          "_sqlite3 import-spec probe",
+          "frontend Docker public exclusion"
+        ]
+      },
+      {
+        "id": "CVE-2026-119372",
+        "severity": "MEDIUM",
+        "packages": [
+          "pkg:apk/alpine/sqlite@3.53.4-r0?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-119372",
+        "disposition": "not-affected-native-component-excluded",
+        "rationale": "SQLite library bytes and the _sqlite3 extension are absent in the public ingress. Its JSON log wrapper has no database consumer. Package metadata is retained for honest APK dependency accounting; client-side SQL engines are outside this native ingress claim.",
+        "evidence": [
+          "final native file scan",
+          "_sqlite3 import-spec probe",
+          "frontend Docker public exclusion"
+        ]
+      },
+      {
+        "id": "CVE-2026-119375",
+        "severity": "MEDIUM",
+        "packages": [
+          "pkg:apk/alpine/sqlite@3.53.4-r0?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-119375",
+        "disposition": "not-affected-native-component-excluded",
+        "rationale": "SQLite library bytes and the _sqlite3 extension are absent in the public ingress. Its JSON log wrapper has no database consumer. Package metadata is retained for honest APK dependency accounting; client-side SQL engines are outside this native ingress claim.",
+        "evidence": [
+          "final native file scan",
+          "_sqlite3 import-spec probe",
+          "frontend Docker public exclusion"
+        ]
+      },
+      {
+        "id": "CVE-2026-119376",
+        "severity": "MEDIUM",
+        "packages": [
+          "pkg:apk/alpine/sqlite@3.53.4-r0?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-119376",
+        "disposition": "not-affected-native-component-excluded",
+        "rationale": "SQLite library bytes and the _sqlite3 extension are absent in the public ingress. Its JSON log wrapper has no database consumer. Package metadata is retained for honest APK dependency accounting; client-side SQL engines are outside this native ingress claim.",
+        "evidence": [
+          "final native file scan",
+          "_sqlite3 import-spec probe",
+          "frontend Docker public exclusion"
+        ]
+      },
+      {
+        "id": "CVE-2026-119378",
+        "severity": "MEDIUM",
+        "packages": [
+          "pkg:apk/alpine/sqlite@3.53.4-r0?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-119378",
+        "disposition": "not-affected-native-component-excluded",
+        "rationale": "SQLite library bytes and the _sqlite3 extension are absent in the public ingress. Its JSON log wrapper has no database consumer. Package metadata is retained for honest APK dependency accounting; client-side SQL engines are outside this native ingress claim.",
+        "evidence": [
+          "final native file scan",
+          "_sqlite3 import-spec probe",
+          "frontend Docker public exclusion"
+        ]
+      },
+      {
+        "id": "CVE-2026-119591",
+        "severity": "MEDIUM",
+        "packages": [
+          "pkg:apk/alpine/sqlite@3.53.4-r0?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-119591",
+        "disposition": "not-affected-native-component-excluded",
+        "rationale": "SQLite library bytes and the _sqlite3 extension are absent in the public ingress. Its JSON log wrapper has no database consumer. Package metadata is retained for honest APK dependency accounting; client-side SQL engines are outside this native ingress claim.",
+        "evidence": [
+          "final native file scan",
+          "_sqlite3 import-spec probe",
+          "frontend Docker public exclusion"
+        ]
+      },
+      {
+        "id": "CVE-2026-107891",
+        "severity": "HIGH",
+        "packages": [
+          "pkg:apk/alpine/musl@1.2.5-r21?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "1.2.5-r24",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-107891",
+        "disposition": "vendor-fix-installed-runtime-library",
+        "rationale": "The source-package match is due to musl-utils1.2.5-r21. Actual loader/libc is owned by musl1.2.5-r24, beyond the vendor fixed releases r22/r23/r24 for these three advisories. getconf/getent link dynamically to this updated libc rather than embedding the older code.",
+        "runtimeLibraryPackage": "musl-1.2.5-r24",
+        "runtimeLibrarySHA256": "652a04bcb0326733f762eca799887bbc9e070df0a0d6668238769f6dfcdc77c2",
+        "evidence": [
+          "apk file ownership",
+          "scanelf NEEDED",
+          "runtime library SHA256",
+          "primary Alpine tracker"
+        ]
+      },
+      {
+        "id": "CVE-2026-40200",
+        "severity": "HIGH",
+        "packages": [
+          "pkg:apk/alpine/musl@1.2.5-r21?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "1.2.5-r23",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-40200",
+        "disposition": "vendor-fix-installed-runtime-library",
+        "rationale": "The source-package match is due to musl-utils1.2.5-r21. Actual loader/libc is owned by musl1.2.5-r24, beyond the vendor fixed releases r22/r23/r24 for these three advisories. getconf/getent link dynamically to this updated libc rather than embedding the older code.",
+        "runtimeLibraryPackage": "musl-1.2.5-r24",
+        "runtimeLibrarySHA256": "652a04bcb0326733f762eca799887bbc9e070df0a0d6668238769f6dfcdc77c2",
+        "evidence": [
+          "apk file ownership",
+          "scanelf NEEDED",
+          "runtime library SHA256",
+          "primary Alpine tracker"
+        ]
+      },
+      {
+        "id": "CVE-2026-119373",
+        "severity": "HIGH",
+        "packages": [
+          "pkg:apk/alpine/sqlite@3.53.4-r0?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-119373",
+        "disposition": "not-affected-native-component-excluded",
+        "rationale": "SQLite library bytes and the _sqlite3 extension are absent in the public ingress. Its JSON log wrapper has no database consumer. Package metadata is retained for honest APK dependency accounting; client-side SQL engines are outside this native ingress claim.",
+        "evidence": [
+          "final native file scan",
+          "_sqlite3 import-spec probe",
+          "frontend Docker public exclusion"
+        ]
+      },
+      {
+        "id": "CVE-2026-119374",
+        "severity": "HIGH",
+        "packages": [
+          "pkg:apk/alpine/sqlite@3.53.4-r0?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-119374",
+        "disposition": "not-affected-native-component-excluded",
+        "rationale": "SQLite library bytes and the _sqlite3 extension are absent in the public ingress. Its JSON log wrapper has no database consumer. Package metadata is retained for honest APK dependency accounting; client-side SQL engines are outside this native ingress claim.",
+        "evidence": [
+          "final native file scan",
+          "_sqlite3 import-spec probe",
+          "frontend Docker public exclusion"
+        ]
+      },
+      {
+        "id": "CVE-2026-119379",
+        "severity": "HIGH",
+        "packages": [
+          "pkg:apk/alpine/sqlite@3.53.4-r0?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-119379",
+        "disposition": "not-affected-native-component-excluded",
+        "rationale": "SQLite library bytes and the _sqlite3 extension are absent in the public ingress. Its JSON log wrapper has no database consumer. Package metadata is retained for honest APK dependency accounting; client-side SQL engines are outside this native ingress claim.",
+        "evidence": [
+          "final native file scan",
+          "_sqlite3 import-spec probe",
+          "frontend Docker public exclusion"
+        ]
+      },
+      {
+        "id": "CVE-2026-119586",
+        "severity": "HIGH",
+        "packages": [
+          "pkg:apk/alpine/sqlite@3.53.4-r0?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "not fixed",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-119586",
+        "disposition": "not-affected-native-component-excluded",
+        "rationale": "SQLite library bytes and the _sqlite3 extension are absent in the public ingress. Its JSON log wrapper has no database consumer. Package metadata is retained for honest APK dependency accounting; client-side SQL engines are outside this native ingress claim.",
+        "evidence": [
+          "final native file scan",
+          "_sqlite3 import-spec probe",
+          "frontend Docker public exclusion"
+        ]
+      },
+      {
+        "id": "CVE-2026-140044",
+        "severity": "HIGH",
+        "packages": [
+          "pkg:apk/alpine/busybox@1.37.0-r30?os_name=alpine&os_version=3.23"
+        ],
+        "fixedVersion": "1.37.0-r31",
+        "riskWaiver": false,
+        "reference": "https://security.alpinelinux.org/vuln/CVE-2026-140044",
+        "disposition": "not-affected-component-absent",
+        "rationale": "busybox-extras-openrc and /etc/init.d/httpd are absent. The process is nginx with a fixed JSON logging wrapper, not the OpenRC BusyBox HTTP service."
+      }
+    ]
+  },
+  "sharedReviews": [
+    "docs/evidence/public-component-triage-arm64-2026-12-10.json",
+    "docs/evidence/public-postgres-residual-triage-arm64-2026-12-10.json"
+  ],
+  "publicRuntimeContracts": [
+    "only four named services and the loopback web publication",
+    "only HTTPS canonical origin via the trusted host nginx",
+    "closed registration and disabled media/Customer/XLSX/PlantUML",
+    "no server-side user SQL/XML/encoding selector, OS command, arbitrary URL or archive extraction route",
+    "strict public image/module/file exclusion checks",
+    "source and package fingerprints must match release acceptance"
+  ],
+  "limitations": [
+    "This report is component/profile-specific technical review, not a global vulnerability-free claim.",
+    "PostgreSQL conditional review and amd64 candidate inventory/advisory acceptance remain separate requirements.",
+    "A package name remaining in metadata can describe excluded runtime bytes; physical exclusions must be reprobed.",
+    "Scout does not expose a database-version identifier; exact reports and lookup timestamps are retained.",
+    "No adversarial payload or exploit was executed."
+  ]
+}

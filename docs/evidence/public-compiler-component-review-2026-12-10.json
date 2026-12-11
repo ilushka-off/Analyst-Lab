@@ -1,0 +1,572 @@
+{
+  "schemaVersion": 1,
+  "scope": "analyst-public-v1-compiler-component-review",
+  "reviewedOn": "2026-12-10",
+  "acceptedBoundedReview": false,
+  "publicReleaseApproved": false,
+  "ciRun": "https://github.com/ilushka-off/Analyst-Lab/actions/runs/48553896478",
+  "architecture": "linux/amd64",
+  "inputVendorFeedMatchSha256": "a8d0e9dceadc9440a945db831d0ba5e08f3997f7e3da79d540cbf2e929a02647",
+  "upstreamFixMetadataSha256": "6932e9d0371e87df2a242f87f0e761633d96c081f9b7de56746a893e1b84ce99",
+  "method": "Primary Debian tracker descriptions and upstream changed implementation file lists (test files and PoCs excluded), correlated with the exact CI SBOM and installed package inventory. No exploit or crash fixture was created or run.",
+  "images": {
+    "api": {
+      "sbomSha256": "ccf74884ce031baac1fb1f381ce18d89775a71d363bfa4b5f9ac39cc3a26e1c2",
+      "packageInventorySha256": "713700b84b8353fb410091a6e330ee23f0381baf27f5839c40bc28747df0c7de",
+      "compilerRelatedInstalledPackages": [
+        {
+          "name": "gcc-14-base",
+          "version": "14.2.0-19"
+        },
+        {
+          "name": "libgcc-s1",
+          "version": "14.2.0-19"
+        },
+        {
+          "name": "libstdc++6",
+          "version": "14.2.0-19"
+        }
+      ],
+      "cppRuntimeFiles": [
+        {
+          "path": "usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+          "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00"
+        }
+      ],
+      "compilerOrLibibertyArtifactNames": []
+    },
+    "postgres": {
+      "sbomSha256": "c4de651f6d379f57ea438d14dbdbbe6ec447f2d44038c6e1db5258c1ed343c38",
+      "packageInventorySha256": "1bcc198dfac2ee32d193e98bddd923fed37c329bcd4da33c6434e614af07e2a2",
+      "compilerRelatedInstalledPackages": [
+        {
+          "name": "gcc-12-base",
+          "version": "12.2.0-14+deb12u1"
+        },
+        {
+          "name": "libgcc-s1",
+          "version": "12.2.0-14+deb12u1"
+        },
+        {
+          "name": "libicu72",
+          "version": "72.1-3+deb12u1"
+        },
+        {
+          "name": "libllvm19",
+          "version": "1:19.1.7-3~deb12u1"
+        },
+        {
+          "name": "libstdc++6",
+          "version": "12.2.0-14+deb12u1"
+        }
+      ],
+      "cppRuntimeFiles": [
+        {
+          "path": "usr/lib/x86_64-linux-gnu/libicui18n.so.72.1",
+          "sha256": "6ff8ea51aebfa7b77587a4ac3b691e894263e08a2e9d93b636f0d276e4dcaeb2"
+        },
+        {
+          "path": "usr/lib/x86_64-linux-gnu/libicuuc.so.72.1",
+          "sha256": "6ae74e03d74c29774be16f877aeba4b8c347ea83d8cb43b730fd283e205b375e"
+        },
+        {
+          "path": "usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.30",
+          "sha256": "e7848e32af4932840ba775169041759a2a8dd5a008af360e5c55bce506eebcf4"
+        }
+      ],
+      "compilerOrLibibertyArtifactNames": []
+    }
+  },
+  "findings": [
+    {
+      "id": "CVE-2026-102010",
+      "role": "api",
+      "sourcePackage": "gcc-14",
+      "installedVersion": "14.2.0-19",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-102010",
+      "implementation": "PBDS binary-heap erase operation implemented in a template header; instantiation and application usage matter.",
+      "upstreamFix": {
+        "commit": "aaa8351f4d2e636f9680a1f0a8ebc2f0a60611e6",
+        "files": [
+          "libstdc++-v3/include/ext/pb_ds/detail/binary_heap_/erase_fn_imps.hpp"
+        ],
+        "title": "libstdc++: Fix use-after-free in pbds binary heap (CVE-2026-102010) [PR127656]"
+      },
+      "acceptedBoundedReview": false,
+      "disposition": "UNKNOWN-runtime-or-instantiated-consumer-reachability",
+      "rationale": "Installed libstdc++6 remains. The reviewed public HTTP surface does not expose a compiler or arbitrary host SQL, but that alone does not establish absence of affected template instantiations or runtime calls in native consumers. No complete exact-binary consumer/callsite proof was obtained in this review.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    },
+    {
+      "id": "CVE-2026-114690",
+      "role": "api",
+      "sourcePackage": "gcc-14",
+      "installedVersion": "14.2.0-19",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-114690",
+      "implementation": "GNU parallel search implementation in a template header; requires an affected parallel-mode consumer.",
+      "upstreamFix": {
+        "commit": "c1f32b67510f6f9998deadaef5090b6663adb979",
+        "files": [
+          "libstdc++-v3/include/parallel/search.h"
+        ],
+        "title": "libstdc++: Fix buffer overrun in __gnu_parallel search (CVE-2026-114690)"
+      },
+      "acceptedBoundedReview": false,
+      "disposition": "UNKNOWN-runtime-or-instantiated-consumer-reachability",
+      "rationale": "Installed libstdc++6 remains. The reviewed public HTTP surface does not expose a compiler or arbitrary host SQL, but that alone does not establish absence of affected template instantiations or runtime calls in native consumers. No complete exact-binary consumer/callsite proof was obtained in this review.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    },
+    {
+      "id": "CVE-2026-114691",
+      "role": "api",
+      "sourcePackage": "gcc-14",
+      "installedVersion": "14.2.0-19",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-114691",
+      "implementation": "Boolean-vector construction in a template header; excessive element counts are a relevant condition.",
+      "upstreamFix": {
+        "commit": "2fd8866591b5aea7098835f80ab7e176382175ae",
+        "files": [
+          "libstdc++-v3/include/bits/stl_bvector.h"
+        ],
+        "title": "libstdc++: Fix overflow in std::vector<bool> constructors (CVE-2026-114691)"
+      },
+      "acceptedBoundedReview": false,
+      "disposition": "UNKNOWN-runtime-or-instantiated-consumer-reachability",
+      "rationale": "Installed libstdc++6 remains. The reviewed public HTTP surface does not expose a compiler or arbitrary host SQL, but that alone does not establish absence of affected template instantiations or runtime calls in native consumers. No complete exact-binary consumer/callsite proof was obtained in this review.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    },
+    {
+      "id": "CVE-2026-115455",
+      "role": "api",
+      "sourcePackage": "gcc-14",
+      "installedVersion": "14.2.0-19",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-115455",
+      "implementation": "Wide-character stream extraction into bitsets; vendor lists GCC12 as not affected, unlike GCC14.",
+      "upstreamFix": {
+        "commit": "5d419c69ce2e6b86d7da75f18736904885674219",
+        "files": [
+          "libstdc++-v3/include/std/bitset"
+        ],
+        "title": "libstdc++: Fix stack corruption in std::bitset stream extraction [PR124370]"
+      },
+      "acceptedBoundedReview": false,
+      "disposition": "UNKNOWN-runtime-or-instantiated-consumer-reachability",
+      "rationale": "Installed libstdc++6 remains. The reviewed public HTTP surface does not expose a compiler or arbitrary host SQL, but that alone does not establish absence of affected template instantiations or runtime calls in native consumers. No complete exact-binary consumer/callsite proof was obtained in this review.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    },
+    {
+      "id": "CVE-2026-115456",
+      "role": "api",
+      "sourcePackage": "gcc-14",
+      "installedVersion": "14.2.0-19",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-115456",
+      "implementation": "Floating-point from_chars implementation resides in compiled libstdc++ source, not merely a compiler executable.",
+      "upstreamFix": {
+        "commit": "524847fec983eaedca147840ce46fcbb0cd38952",
+        "files": [
+          "libstdc++-v3/src/c++17/floating_from_chars.cc"
+        ],
+        "title": "libstdc++: Fix std::from_chars to not read past end of input [PR127666]"
+      },
+      "acceptedBoundedReview": false,
+      "disposition": "UNKNOWN-runtime-or-instantiated-consumer-reachability",
+      "rationale": "Installed libstdc++6 remains. The reviewed public HTTP surface does not expose a compiler or arbitrary host SQL, but that alone does not establish absence of affected template instantiations or runtime calls in native consumers. No complete exact-binary consumer/callsite proof was obtained in this review.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    },
+    {
+      "id": "CVE-2026-125709",
+      "role": "api",
+      "sourcePackage": "gcc-14",
+      "installedVersion": "14.2.0-19",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-125709",
+      "implementation": "File-stream buffer overflow handling is a template implementation with possible explicit shared-library instantiations.",
+      "upstreamFix": {
+        "commit": "2d296e9f024edbb49cad1f3ebb5ae34c71ea5f7a",
+        "files": [
+          "libstdc++-v3/include/bits/fstream.tcc"
+        ],
+        "title": "libstdc++: Fix buffer overflows in basic_filebuf::overflow [PR118099]"
+      },
+      "acceptedBoundedReview": false,
+      "disposition": "UNKNOWN-runtime-or-instantiated-consumer-reachability",
+      "rationale": "Installed libstdc++6 remains. The reviewed public HTTP surface does not expose a compiler or arbitrary host SQL, but that alone does not establish absence of affected template instantiations or runtime calls in native consumers. No complete exact-binary consumer/callsite proof was obtained in this review.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    },
+    {
+      "id": "CVE-2026-95619",
+      "role": "api",
+      "sourcePackage": "gcc-14",
+      "installedVersion": "14.2.0-19",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-95619",
+      "implementation": "Aligned allocation is implemented by the compiled C++ support runtime; compiler absence is insufficient.",
+      "upstreamFix": {
+        "commit": "59d235ffa5a69231eb42e5290d52dc8c90d28b7a",
+        "files": [
+          "libstdc++-v3/libsupc++/new_opa.cc"
+        ],
+        "title": "libstdc++: Ensure that aligned new detects size_t overflow (CVE-2026-95619)"
+      },
+      "acceptedBoundedReview": false,
+      "disposition": "UNKNOWN-runtime-or-instantiated-consumer-reachability",
+      "rationale": "Installed libstdc++6 remains. The reviewed public HTTP surface does not expose a compiler or arbitrary host SQL, but that alone does not establish absence of affected template instantiations or runtime calls in native consumers. No complete exact-binary consumer/callsite proof was obtained in this review.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-14-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    },
+    {
+      "id": "CVE-2022-27943",
+      "role": "postgres",
+      "sourcePackage": "gcc-12",
+      "installedVersion": "12.2.0-14+deb12u1",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2022-27943",
+      "implementation": "GNU libiberty Rust-symbol demangling, distinct from a generic claim that all C++ runtime code is absent.",
+      "upstreamFix": null,
+      "acceptedBoundedReview": true,
+      "disposition": "conditionally-not-reachable-in-this-public-profile",
+      "rationale": "The exact installed-component inventory contains no GNU compiler, nm/c++filt, libiberty artifact or exposed demangling/compilation endpoint; this is a narrow public-profile exclusion, not a libstdc++ version fix.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-12-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ]
+    },
+    {
+      "id": "CVE-2026-102010",
+      "role": "postgres",
+      "sourcePackage": "gcc-12",
+      "installedVersion": "12.2.0-14+deb12u1",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-102010",
+      "implementation": "PBDS binary-heap erase operation implemented in a template header; instantiation and application usage matter.",
+      "upstreamFix": {
+        "commit": "aaa8351f4d2e636f9680a1f0a8ebc2f0a60611e6",
+        "files": [
+          "libstdc++-v3/include/ext/pb_ds/detail/binary_heap_/erase_fn_imps.hpp"
+        ],
+        "title": "libstdc++: Fix use-after-free in pbds binary heap (CVE-2026-102010) [PR127656]"
+      },
+      "acceptedBoundedReview": false,
+      "disposition": "UNKNOWN-runtime-or-instantiated-consumer-reachability",
+      "rationale": "Installed libstdc++6 remains. The reviewed public HTTP surface does not expose a compiler or arbitrary host SQL, but that alone does not establish absence of affected template instantiations or runtime calls in native consumers. No complete exact-binary consumer/callsite proof was obtained in this review.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-12-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    },
+    {
+      "id": "CVE-2026-114690",
+      "role": "postgres",
+      "sourcePackage": "gcc-12",
+      "installedVersion": "12.2.0-14+deb12u1",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-114690",
+      "implementation": "GNU parallel search implementation in a template header; requires an affected parallel-mode consumer.",
+      "upstreamFix": {
+        "commit": "c1f32b67510f6f9998deadaef5090b6663adb979",
+        "files": [
+          "libstdc++-v3/include/parallel/search.h"
+        ],
+        "title": "libstdc++: Fix buffer overrun in __gnu_parallel search (CVE-2026-114690)"
+      },
+      "acceptedBoundedReview": false,
+      "disposition": "UNKNOWN-runtime-or-instantiated-consumer-reachability",
+      "rationale": "Installed libstdc++6 remains. The reviewed public HTTP surface does not expose a compiler or arbitrary host SQL, but that alone does not establish absence of affected template instantiations or runtime calls in native consumers. No complete exact-binary consumer/callsite proof was obtained in this review.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-12-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    },
+    {
+      "id": "CVE-2026-114691",
+      "role": "postgres",
+      "sourcePackage": "gcc-12",
+      "installedVersion": "12.2.0-14+deb12u1",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-114691",
+      "implementation": "Boolean-vector construction in a template header; excessive element counts are a relevant condition.",
+      "upstreamFix": {
+        "commit": "2fd8866591b5aea7098835f80ab7e176382175ae",
+        "files": [
+          "libstdc++-v3/include/bits/stl_bvector.h"
+        ],
+        "title": "libstdc++: Fix overflow in std::vector<bool> constructors (CVE-2026-114691)"
+      },
+      "acceptedBoundedReview": false,
+      "disposition": "UNKNOWN-runtime-or-instantiated-consumer-reachability",
+      "rationale": "Installed libstdc++6 remains. The reviewed public HTTP surface does not expose a compiler or arbitrary host SQL, but that alone does not establish absence of affected template instantiations or runtime calls in native consumers. No complete exact-binary consumer/callsite proof was obtained in this review.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-12-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    },
+    {
+      "id": "CVE-2026-115456",
+      "role": "postgres",
+      "sourcePackage": "gcc-12",
+      "installedVersion": "12.2.0-14+deb12u1",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-115456",
+      "implementation": "Floating-point from_chars implementation resides in compiled libstdc++ source, not merely a compiler executable.",
+      "upstreamFix": {
+        "commit": "524847fec983eaedca147840ce46fcbb0cd38952",
+        "files": [
+          "libstdc++-v3/src/c++17/floating_from_chars.cc"
+        ],
+        "title": "libstdc++: Fix std::from_chars to not read past end of input [PR127666]"
+      },
+      "acceptedBoundedReview": false,
+      "disposition": "UNKNOWN-runtime-or-instantiated-consumer-reachability",
+      "rationale": "Installed libstdc++6 remains. The reviewed public HTTP surface does not expose a compiler or arbitrary host SQL, but that alone does not establish absence of affected template instantiations or runtime calls in native consumers. No complete exact-binary consumer/callsite proof was obtained in this review.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-12-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    },
+    {
+      "id": "CVE-2026-125709",
+      "role": "postgres",
+      "sourcePackage": "gcc-12",
+      "installedVersion": "12.2.0-14+deb12u1",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-125709",
+      "implementation": "File-stream buffer overflow handling is a template implementation with possible explicit shared-library instantiations.",
+      "upstreamFix": {
+        "commit": "2d296e9f024edbb49cad1f3ebb5ae34c71ea5f7a",
+        "files": [
+          "libstdc++-v3/include/bits/fstream.tcc"
+        ],
+        "title": "libstdc++: Fix buffer overflows in basic_filebuf::overflow [PR118099]"
+      },
+      "acceptedBoundedReview": false,
+      "disposition": "UNKNOWN-runtime-or-instantiated-consumer-reachability",
+      "rationale": "Installed libstdc++6 remains. The reviewed public HTTP surface does not expose a compiler or arbitrary host SQL, but that alone does not establish absence of affected template instantiations or runtime calls in native consumers. No complete exact-binary consumer/callsite proof was obtained in this review.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-12-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    },
+    {
+      "id": "CVE-2026-95619",
+      "role": "postgres",
+      "sourcePackage": "gcc-12",
+      "installedVersion": "12.2.0-14+deb12u1",
+      "vendorPackageStatus": "open",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-95619",
+      "implementation": "Aligned allocation is implemented by the compiled C++ support runtime; compiler absence is insufficient.",
+      "upstreamFix": {
+        "commit": "59d235ffa5a69231eb42e5290d52dc8c90d28b7a",
+        "files": [
+          "libstdc++-v3/libsupc++/new_opa.cc"
+        ],
+        "title": "libstdc++: Ensure that aligned new detects size_t overflow (CVE-2026-95619)"
+      },
+      "acceptedBoundedReview": false,
+      "disposition": "UNKNOWN-runtime-or-instantiated-consumer-reachability",
+      "rationale": "Installed libstdc++6 remains. The reviewed public HTTP surface does not expose a compiler or arbitrary host SQL, but that alone does not establish absence of affected template instantiations or runtime calls in native consumers. No complete exact-binary consumer/callsite proof was obtained in this review.",
+      "sourceGroupMatchedInstalledBinaries": [
+        "gcc-12-base",
+        "libgcc-s1",
+        "libstdc++6"
+      ],
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    },
+    {
+      "id": "CVE-2026-115455",
+      "role": "postgres",
+      "sourcePackage": "gcc-12",
+      "installedVersion": "12.2.0-14+deb12u1",
+      "primaryVendorUrl": "https://security-tracker.debian.org/tracker/CVE-2026-115455",
+      "acceptedBoundedReview": true,
+      "disposition": "vendor-not-affected",
+      "rationale": "Debian explicitly marks GCC12 not affected because its allocation handling differs. This finding is absent from the matched PostgreSQL open list; it must not be reintroduced by a GCC14-only source match.",
+      "binaryScopeCaution": "Source-package matching is not a claim that every matched binary, especially libgcc-s1, contains the affected libstdc++ implementation."
+    }
+  ],
+  "observedPublicConstraints": {
+    "sourceSha256": {
+      "configs/pilot/compose.yml": "d83ec4444b2dfa3d9036c850b99d826a67202ea590cfaac5cd57d888f06a3f59",
+      "backend/app/core/config.py": "d089be840ff2e296deaf95fe86863a4c2e4307cc447b975d6b9b82c163185fb8",
+      "backend/app/core/deployment.py": "9e4361acdc7aa5465ac7cf0e4f2dc5a14f9b951b3b0b7c3915d364f59af124a7",
+      "configs/nginx/nginx.conf.template": "893134ed7c5bda041176028dcdab42fcbd0fb7493da522fed44ae7b79ab7bed1"
+    },
+    "registrationAndMediaClosed": true,
+    "postgresJitDisabled": true,
+    "clientEncodingUTF8": true,
+    "hostDatabasePortsPublished": false,
+    "sqlLabExecution": "browser only",
+    "httpRequestBodyLimit": "1100k"
+  },
+  "limits": [
+    "The profile bounds and JIT setting narrow entry points; they are not a global memory-corruption remediation.",
+    "Header-only changes can affect code already instantiated in a shared object; absent compiler/header packages do not prove absent vulnerable code.",
+    "CVE-2026-115456 and CVE-2026-95619 alter shared-runtime implementation files and therefore require more than compiler-binary absence.",
+    "The PostgreSQL image includes ICU and LLVM packages. JIT=off does not establish that every ICU/C++ operation is unreachable.",
+    "No complete ELF dependency/symbol/callsite audit of every native wheel and ICU consumer was completed; unresolved rows stay UNKNOWN."
+  ],
+  "requiredNextEvidence": [
+    "Supported fixed vendor runtime/backport for affected compiled implementations, or exact-consumer proof that public requests cannot invoke affected operations.",
+    "For affected templates, accepted consumer build provenance or source/callsite review showing whether the code was instantiated and reachable."
+  ],
+  "noRiskWaiver": true,
+  "blanketCompilerCveSuppression": false,
+  "accepted": false,
+  "followUp": {
+    "reviewedOn": "2026-12-10",
+    "scope": "read-only-supported-runtime-options-and-current-local-api-ELF-consumers",
+    "accepted": false,
+    "vendorOptions": {
+      "checkedPackageArchitecture": "amd64",
+      "stablePackages": {
+        "trixie": {
+          "package": "libstdc++6",
+          "version": "14.2.0-19",
+          "source": "gcc-14",
+          "url": "https://packages.debian.org/trixie/libstdc%2B%2B6"
+        },
+        "bookworm": {
+          "package": "libstdc++6",
+          "version": "12.2.0-14+deb12u1",
+          "source": "gcc-12",
+          "url": "https://packages.debian.org/bookworm/libstdc%2B%2B6"
+        }
+      },
+      "securityAndBackportsIndexes": {
+        "trixie-backports": {
+          "url": "https://deb.debian.org/debian/dists/trixie-backports/main/binary-amd64/Packages.xz",
+          "indexSha256": "db288017b586ab07af4a4e0213196f999e51fd0c93fab11f143d52bba0ff6f5f",
+          "libstdc++6": []
+        },
+        "bookworm-backports": {
+          "url": "https://deb.debian.org/debian/dists/bookworm-backports/main/binary-amd64/Packages.xz",
+          "indexSha256": "b74b5bbca6f4701df6c5db54793a68449fb267ac10a9314e761b972ac63b3760",
+          "libstdc++6": []
+        },
+        "trixie-security": {
+          "url": "https://deb.debian.org/debian-security/dists/trixie-security/main/binary-amd64/Packages.xz",
+          "indexSha256": "40cf64dc698f46d473bc2ef38bd15be57e98dd2a3d574c7671c9d400c1eea6be",
+          "libstdc++6": []
+        },
+        "bookworm-security": {
+          "url": "https://deb.debian.org/debian-security/dists/bookworm-security/main/binary-amd64/Packages.xz",
+          "indexSha256": "f5ae1bf2a43a5220027e633f4fc1db9457d7c8891caec75a290f5063fe07dbec",
+          "libstdc++6": []
+        }
+      },
+      "optionsSnapshotSha256": "4f9f16c11618c8cc73e8b715ccfe7a7eb46f88a10d0d8df230f8bb32623b5c29",
+      "conclusion": "No libstdc++6 replacement record was present in the checked official amd64 security/backports package indexes. The stable versions remain vendor-open for the recorded candidates. Newer testing/unstable source fixes are not accepted as a supported stable drop-in.",
+      "candidateFixStatusReferences": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-102010",
+        "https://security-tracker.debian.org/tracker/CVE-2026-114690",
+        "https://security-tracker.debian.org/tracker/CVE-2026-114691",
+        "https://security-tracker.debian.org/tracker/CVE-2026-115455",
+        "https://security-tracker.debian.org/tracker/CVE-2026-115456",
+        "https://security-tracker.debian.org/tracker/CVE-2026-125709",
+        "https://security-tracker.debian.org/tracker/CVE-2026-95619"
+      ],
+      "safeFuturePaths": [
+        "Reviewed supported vendor backport/update with exact package and consumer regression acceptance.",
+        "A separately maintained PostgreSQL image with a new exact dependency audit and tested dump/restore, locale/collation and rollback migration."
+      ]
+    },
+    "actualLocalApiElfInspection": {
+      "imageId": "sha256:f8dcc6734136bc33c8db88a1b2d0e4a25645215f8598185ee9aec682f3c00d65",
+      "architecture": "linux/arm64",
+      "elfFiles": 97,
+      "scannedRoots": [
+        "/app/backend/.venv",
+        "/usr/local/lib/python3.14/lib-dynload",
+        "/usr/local/bin",
+        "/usr/local/lib/libpython3.14.so.1.0"
+      ],
+      "method": "Read ELF64 dynamic DT_NEEDED entries from immutable image bytes in an offline read-only container; no target ELF execution, vulnerable input, package removal, or application startup.",
+      "rawInspectionSha256": "97e74d9f6484928b11006ee627f771a0949f018686b91f9c519f36749206815a",
+      "libstdcConsumers": [
+        {
+          "path": "/app/backend/.venv/lib/python3.14/site-packages/google/_upb/_message.abi3.so",
+          "needed": [
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libc.so.6"
+          ]
+        }
+      ],
+      "libgccConsumers": [
+        {
+          "path": "/app/backend/.venv/lib/python3.14/site-packages/pydantic_core/_pydantic_core.cpython-314-aarch64-linux-gnu.so",
+          "needed": [
+            "libgcc_s.so.1",
+            "libpthread.so.0",
+            "libdl.so.2",
+            "libc.so.6"
+          ]
+        }
+      ],
+      "conclusion": "The compiled protobuf UPB extension requires libstdc++.so.6 and Pydantic Core requires libgcc_s.so.1. Deleting those libraries unchanged would break existing native consumers. No pure-Python conversion or image behavior change was performed.",
+      "architectureLimitation": "This exact ELF inspection is ARM64 only. The existing CI SBOM/feed review is AMD64; the ARM64 consumer inspection is not an AMD64 dynamic-linkage or complete callsite proof."
+    },
+    "sourceAndEvidenceSha256": {
+      "amd64VendorFeedMatchSnapshot": "a8d0e9dceadc9440a945db831d0ba5e08f3997f7e3da79d540cbf2e929a02647",
+      "amd64ApiSbom": "ccf74884ce031baac1fb1f381ce18d89775a71d363bfa4b5f9ac39cc3a26e1c2",
+      "amd64PostgresSbom": "c4de651f6d379f57ea438d14dbdbbe6ec447f2d44038c6e1db5258c1ed343c38",
+      "localRecipeAtFollowUp": {
+        "path": "configs/docker/backend-reduced.Dockerfile",
+        "sha256": "0b0c06e921bfafcd5b7b2197565fce1d9bcb778408d17e47101249fea72d6743",
+        "limitation": "Current checked-out recipe hash; not an assertion that the historical inspected image was rebuilt from this exact current working tree."
+      }
+    },
+    "sourceGroupSemantics": "The recorded GCC source group matches installed gcc-base, libgcc-s1 and libstdc++6 packages. These advisories identify libstdc++ template/runtime implementations; they do not establish that libgcc_s itself contains each defect.",
+    "unknownCandidateRowsPreserved": 13,
+    "releaseDecision": "Native dependency gate remains open; this follow-up grants no risk waiver or public release approval."
+  }
+}

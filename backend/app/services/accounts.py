@@ -86,7 +86,8 @@ class AccountService:
             return Response(status_code=204 if user else 401, headers=headers)
 
         if path == "config" and request.method == "GET":
-            return reply({"registrationEnabled": request.app.state.settings.registration_enabled})
+            from app.core.deployment import account_policy
+            return reply(account_policy(request.app.state.settings))
 
         if path == "me" and request.method == "GET":
             return reply({"user": require_user(request, db, now=now)})
@@ -181,7 +182,7 @@ class AccountService:
             value = read_json(request, allowed=["role"], max_bytes=8192)
             role = value.get("role")
             if not isinstance(role, str) or role not in ACCOUNT_ROLES:
-                raise APIError(400, "Выберите роль student, teacher или admin.")
+                raise APIError(400, "Выберите роль student, teacher, interviewer или admin.")
             role = AccountRoleSchema(role=role).role
             rate_limit(db, "roles-admin", actor["id"], 30, 60000, now)
             with db.transaction():

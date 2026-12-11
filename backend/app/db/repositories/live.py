@@ -18,8 +18,8 @@ class LiveRepository(BaseRepository):
     def count_active_rooms(self, now):
         return self.database.first('SELECT COUNT(*) AS count FROM live_rooms WHERE expires_at>%s', (now,))
 
-    def insert_room(self, room_id, lab, task_json, candidate_hash, observer_hash, created_at, expires_at, updated_at):
-        return self.database.run('INSERT INTO live_rooms(id,lab,task_json,candidate_hash,observer_hash,created_at,expires_at,updated_at) VALUES(%s,%s,%s,%s,%s,%s,%s,%s)', (room_id, lab, task_json, candidate_hash, observer_hash, created_at, expires_at, updated_at))
+    def insert_room(self, room_id, lab, task_json, candidate_hash, observer_hash, created_at, expires_at, updated_at, created_by_user_id):
+        return self.database.run('INSERT INTO live_rooms(id,lab,task_json,candidate_hash,observer_hash,created_at,expires_at,updated_at,created_by_user_id) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)', (room_id, lab, task_json, candidate_hash, observer_hash, created_at, expires_at, updated_at, created_by_user_id))
 
     def lock_room(self, room_id):
         return self.database.first('SELECT * FROM live_rooms WHERE id=%s FOR UPDATE', (room_id,))

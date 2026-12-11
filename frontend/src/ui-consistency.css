@@ -322,3 +322,11 @@ html[data-theme=dark] #labBpmn :is([fill="hsl(225, 10%, 15%)"],[fill="rgb(34, 36
  .compact-lab-header .lab-navigation a,.compact-lab-header .sa-nav a{font-size:12px;padding:7px 8px;flex-shrink:0;min-height:34px}
 }
 @media print{.lab-actions-menu,.account-actions{display:none!important}}
+
+/* Syntax stays in the workbench when navigation or an editor is hidden. */
+.lab-syntax-button { flex: 0 0 auto; white-space: nowrap; }
+.diagram-panel:not(.expanded) #diagramHelpBtn,
+.api-editor-preview:not(.expanded) #apiPreviewHelpBtn { display: none; }
+/* Expanded ER actions may wrap on a narrow interview frame. */
+html .diagram-panel.expanded .diagram-toolbar { height: auto; min-height: 56px; flex-shrink: 0; }
+.er-body:has(.diagram-panel.expanded) #helpBtn { display: none; }

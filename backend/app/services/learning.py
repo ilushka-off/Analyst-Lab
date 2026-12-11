@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 from fastapi import Request
 
-from app.services.identity import account_parent_session_hash, js_length, js_trim, require_staff, require_user
+from app.services.identity import account_parent_session_hash, hash_token, js_length, js_trim, require_staff, require_user
 from app.storages.catalog import build_exercise, get_exercise
 from app.core.http import APIError, json_compact, now_ms, read_json, reply, same_origin
 
@@ -25,18 +25,18 @@ def text(value, maximum, label, required=True):
     return js_trim(value)
 
 
-def homework_config(value, homework_id):
+def homework_config(value, homework_id, database=None):
     from app.interviews.service import normalize_interview_config
     if not isinstance(value, dict):
         raise APIError(400, "Некорректное домашнее задание.")
-    config = normalize_interview_config({"title": value.get("title"), "domainId": value.get("domainId"), "stages": [{**value, "id": "work"}]})
+    config = normalize_interview_config({"title": value.get("title"), "domainId": value.get("domainId"), "stages": [{**value, "id": "work"}]}, database=database)
     stage = config["stages"][0]
-    if stage.get("exerciseId") and not get_exercise(stage["lab"], config["domainId"], stage["exerciseId"]):
+    if stage.get("exerciseId") and not get_exercise(stage["lab"], config["domainId"], stage["exerciseId"], database=database, include_archived=True):
         raise APIError(400, "Упражнение не найдено в выбранной лаборатории.")
     return {"id": homework_id, "title": stage["title"], "description": stage["description"], "lab": stage["lab"], "domainId": config["domainId"], "level": stage["level"], "minutes": stage["minutes"], "exerciseId": stage.get("exerciseId")}
 
 
-def lesson_input(value):
+def lesson_input(value, database=None):
     title = text(value.get("title"), 160, "Название урока")
     content = text(value.get("body") if value.get("body") is not None else "", 30000, "Содержание урока", False)
     video_url = text(value.get("videoUrl") if value.get("videoUrl") is not None else "", 2000, "Видео", False)
@@ -59,7 +59,7 @@ def lesson_input(value):
         homework_id = (item.get("id") if item.get("id") is not None else str(uuid.uuid4())) if isinstance(item, dict) else None
         if not isinstance(homework_id, str) or not UUID.fullmatch(homework_id):
             raise APIError(400, "Некорректный идентификатор домашнего задания.")
-        homework.append(homework_config(item, homework_id))
+        homework.append(homework_config(item, homework_id, database))
     if len({item["id"] for item in homework}) != len(homework):
         raise APIError(400, "Домашние задания повторяются.")
     topic_id = value.get('topicId')
@@ -108,16 +108,18 @@ class LearningService:
         user = require_user(request, db, now=now)
         if request.method not in {"GET", "HEAD"}:
             same_origin(request)
+        if user["role"] == "interviewer" and path not in {"", "practice"}:
+            raise APIError(403, "Собеседующему доступны личная практика и собственные собеседования.")
         if not path and request.method == "GET":
             with db.transaction():
                 db.read_only_snapshot()
                 user = require_user(request, db, now=now)
                 rows = db.visible_lessons(user)
                 lessons = [lesson_view(db, row, user) for row in rows]
-                owned = db.practice_runs(user["id"]) if user["role"] == "student" else []
-                submitted = db.submitted_runs(user["role"], user["id"]) if user["role"] != "student" else []
+                owned = db.practice_runs(user["id"]) if user["role"] in {"student", "interviewer"} else []
+                submitted = db.submitted_runs(user["role"], user["id"]) if user["role"] in {"teacher", "admin"} else []
                 homework_runs = db.homework_runs(user['id']) if user['role'] == 'student' else []
-                return reply({"user": user, "lessons": lessons, "practiceRuns": [progress(row,user) for row in owned], 'homeworkRuns': [{**progress(row,user), 'homeworkTitle': row['homework_title'], 'lessonTitle': row['lesson_title']} for row in homework_runs], "runs": [{**progress(row,user), "studentName": row["student_name"], "studentEmail": row["student_email"], "homeworkTitle": row["homework_title"], "lessonTitle": row["lesson_title"]} for row in submitted], **structure_view(db, user)})
+                return reply({"user": user, "lessons": lessons, "practiceRuns": [progress(row,user) for row in owned], 'homeworkRuns': [{**progress(row,user), 'homeworkTitle': row['homework_title'], 'lessonTitle': row['lesson_title']} for row in homework_runs], "runs": [{**progress(row,user), "studentName": row["student_name"], "studentEmail": row["student_email"], "homeworkTitle": row["homework_title"], "lessonTitle": row["lesson_title"]} for row in submitted], **({"courses": [], "topics": [], "groups": []} if user["role"] == "interviewer" else structure_view(db, user))})
 
         from app.services.statistics import StatisticsService
         statistics_result=StatisticsService(db).handle(request,path)
@@ -156,7 +158,7 @@ class LearningService:
             if user["role"] not in {"teacher", "admin"}:
                 raise APIError(403, "Создавать уроки может преподаватель.")
             value = read_json(request, max_bytes=180000)
-            lesson = lesson_input(value)
+            lesson = lesson_input(value, db)
             lesson_id, update = match[1] or str(uuid.uuid4()), request.method == "PUT"
             if update != bool(match[1]) or not UUID.fullmatch(lesson_id):
                 raise APIError(400, "Некорректный адрес урока.")
@@ -193,10 +195,12 @@ class LearningService:
                     found = db.homework_parent(item["id"])
                     if found and found["lesson_id"] != lesson_id:
                         raise APIError(403, "Домашнее задание принадлежит другому уроку.")
-                    selection = canonical_selection(item["lab"], item["domainId"], item.get("exerciseId"))
+                    selection = canonical_selection(item["lab"], item["domainId"], item.get("exerciseId"), db)
                     prior = previous_by_id.get(item["id"])
-                    previous_selection = canonical_selection(prior["lab"], prior["domain_id"], prior["exercise_id"]) if prior and not prior["archived"] else None
+                    previous_selection = canonical_selection(prior["lab"], prior["domain_id"], prior["exercise_id"], db) if prior and not prior["archived"] else None
                     if selection != previous_selection:
+                        from app.core.deployment import ensure_lab_enabled
+                        ensure_lab_enabled(request, item["lab"])
                         new_selections.append(selection)
                 ensure_selections_visible(db, new_selections)
                 kept = {item["id"] for item in lesson["homework"]}
@@ -219,8 +223,8 @@ class LearningService:
 
         start = re.fullmatch(r"homework/([a-f0-9-]+)/start", path)
         if (start or path == "practice") and request.method == "POST":
-            if user["role"] != "student":
-                raise APIError(403, "Открыть личную работу может курсант.")
+            if user["role"] not in ({"student"} if start else {"student", "interviewer"}):
+                raise APIError(403, "Открыть личную практику может курсант или собеседующий.")
             value = read_json(request, max_bytes=180000)
             with db.transaction():
                 db.lock_access(shared=True)
@@ -229,8 +233,8 @@ class LearningService:
                     if parent:
                         lesson_lock(db, parent["lesson_id"])
                 user = require_user(request, db, now=now, lock=True)
-                if user["role"] != "student":
-                    raise APIError(403, "Открыть личную работу может курсант.")
+                if user["role"] not in ({"student"} if start else {"student", "interviewer"}):
+                    raise APIError(403, "Открыть личную практику может курсант или собеседующий.")
                 token_hash = account_parent_session_hash(request, db, now=now)
                 if start:
                     existing = db.homework_run(user["id"], start[1])
@@ -240,12 +244,14 @@ class LearningService:
                     if not item or not db.can_start_homework(start[1], user['id']):
                         raise APIError(404, "Домашнее задание не опубликовано или не назначено вашей группе.")
                     config = {"title": item["title"], "domainId": item["domain_id"], "stages": [{"id": "work", "title": item["title"], "description": item["description"], "lab": item["lab"], "level": item["level"], "minutes": item["minutes"], "exerciseId": item["exercise_id"]}]}
+                    from app.core.deployment import ensure_config_enabled
+                    ensure_config_enabled(request, config)
                     interview_id = create_account_interview(db.database, user_id=user["id"], account_token_hash=token_hash, config=config, now=now, teacher_user_id=item["owner_id"], homework_id=item["id"])
                     return reply(run_url(interview_id), 201)
                 if not all(isinstance(value.get(key), str) for key in ("lab", "domainId", "level")):
                     raise APIError(400, "Выберите лабораторию, предметную область и грейд.")
                 try:
-                    exercise = get_exercise(value["lab"], value["domainId"], value["exerciseId"]) if value.get("exerciseId") else build_exercise(value["lab"], value["domainId"], value["level"])
+                    exercise = get_exercise(value["lab"], value["domainId"], value["exerciseId"], database=db, include_archived=True) if value.get("exerciseId") else get_exercise(value["lab"], value["domainId"], value["level"], database=db, include_archived=True)
                 except (KeyError, ValueError, TypeError):
                     raise APIError(400, "Упражнение не найдено.") from None
                 if not exercise or exercise["level"] != value["level"]:
@@ -255,6 +261,8 @@ class LearningService:
                 existing = db.practice_run(user["id"], key)
                 if existing:
                     return reply(run_url(existing["id"]))
+                from app.core.deployment import ensure_config_enabled
+                ensure_config_enabled(request, config)
                 interview_id = create_account_interview(db.database, user_id=user["id"], account_token_hash=token_hash, config=config, now=now, practice_key=key)
                 return reply(run_url(interview_id), 201)
 

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { createServer } from 'node:http';
-import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { createServer, get as httpGet } from 'node:http';
+import { gunzipSync } from 'node:zlib';
+import { open, access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -80,8 +81,10 @@ async function nginxBinary() {
 test('native nginx serves the HTML API Lab and versioned static assets, forwards API safely and never caches private responses', async t => {
   const binary = await nginxBinary(); if (!binary) { t.skip('Для интеграционной проверки нужен установленный nginx.'); return; }
   const directory = await fixture(); t.after(() => rm(directory, { recursive: true, force: true }));
-  const requests = [], backend = createServer((request, response) => {
-    requests.push({ url: request.url, headers: request.headers });
+  const requests = [], backend = createServer(async (request, response) => {
+    const chunks = []; for await (const chunk of request) chunks.push(chunk);
+    const body = Buffer.concat(chunks).toString('utf8');
+    requests.push({ method: request.method, url: request.url, body, headers: request.headers });
     const url = new URL(request.url, 'http://backend');
     if (url.pathname === '/api/account/lab-access') {
       const authenticated = request.headers.cookie === 'analyst_session=lab-test';
@@ -90,14 +93,20 @@ test('native nginx serves the HTML API Lab and versioned static assets, forwards
     }
     const status = url.pathname.endsWith('/not-there') ? 404 : Number(url.searchParams.get('status') || 200);
     response.writeHead(request.headers['if-none-match'] ? 304 : status, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600', ETag: '"private-upstream"', 'Last-Modified': new Date(0).toUTCString(), 'Set-Cookie': 'example=1; HttpOnly; SameSite=Lax', ...(status === 429 ? { 'Retry-After': '37' } : {}) });
-    response.end(JSON.stringify({ url: request.url, cookie: request.headers.cookie || '', padding: 'x'.repeat(2000), error: status === 200 ? undefined : 'upstream error' }));
+    response.end(JSON.stringify({ method: request.method, url: request.url, body, cookie: request.headers.cookie || '', padding: 'x'.repeat(2000), error: status === 200 ? undefined : 'upstream error' }));
   });
   try { await new Promise((resolve, reject) => { backend.once('error', reject); backend.listen(0, '127.0.0.1', resolve); }); }
   catch (error) { if (['EPERM', 'EACCES'].includes(error.code)) { t.skip('Среда не разрешает открывать локальный порт.'); return; } throw error; }
   t.after(() => new Promise(resolve => { backend.closeAllConnections(); backend.close(resolve); }));
   const reservation = createServer(); await new Promise(resolve => reservation.listen(0, '127.0.0.1', resolve)); const port = reservation.address().port; await new Promise(resolve => reservation.close(resolve));
   const build = await buildFrontend({ projectRoot: directory }), config = await renderNginx({ projectRoot: directory, upstream: '127.0.0.1:' + backend.address().port, port });
-  const child = spawn(binary, ['-e', 'stderr', '-p', config.prefix + '/', '-c', config.configPath, '-g', 'daemon off;'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  // Linux Node socketpairs cannot be reopened through /dev/stdout. A real
+  // owned file FD preserves the generated production access-log configuration.
+  const accessLogPath = path.join(config.prefix, 'native-access.log');
+  const stdout = await open(accessLogPath, 'ax', 0o600);
+  let child;
+  try { child = spawn(binary, ['-e', 'stderr', '-p', config.prefix + '/', '-c', config.configPath, '-g', 'daemon off;'], { stdio: ['ignore', stdout.fd, 'pipe'] }); }
+  finally { await stdout.close(); }
   let errors = ''; child.stderr.on('data', chunk => { errors += chunk.toString(); });
   t.after(async () => { if (child.exitCode == null) { child.kill('SIGTERM'); const timer = setTimeout(() => child.kill('SIGKILL'), 2000); timer.unref(); await once(child, 'exit'); clearTimeout(timer); } });
   const base = `http://127.0.0.1:${port}`;
@@ -140,6 +149,39 @@ test('native nginx serves the HTML API Lab and versioned static assets, forwards
     const received = requests.at(-1).headers; assert.equal(received['x-forwarded-for'], '127.0.0.1'); assert.equal(received['cf-connecting-ip'], undefined); assert.equal(received['if-none-match'], undefined); assert.equal(received.authorization, 'Bearer example');
   }
   for (const route of ['/api/learning', '/api/interviews', '/api/live/rooms/example']) { const response = await fetch(base + route); assert.equal(response.status, 200); assert.equal((await response.json()).url, route); }
+  const packageId = 'school-proxy-sensitive-package-v1';
+  const packageBody = JSON.stringify({ schemaVersion: 1, packageId: 'school-proxy', domains: [], exercises: [] });
+  const archiveBody = JSON.stringify({ archived: true, expectedVersion: 1 });
+  const catalogRoutes = [
+    ['GET', '/api/catalog', undefined, '/api/catalog'],
+    ['GET', '/api/catalog/imports', undefined, '/api/catalog/imports'],
+    ['POST', '/api/catalog/imports/validate', packageBody, '/api/catalog/imports/validate'],
+    ['POST', '/api/catalog/imports', packageBody, '/api/catalog/imports'],
+    ['GET', '/api/catalog/imports/template?format=xlsx', undefined, '/api/catalog/imports/template'],
+    ['PATCH', '/api/catalog/imports/' + packageId, archiveBody, '/api/catalog/imports/{id}'],
+  ];
+  for (const [method, route, body] of catalogRoutes) {
+    const before = requests.length;
+    const response = await fetch(base + route, { method, headers: { Cookie: 'analyst_session=catalog-admin', ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body } : {}) });
+    assert.equal(response.status, 200, method + ' ' + route);
+    const received = await response.json();
+    assert.equal(received.url, route, 'catalog proxy preserves path and query');
+    assert.equal(received.method, method, 'catalog proxy preserves method');
+    assert.equal(received.body, body || '', 'catalog proxy preserves JSON body');
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.equal(requests.length, before + 1, 'catalog route reaches upstream exactly once');
+    assert.equal(requests.at(-1).headers.cookie, 'analyst_session=catalog-admin');
+  }
+  const beforeCatalogue = requests.length;
+  const catalogue = await fetch(base + '/api/catalogue');
+  assert.equal(catalogue.status, 404, 'catalog prefix requires a path boundary');
+  assert.ok((await catalogue.json()).error);
+  assert.equal(requests.length, beforeCatalogue, 'lookalike catalog path never reaches upstream');
+  await pause(50);
+  const logs = await readFile(accessLogPath, 'utf8');
+  const catalogLogs = logs.split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line)).filter(entry => entry.path.startsWith('/api/catalog'));
+  for (const [, , , normalized] of catalogRoutes) assert.ok(catalogLogs.some(entry => entry.path === normalized), 'catalog access log records ' + normalized);
+  assert.ok(!logs.includes(packageId), 'catalog logs never include the package identifier');
   for (const status of [401, 403, 429]) { const response = await fetch(base + '/api/account/me?status=' + status); assert.equal(response.status, status); assert.equal(response.headers.get('cache-control'), 'private, no-store'); assert.equal(response.headers.get('etag'), null); if (status === 429) assert.equal(response.headers.get('retry-after'), '37'); }
   const missing = await fetch(base + '/api/interviews/not-there'); assert.equal(missing.status, 404); assert.equal((await missing.json()).error, 'upstream error');
   for (const route of ['/server/private.js', '/backend/server.mjs', '/package.json', '/.env', '/unknown.html', '/backend/app/core/config.py', '/backend/data/catalog.json', '/configs/compose.yml']) assert.equal((await fetch(base + route)).status, 404, route);
@@ -152,4 +194,80 @@ test('native nginx serves the HTML API Lab and versioned static assets, forwards
   await new Promise(resolve => { backend.closeAllConnections(); backend.close(resolve); });
   const unavailable = await fetch(base + '/api/learning'); assert.equal(unavailable.status, 502); assert.ok((await unavailable.json()).error); assert.equal(unavailable.headers.get('cache-control'), 'private, no-store');
   const unavailableLab = await fetch(base + '/sql', { redirect: 'manual' }); assert.ok(unavailableLab.status >= 500, 'an unavailable auth backend must fail closed'); assert.doesNotMatch(await unavailableLab.text(), /interview frontend/);
+});
+
+test('native nginx compresses only the trusted PGlite data bundle without changing bytes, MIME, caching or private routes', async t => {
+  const binary = await nginxBinary(); if (!binary) { t.skip('Для интеграционной проверки нужен установленный nginx.'); return; }
+  const directory = await fixture(); t.after(() => rm(directory, { recursive: true, force: true }));
+  const data = await readFile(new URL('../frontend/src/vendor/pglite/pglite.data', import.meta.url));
+  assert.ok(data.length > 1_000_000, 'exercise the actual vendored PostgreSQL data bundle');
+  await mkdir(path.join(directory, 'public/vendor/pglite'), { recursive: true });
+  await writeFile(path.join(directory, 'public/vendor/pglite/pglite.data'), data);
+  const ordinaryBinary = Buffer.from('another binary asset\n'.repeat(100));
+  await writeFile(path.join(directory, 'public/vendor/pglite/other.data'), ordinaryBinary);
+  const calls = [];
+  const backend = createServer((request, response) => {
+    calls.push(request.url);
+    const auth = request.url === '/api/account/lab-access';
+    response.writeHead(401, { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'private, no-store', ...(auth ? { 'X-Lab-Login': labLoginLocation(request.headers['x-original-uri']) } : {}) });
+    response.end(ordinaryBinary);
+  });
+  try { await new Promise((resolve, reject) => { backend.once('error', reject); backend.listen(0, '127.0.0.1', resolve); }); }
+  catch (error) { if (['EPERM', 'EACCES'].includes(error.code)) { t.skip('Среда не разрешает открывать локальный порт.'); return; } throw error; }
+  t.after(() => new Promise(resolve => { backend.closeAllConnections(); backend.close(resolve); }));
+  const reservation = createServer(); await new Promise(resolve => reservation.listen(0, '127.0.0.1', resolve)); const port = reservation.address().port; await new Promise(resolve => reservation.close(resolve));
+  const build = await buildFrontend({ projectRoot: directory });
+  const config = await renderNginx({ projectRoot: directory, upstream: '127.0.0.1:' + backend.address().port, port });
+  const stdout = await open(path.join(config.prefix, 'native-access.log'), 'ax', 0o600);
+  let child;
+  try { child = spawn(binary, ['-e', 'stderr', '-p', config.prefix + '/', '-c', config.configPath, '-g', 'daemon off;'], { stdio: ['ignore', stdout.fd, 'pipe'] }); }
+  finally { await stdout.close(); }
+  let errors = ''; child.stderr.on('data', chunk => { errors += chunk.toString(); });
+  t.after(async () => { if (child.exitCode == null) { child.kill('SIGTERM'); const timer = setTimeout(() => child.kill('SIGKILL'), 2000); timer.unref(); await once(child, 'exit'); clearTimeout(timer); } });
+  const base = `http://127.0.0.1:${port}`;
+  let ready = false;
+  for (let attempt = 0; attempt < 50; attempt++) { try { if ((await fetch(base + '/healthz')).ok) { ready = true; break; } } catch { /* Wait for the owned nginx process. */ } if (child.exitCode != null) break; await pause(100); }
+  if (!ready && /Operation not permitted/.test(errors)) { t.skip('Для запуска nginx среде нужен доступ к системным параметрам.'); return; }
+  assert.ok(ready, 'nginx не запустился: ' + errors);
+  // Unlike fetch, node:http preserves the gzip bytes received on the wire.
+  const raw = (route, encoding = 'gzip') => new Promise((resolve, reject) => {
+    httpGet(base + route, { agent: false, headers: { 'Accept-Encoding': encoding } }, response => {
+      const chunks = []; response.on('data', chunk => chunks.push(chunk)); response.on('error', reject);
+      response.on('end', () => resolve({ status: response.statusCode, headers: response.headers, body: Buffer.concat(chunks) }));
+    }).on('error', reject);
+  });
+  for (const [prefix, cache] of [['', 'no-cache, must-revalidate'], [build.assetPrefix, 'public, max-age=31536000, immutable']]) {
+    const route = prefix + '/vendor/pglite/pglite.data';
+    const gzip = await raw(route), identity = await raw(route, 'identity');
+    assert.equal(gzip.status, 200); assert.equal(identity.status, 200);
+    assert.equal(gzip.headers['content-type'], 'application/octet-stream');
+    assert.equal(identity.headers['content-type'], 'application/octet-stream');
+    assert.equal(gzip.headers['content-encoding'], 'gzip'); assert.equal(identity.headers['content-encoding'], undefined);
+    assert.match(gzip.headers.vary, /Accept-Encoding/);
+    assert.deepEqual(gunzipSync(gzip.body), data, 'compressed transfer decodes to the exact original bundle');
+    assert.deepEqual(identity.body, data, 'identity transfer preserves the exact original bundle');
+    assert.ok(gzip.body.length < data.length / 2, 'the real bundle must transfer at least 50% fewer bytes');
+    for (const response of [gzip, identity]) {
+      assert.equal(response.headers['cache-control'], cache);
+      assert.equal(response.headers['x-content-type-options'], 'nosniff');
+      assert.equal(response.headers['referrer-policy'], 'no-referrer');
+      assert.equal(response.headers['x-frame-options'], 'SAMEORIGIN');
+      assert.equal(response.headers['content-security-policy'], "frame-ancestors 'self'");
+      assert.equal(response.headers['permissions-policy'], 'camera=(), microphone=(), geolocation=()');
+    }
+    const other = await raw(prefix + '/vendor/pglite/other.data');
+    assert.equal(other.status, 200); assert.equal(other.headers['content-type'], 'application/octet-stream');
+    assert.equal(other.headers['content-encoding'], undefined, 'gzip is not enabled for arbitrary octet-stream assets');
+    assert.deepEqual(other.body, ordinaryBinary);
+  }
+  assert.deepEqual(calls, [], 'public bundle transfers must not call or cache an authentication endpoint');
+  const privateResponse = await raw('/api/account/pglite.data');
+  assert.equal(privateResponse.status, 401); assert.equal(privateResponse.headers['cache-control'], 'private, no-store');
+  assert.equal(privateResponse.headers['content-encoding'], undefined, 'private API compression remains disabled');
+  assert.deepEqual(privateResponse.body, ordinaryBinary); assert.deepEqual(calls, ['/api/account/pglite.data']);
+  const restrictedLab = await raw('/sql');
+  assert.equal(restrictedLab.status, 302); assert.equal(restrictedLab.headers['cache-control'], 'no-store');
+  assert.ok(calls.includes('/api/account/lab-access'), 'SQL HTML still requires account authorization');
+  assert.equal((await raw('/_media/vendor/pglite/pglite.data')).status, 404, 'the internal media route remains inaccessible');
+  assert.equal((await raw(build.assetPrefix + '/vendor/pglite/missing.data')).status, 404, 'missing assets never fall back to HTML or an API');
 });

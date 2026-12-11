@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "scope": "analyst-public-v1",
+  "reviewedOn": "2026-12-10",
+  "profile": "public",
+  "publicOrigin": "https://analyst-lab.ru",
+  "productionReady": true,
+  "statusSemantics": "Only the four-service public profile; full-profile production gates remain independent. Gate closure requires hashed accepted public proofs and exact per-platform package inventory admission.",
+  "gates": [
+    {
+      "id": "public-storage-exclusion",
+      "status": "closed",
+      "priority": "P0",
+      "requiredForExternalProduction": true,
+      "reason": "Prove media is disabled and no MinIO/mc service is deployed.",
+      "evidence": [
+        {
+          "path": "docs/evidence/public-storage-exclusion-2026-12-10.json",
+          "sha256": "227d77e5ecd41af636044bf35892fee8cd5a023e61fb640bf6e9e22cefec5cac"
+        }
+      ]
+    },
+    {
+      "id": "public-native-runtime",
+      "status": "closed",
+      "priority": "P0",
+      "requiredForExternalProduction": true,
+      "reason": "Accepted source-bound four-service public runtime, including native-tested browser login/refresh/bootstrap for interviewer. Existing exact per-platform package and compiled PostgreSQL ELF baselines are unchanged; actual offline image admission remains mandatory.",
+      "evidence": [
+        {
+          "path": "docs/evidence/public-native-readiness-2026-12-10.json",
+          "sha256": "63ed06b9107517bddf3fd341ef69c48db115731442b9855236a651090abda74a"
+        },
+        {
+          "path": "docs/evidence/public-interviewer-role-2026-12-10.json",
+          "sha256": "f9f553c383c72c8d01cb83ef28bff16364f281eb7dd08a5c687773ae14799838"
+        }
+      ]
+    },
+    {
+      "id": "public-diagram-exclusion",
+      "status": "closed",
+      "priority": "P0",
+      "requiredForExternalProduction": true,
+      "reason": "Prove the public build contains no PlantUML worker or vendored engine in root/current/retained graphs and keeps source editing/saving.",
+      "evidence": [
+        {
+          "path": "docs/evidence/public-layout-exclusion-2026-12-10.json",
+          "sha256": "a99011a2f02848b228b48256731e9827b6a3ab7c13fd66cdf0195fc68587ce9f"
+        }
+      ]
+    }
+  ]
+}

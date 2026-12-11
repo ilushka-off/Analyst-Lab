@@ -1,6 +1,11 @@
+import { ACCOUNT_ROLE_TITLES, canUsePersonalPractice } from './role-permissions.js';
 import { authFetch, bootstrapAccount, acknowledgeAccount } from './auth-client.js';
+import { availableModules, loadDeploymentPolicy } from './deployment-policy.js';
+await loadDeploymentPolicy();
 import './ui-affordances.js';
 import { MODULES, DOMAINS, getExercise } from './assessment-catalog.js';
+import { mountCatalogImport } from './catalog-import.js';
+import { refreshRuntimeCatalog, resetRuntimeCatalog, getActiveDomains } from './runtime-catalog.js';
 import { GRADES, gradeTitle } from './grades.js';
 import { safeLearningReturnTo, safeLearningLabReturnTo, safeLearningVideo, updateLearningLabLinks } from './learning-utils.js';
 import { mountLessonMedia } from './lesson-media.js';
@@ -11,16 +16,18 @@ import { reviewStatusTitle } from './work-review-state.js';
 import { mountLabCuration } from './lab-curation.js';
 import { mountLearningProgram } from './learning-program.js';
 import { filterLearningLessons, lessonTopicChoices } from './learning-program-utils.js';
+import { MENTOR_MODULE_ENABLED, LEARNING_VIEWS, allowedLearningViews, resolveLearningView } from './learning-sections.js';
+import { summarizePracticeRuns, filterPracticeRuns, practiceRunStatus, filterPracticeExercises } from './training-practice.js';
 
 const $ = id => document.getElementById(id);
-const roleTitles = { student: 'Студент', teacher: 'Преподаватель', admin: 'Администратор' };
+const roleTitles = ACCOUNT_ROLE_TITLES;
 const returnTo = safeLearningLabReturnTo(new URLSearchParams(location.search).get('returnTo'), location.origin, location.hash);
 const clone = value => JSON.parse(JSON.stringify(value));
-const canTeach = () => user && ['teacher', 'admin'].includes(user.role);
+const canTeach = () => MENTOR_MODULE_ENABLED && user && ['teacher', 'admin'].includes(user.role);
 const date = value => value ? new Date(value).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Moscow' }) : 'ещё не начато';
 const emptyModel = () => ({ courses: [], topics: [], groups: [], lessons: [], runs: [], practiceRuns: [], homeworkRuns: [] });
-const viewFromHash = () => location.hash.startsWith('#lesson-') ? 'lessons' : ['courses', 'lessons', 'groups', 'progress', 'practice', 'editor', 'runs', 'users', 'catalog', 'reviews', 'statistics'].find(name => location.hash === '#' + name) || 'courses';
-let user = null, model = emptyModel(), activeLessonId = '', activeView = 'courses', courseFilter = '', topicFilter = '';
+const viewFromHash = () => resolveLearningView(location.hash, user?.role);
+let user = null, model = emptyModel(), activeLessonId = '', activeView = '', courseFilter = '', topicFilter = '';
 let registrationEnabled = false;
 let editorOwnerId = '';
 const program = mountLearningProgram({ getUser: () => user, getModel: () => model, api, reload: loadLearning, openLessons: (courseId = '') => { courseFilter = courseId; topicFilter = ''; renderLessonFilters(); renderLessons(); showView('lessons'); }, openLesson: id => { courseFilter = ''; topicFilter = ''; renderLessonFilters(); chooseLesson(id); showView('lessons'); }, newLesson: topicId => newLesson(topicId) });
@@ -28,7 +35,16 @@ let editorUserId = '', expectedUpdatedAt = null, editorDirty = false, applyingEd
 let detailMedia = null, editorMedia = null;
 const refreshedMediaPermissions = new Set();
 const curation = mountLabCuration({ getUser: () => user });
-let practiceSerial = 0;
+const catalogImport = mountCatalogImport({ getUser: () => user, api, verifyIdentity: verifyLearningIdentity, onChanged: async () => { await refreshPracticeDomains(); window.dispatchEvent(new Event('analyst:catalog-changed')); } });
+async function refreshPracticeDomains() {
+  const accountId = user?.id, role = user?.role;
+  const applied = await refreshRuntimeCatalog({ request: path => api(path) });
+  if (!applied || accountId !== user?.id || role !== user?.role) return false;
+  const previous = $('practiceDomain').value;
+  options($('practiceDomain'), getActiveDomains(), previous);
+  return true;
+}
+let practiceSerial = 0, practiceCatalog = [], practiceCatalogBusy = false, practiceSubmitPending = false, practiceAccountEpoch = 0;
 const statistics = mountLearningStatistics({ getUser: () => user, verifyIdentity: verifyLearningIdentity });
 const reviews = mountLearningReviews({ getUser: () => user, getModel: () => model, reload: loadLearning, verifyIdentity: verifyLearningIdentity });
 
@@ -75,16 +91,20 @@ function accountChanged(nextUser) {
   const differentUser = user?.id !== nextUser?.id || user?.role !== nextUser?.role;
   if (differentUser) {
     detailMedia?.dispose(); editorMedia?.dispose(); detailMedia = null; editorMedia = null;
-    refreshedMediaPermissions.clear(); curation.reset(); reviews.reset(); statistics.reset(); practiceSerial++;
+    refreshedMediaPermissions.clear(); curation.reset(); catalogImport.reset(); resetRuntimeCatalog(); reviews.reset(); statistics.reset(); practiceSerial++; practiceCatalog = []; practiceCatalogBusy = false; practiceSubmitPending = false; practiceAccountEpoch++;
     saveEditorDraft(); editorDirty = false; editorUserId = ''; activeLessonId = ''; expectedUpdatedAt = null;
-    model = emptyModel(); courseFilter = ''; topicFilter = ''; editorOwnerId = ''; activeView = viewFromHash();
+    model = emptyModel(); courseFilter = ''; topicFilter = ''; editorOwnerId = ''; activeView = resolveLearningView(location.hash, nextUser?.role);
     // Logout and an account/role switch remove the previous account's content
     // from the DOM as well as hiding the private sections.
     for (const id of ['lessonList', 'lessonDetail', 'studentRuns', 'practiceRuns', 'userList', 'homeworkEditor', 'homeworkRuns']) $(id).replaceChildren();
     $('lessonForm').reset(); $('lessonId').value = '';
-    for (const id of ['lessonDraftStatus', 'lessonError', 'lessonSavedStatus', 'usersError', 'practiceError']) message($(id), '');
+    for (const id of ['lessonDraftStatus', 'lessonError', 'lessonSavedStatus', 'usersError', 'practiceError', 'practiceCatalogSummary', 'practiceRunsSummary', 'practiceDescription']) message($(id), '');
     for (const id of ['loginEmail', 'loginPassword', 'registerName', 'registerEmail', 'registerPassword']) $(id).value = '';
     message($('loginError'), ''); message($('registerError'), '');
+    for (const id of ['practiceSearch', 'practiceRunsSearch', 'practiceRunsLab', 'practiceRunsStatus']) $(id).value = '';
+    $('practiceRunsSort').value = 'updated-desc';
+    for (const id of ['practiceTotal', 'practiceNotStarted', 'practiceInProgress', 'practiceFinished']) $(id).textContent = '0';
+    $('practiceExercise').replaceChildren(); $('practiceForm').querySelector('[type=submit]').disabled = true;
   }
   user = nextUser;
   acknowledgeAccount(user);
@@ -94,12 +114,14 @@ function accountChanged(nextUser) {
   $('logoutButton').hidden = !user; $('authView').hidden = !!user; $('learningView').hidden = !user;
   if (!user) { loadSerial++; return; }
   $('roleEyebrow').textContent = roleTitles[user.role] || '';
-  $('welcomeHeading').textContent = user.role === 'student' ? 'Ваше пространство для практики' : 'Учебный раздел';
-  $('welcomeText').textContent = user.role === 'student' ? 'Изучайте темы своих курсов, выполняйте выданные задания и продолжайте работу с любого устройства.' : user.role === 'admin' ? 'Управляйте курсами, темами, группами и уроками; просматривайте работы и назначайте роли.' : 'Готовьте курсы и темы, собирайте группы, выдавайте задания и наблюдайте за решениями студентов.';
+  $('welcomeHeading').textContent = user.role === 'student' ? 'Ваши тренировки' : user.role === 'admin' ? 'Управление тренировками' : 'Лаборатории и интервью';
+  $('welcomeText').textContent = user.role === 'student' ? 'Выбирайте задачи, продолжайте свои решения и следите за состоянием тренировок.' : user.role === 'admin' ? 'Управляйте каталогом, импортируйте свои области и задания, открывайте упражнения для просмотра и назначайте роли.' : user.role === 'interviewer' ? 'Проводите собеседования, сохраняйте оценки и готовьтесь в личных тренировках. Управление пользователями и каталогом доступно администратору.' : 'Используйте лаборатории для подготовки и конструктор для практической части собеседования.';
   $('courseScope').textContent = user.role === 'student' ? 'Опубликованные курсы, на которые зачислены ваши группы. Домашние задания выдаёт преподаватель.' : user.role === 'admin' ? 'Все курсы преподавателей, включая черновики и архив. Группа, курс и урок должны иметь одного владельца.' : 'Ваши курсы и темы, включая черновики и архив. Для доступа студентов зачислите группу на опубликованный курс.';
   $('groupsTab').hidden = !canTeach(); $('newCourse').hidden = !canTeach(); $('progressTab').hidden = user.role !== 'student';
   $('lessonScope').textContent = user.role === 'student' ? 'Уроки ваших курсов и отдельные опубликованные материалы. Запуск курсового задания доступен после назначения группе.' : user.role === 'admin' ? 'Все уроки преподавателей. Черновики видны только преподавателям и администратору.' : 'Ваши опубликованные уроки и черновики.';
-  $('practiceTab').hidden = user.role !== 'student'; $('lessonEditorTab').hidden = !canTeach(); $('studentRunsTab').hidden = !canTeach(); $('newLesson').hidden = !canTeach(); $('usersTab').hidden = user.role !== 'admin'; $('catalogTab').hidden = user.role !== 'admin'; $('statisticsTab').hidden = false; $('statisticsScope').textContent = user.role === 'student' ? 'Ваши назначенные домашние задания и сохранённые работы. Личная практика учитывается отдельно и не смешивается с зачётом.' : 'Домашние задания доступных вам курсантов, курсов и групп. Личная практика не смешивается с назначенными работами.'; $('reviewsTab').hidden = false; $('reviewsTab').textContent = user.role === 'student' ? 'Сдача и обратная связь' : 'Проверка работ'; $('reviewsScope').textContent = user.role === 'student' ? 'Здесь видны назначенные домашние работы, сданные версии и комментарии преподавателя. Личная практика не отправляется на зачёт.' : 'Проверяйте зафиксированные сдачи, оставляйте видимые курсанту комментарии, возвращайте на доработку и выставляйте зачёт. Приватная оценка интервьюера остаётся отдельно.';
+  $('practiceTab').hidden = !canUsePersonalPractice(user); $('lessonEditorTab').hidden = !canTeach(); $('studentRunsTab').hidden = !canTeach(); $('newLesson').hidden = !canTeach(); $('usersTab').hidden = user.role !== 'admin'; $('catalogTab').hidden = user.role !== 'admin'; $('statisticsTab').hidden = false; $('statisticsScope').textContent = user.role === 'student' ? 'Ваши назначенные домашние задания и сохранённые работы. Личная практика учитывается отдельно и не смешивается с зачётом.' : 'Домашние задания доступных вам курсантов, курсов и групп. Личная практика не смешивается с назначенными работами.'; $('reviewsTab').hidden = false; $('reviewsTab').textContent = user.role === 'student' ? 'Сдача и обратная связь' : 'Проверка работ'; $('reviewsScope').textContent = user.role === 'student' ? 'Здесь видны назначенные домашние работы, сданные версии и комментарии преподавателя. Личная практика не отправляется на зачёт.' : 'Проверяйте зафиксированные сдачи, оставляйте видимые курсанту комментарии, возвращайте на доработку и выставляйте зачёт. Приватная оценка интервьюера остаётся отдельно.';
+  const allowed = allowedLearningViews(user.role);
+  for (const button of document.querySelectorAll('[data-view]')) button.hidden = !allowed.includes(button.dataset.view);
 }
 function switchAuth(mode) {
   const login = mode === 'login' || !registrationEnabled;
@@ -147,13 +169,13 @@ $('logoutButton').addEventListener('click', () => void action($('logoutButton'),
 
 function showView(view) {
   const previousView = activeView;
-  const allowed = ['courses', 'lessons', 'reviews', 'statistics', ...(user?.role === 'student' ? ['practice', 'progress'] : []), ...(canTeach() ? ['groups', 'editor', 'runs'] : []), ...(user?.role === 'admin' ? ['users', 'catalog'] : [])];
-  activeView = allowed.includes(view) ? view : 'courses';
-  for (const name of ['courses', 'lessons', 'groups', 'progress', 'practice', 'editor', 'runs', 'users', 'catalog', 'reviews', 'statistics']) $(name + 'View').hidden = name !== activeView;
+  activeView = resolveLearningView(view, user?.role);
+  for (const name of LEARNING_VIEWS) $(name + 'View').hidden = name !== activeView;
   for (const button of document.querySelectorAll('[data-view]')) { const current = button.dataset.view === activeView; button.classList.toggle('active', current); if (current) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); }
   if (!(activeView === 'lessons' && location.hash.startsWith('#lesson-'))) history.replaceState(null, '', location.pathname + location.search + '#' + activeView);
   if (activeView === 'users') void loadUsers();
   if (activeView === 'catalog') void curation.open();
+  if (activeView === 'imports') void catalogImport.open();
   if (activeView === 'reviews') reviews.refresh();
   if (activeView === 'statistics') void statistics.open();
   if (activeView === 'practice') void practiceExercises();
@@ -166,20 +188,21 @@ document.querySelectorAll('[data-view]').forEach(button => button.addEventListen
 async function loadLearning() {
   const serial = ++loadSerial, accountId = user?.id;
   if (!accountId) return;
-  message($('pageStatus'), 'Обновляем курсы, уроки и работы…');
+  message($('pageStatus'), 'Обновляем тренировки…');
   try {
-    const result = await api('/api/learning');
+    const [result] = await Promise.all([api('/api/learning'), refreshPracticeDomains()]);
     if (serial !== loadSerial || accountId !== user?.id) return;
     if (result.user) accountChanged(result.user);
     model = Object.fromEntries(Object.keys(emptyModel()).map(key => [key, Array.isArray(result[key]) ? result[key] : []]));
-    program.render(); renderLessonFilters(); renderLessons(); renderRuns(); reviews.render();
+    if (MENTOR_MODULE_ENABLED && user.role !== 'interviewer') { program.render(); renderLessonFilters(); renderLessons(); renderRuns(); reviews.render(); }
+    else renderPracticeRuns();
     if (canTeach() && editorUserId !== user.id) { editorUserId = user.id; restoreEditorDraft(); }
     if (canTeach()) { syncLessonTopics(); renderEditorMedia(); }
     showView(activeView);
     message($('pageStatus'), '');
   } catch (error) {
     if (serial !== loadSerial || accountId !== user?.id) return;
-    if (error.status === 401) { saveEditorDraft(); accountChanged(null); message($('pageStatus'), 'Срок входа закончился. Войдите снова; черновик урока сохранён на этом устройстве.'); }
+    if (error.status === 401) { saveEditorDraft(); accountChanged(null); message($('pageStatus'), 'Срок входа закончился. Войдите снова.'); }
     else message($('pageStatus'), errorText(error), true);
   }
 }
@@ -246,7 +269,7 @@ function renderLessons() {
 function mediaAccessError(error, lessonId) {
   if (error.status === 401) {
     saveEditorDraft(); accountChanged(null);
-    message($('pageStatus'), 'Срок входа закончился. Войдите снова; черновик урока сохранён на этом устройстве.');
+    message($('pageStatus'), 'Срок входа закончился. Войдите снова.');
   } else if ([403, 404].includes(error.status)) {
     // Refresh visibility/role after an unpublished lesson or a revoked role.
     // This leaves an unsaved editor draft untouched for an unchanged account.
@@ -271,40 +294,72 @@ function renderRuns() {
   const runs = (canTeach() ? [...model.runs] : []).sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
   $('studentRuns').replaceChildren(...runs.map(run => node('div', { class: 'learning-run-card' }, node('div', {}, node('h3', { text: run.homeworkTitle || 'Домашнее задание' }), node('p', { text: run.lessonTitle || '' }), node('p', { text: `${run.studentName || 'Студент'} · ${run.studentEmail || ''}` }), node('p', { text: `${run.review?.eligible ? reviewStatusTitle(run.review) : run.finishedAt ? 'Завершено' : 'В работе'} · Обновлено ${date(run.updatedAt)}` })), node('a', { class: 'button outline', href: runLink(run.id), text: 'Открыть работу' }))));
   if (!runs.length) $('studentRuns').append(empty('Студенты ещё не открывали задания из ваших уроков. Их работы появятся здесь.'));
-  const practiceRuns = [...model.practiceRuns].sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
-  $('practiceRuns').replaceChildren(...practiceRuns.map(run => node('div', { class: 'learning-run-card' }, node('div', {}, node('h3', { text: run.title || MODULES.find(module => module.id === run.lab)?.title || 'Практическое задание' }), node('p', { text: `${run.review?.eligible ? reviewStatusTitle(run.review) : run.finishedAt ? 'Завершено' : run.startedAt ? 'В работе' : 'Можно начинать'} · Обновлено ${date(run.updatedAt)}` })), node('a', { class: 'button outline', href: runLink(run.id), text: run.review?.locked || run.finishedAt ? 'Открыть решение' : 'Продолжить' }))));
-  if (!practiceRuns.length) $('practiceRuns').append(empty('Здесь будут ваши упражнения. Выберите лабораторию и откройте первое задание.'));
+  renderPracticeRuns();
   const homeworkRuns = [...model.homeworkRuns].sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
   $('homeworkRuns').replaceChildren(...homeworkRuns.map(run => node('div', { class: 'learning-run-card' }, node('div', {}, node('h3', { text: run.homeworkTitle || 'Домашнее задание' }), node('p', { text: run.lessonTitle || '' }), node('p', { text: `${run.review?.eligible ? reviewStatusTitle(run.review) : run.finishedAt ? 'Завершено' : run.startedAt ? 'В работе' : 'Можно начинать'} · Обновлено ${date(run.updatedAt)}` })), node('a', { class: 'button outline', href: runLink(run.id), text: run.review?.locked || run.finishedAt ? 'Открыть решение' : 'Продолжить' }))));
   if (!homeworkRuns.length) $('homeworkRuns').append(empty('Начатых домашних заданий пока нет. Откройте урок и начните задание, выданное преподавателем.'));
 }
 
-options($('practiceLab'), MODULES, 'requirements'); options($('practiceDomain'), DOMAINS, 'bookstore'); options($('practiceGrade'), GRADES, 'middle');
+function renderPracticeRuns() {
+  const all = canUsePersonalPractice(user) ? model.practiceRuns : [];
+  const summary = summarizePracticeRuns(all);
+  for (const [id, key] of [['practiceTotal', 'total'], ['practiceNotStarted', 'notStarted'], ['practiceInProgress', 'inProgress'], ['practiceFinished', 'finished']]) $(id).textContent = String(summary[key]);
+  const runs = filterPracticeRuns(all, { query: $('practiceRunsSearch').value, lab: $('practiceRunsLab').value, status: $('practiceRunsStatus').value, sort: $('practiceRunsSort').value });
+  const statuses = { notStarted: 'Можно начать', inProgress: 'В работе', finished: 'Завершено' };
+  message($('practiceRunsSummary'), `Показано ${runs.length} из ${all.length} последних тренировок`);
+  $('practiceRuns').replaceChildren(...runs.map(run => node('div', { class: 'learning-run-card' }, node('div', {}, node('h3', { text: run.title || MODULES.find(module => module.id === run.lab)?.title || 'Практическое задание' }), node('p', { text: MODULES.find(module => module.id === run.lab)?.title || run.lab || 'Лаборатория' }), node('p', { text: `${statuses[practiceRunStatus(run)]} · Обновлено ${date(run.updatedAt)}` })), node('a', { class: 'button outline', href: runLink(run.id), text: run.finishedAt ? 'Открыть решение' : run.startedAt ? 'Продолжить' : 'Начать', 'aria-label': (run.finishedAt ? 'Открыть решение: ' : run.startedAt ? 'Продолжить: ' : 'Начать: ') + (run.title || run.lab) }))));
+  if (!runs.length) $('practiceRuns').append(empty(all.length ? 'По этим условиям тренировок нет. Измените поиск или фильтры.' : 'Выберите упражнение в каталоге. Ваша тренировка появится здесь после открытия.'));
+}
+options($('practiceLab'), [{ id: '', title: 'Все лаборатории' }, ...availableModules(MODULES)], ''); options($('practiceDomain'), DOMAINS, 'bookstore'); options($('practiceGrade'), [{ id: '', title: 'Все грейды' }, ...GRADES], '');
+options($('practiceRunsLab'), [{ id: '', title: 'Все лаборатории' }, ...MODULES], '');
+const practiceKey = row => row.lab + ':' + row.id;
+const selectedPracticeExercise = () => practiceCatalog.find(row => practiceKey(row) === $('practiceExercise').value);
+function renderPracticeExercises(selected = $('practiceExercise').value) {
+  const rows = filterPracticeExercises(practiceCatalog, $('practiceSearch').value);
+  options($('practiceExercise'), rows.length ? rows.map(row => ({ id: practiceKey(row), title: `${MODULES.find(module => module.id === row.lab)?.title || row.lab}: ${row.title} (${gradeTitle(row.level)})` })) : [{ id: '', title: practiceCatalogBusy ? 'Загружаем доступные задания…' : 'Нет подходящих заданий' }], selected);
+  $('practiceExercise').disabled = practiceCatalogBusy || !rows.length;
+  $('practiceForm').querySelector('[type=submit]').disabled = practiceSubmitPending || practiceCatalogBusy || !rows.length;
+  message($('practiceCatalogSummary'), practiceCatalogBusy ? 'Загружаем каталог…' : `Найдено ${rows.length} из ${practiceCatalog.length} доступных заданий`);
+  describePractice();
+}
 async function practiceExercises() {
   const serial = ++practiceSerial, identity = user?.id;
-  const select = $('practiceExercise'), submit = $('practiceForm').querySelector('[type=submit]');
-  const selected = select.value;
-  select.disabled = true; submit.disabled = true;
-  options(select, [{ id: '', title: 'Загружаем доступные задания…' }]);
-  $('practiceDescription').textContent = '';
-  if (!identity || user.role !== 'student') return;
+  const selected = $('practiceExercise').value;
+  practiceCatalog = []; practiceCatalogBusy = true; renderPracticeExercises(selected);
+  message($('practiceError'), '');
+  if (!identity || !canUsePersonalPractice(user)) { practiceCatalogBusy = false; renderPracticeExercises(); return; }
+  const lab = $('practiceLab').value, grade = $('practiceGrade').value, domainId = $('practiceDomain').value;
   try {
-    const exercises = await fetchLabExercises($('practiceLab').value, { domainId: $('practiceDomain').value, grade: $('practiceGrade').value });
-    if (serial !== practiceSerial || identity !== user?.id) return;
-    options(select, exercises.length ? exercises : [{ id: '', title: 'Нет доступных заданий' }], selected);
-    select.disabled = !exercises.length; submit.disabled = !exercises.length;
-    message($('practiceError'), exercises.length ? '' : 'Для выбранных лаборатории, области и грейда задания пока недоступны. Выберите другой вариант.');
-    describePractice();
+    const labs = lab ? availableModules(MODULES).filter(module => module.id === lab) : availableModules(MODULES);
+    const lists = await Promise.all(labs.map(async module => (await fetchLabExercises(module.id, { domainId, ...(grade ? { grade } : {}) })).map(row => ({ ...row, lab: module.id }))));
+    if (serial !== practiceSerial || identity !== user?.id || !canUsePersonalPractice(user)) return;
+    practiceCatalog = lists.flat(); practiceCatalogBusy = false; renderPracticeExercises(selected);
+    message($('practiceError'), practiceCatalog.length ? '' : 'Для выбранных области, лаборатории и грейда задания пока недоступны. Выберите другой вариант.');
   } catch (error) {
     if (serial !== practiceSerial || identity !== user?.id) return;
-    options(select, [{ id: '', title: 'Не удалось загрузить задания' }]);
-    message($('practiceError'), errorText(error), true);
+    practiceCatalogBusy = false; renderPracticeExercises(); message($('practiceError'), errorText(error), true);
   }
 }
-function describePractice() { const selected = getExercise($('practiceLab').value, $('practiceDomain').value, $('practiceExercise').value); $('practiceDescription').textContent = selected?.description || ''; }
+function describePractice() { message($('practiceDescription'), selectedPracticeExercise()?.description || ''); }
 for (const id of ['practiceLab', 'practiceDomain', 'practiceGrade']) $(id).addEventListener('change', () => void practiceExercises());
+$('practiceSearch').addEventListener('input', () => renderPracticeExercises());
 $('practiceExercise').addEventListener('change', describePractice);
-$('practiceForm').addEventListener('submit', event => { event.preventDefault(); if (!$('practiceExercise').value) return; void action(event.currentTarget.querySelector('button[type=submit]'), async () => { const result = await api('/api/learning/practice', { method: 'POST', body: { lab: $('practiceLab').value, domainId: $('practiceDomain').value, level: $('practiceGrade').value, exerciseId: $('practiceExercise').value } }); openRun(result.url); }, $('practiceError')); });
+for (const id of ['practiceRunsSearch', 'practiceRunsLab', 'practiceRunsStatus', 'practiceRunsSort']) $(id).addEventListener(id === 'practiceRunsSearch' ? 'input' : 'change', renderPracticeRuns);
+$('practiceForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const exercise = selectedPracticeExercise();
+  if (!exercise || practiceSubmitPending || practiceCatalogBusy || !canUsePersonalPractice(user)) return;
+  const epoch = practiceAccountEpoch;
+  practiceSubmitPending = true;
+  void action(event.currentTarget.querySelector('[type=submit]'), async () => {
+    const result = await api('/api/learning/practice', { method: 'POST', body: { lab: exercise.lab, domainId: $('practiceDomain').value, level: exercise.level, exerciseId: exercise.id } });
+    if (epoch !== practiceAccountEpoch) return;
+    openRun(result.url);
+  }, $('practiceError')).finally(() => {
+    if (epoch === practiceAccountEpoch) practiceSubmitPending = false;
+    renderPracticeExercises();
+  });
+});
 
 function draftKey() { return user ? 'analyst-lab:lesson-draft:v1:' + user.id : null; }
 function homeworkRows() { return [...$('homeworkEditor').querySelectorAll('fieldset')]; }
@@ -357,7 +412,7 @@ function addHomework(value = {}, notify = true) {
   if (homeworkRows().length >= 10) return;
   const row = node('fieldset'); row.dataset.homeworkId = value.id || crypto.randomUUID();
   const labSelect = node('select', { 'data-homework-field': 'lab' }), domainSelect = node('select', { 'data-homework-field': 'domainId' }), gradeSelect = node('select', { 'data-homework-field': 'level' }), exerciseSelect = node('select', { 'data-homework-field': 'exerciseId' });
-  options(labSelect, MODULES, value.lab || 'requirements'); options(domainSelect, DOMAINS, value.domainId || 'bookstore'); options(gradeSelect, GRADES, value.level || 'middle');
+  options(labSelect, availableModules(MODULES), value.lab || 'requirements'); options(domainSelect, DOMAINS, value.domainId || 'bookstore'); options(gradeSelect, GRADES, value.level || 'middle');
   const title = node('input', { 'data-homework-field': 'title', maxLength: 160, required: true, value: value.title || '' });
   const description = node('textarea', { 'data-homework-field': 'description', maxLength: 12000, rows: 5, required: true, value: value.description || '' });
   const minutes = node('input', { 'data-homework-field': 'minutes', type: 'number', min: 1, max: 180, step: 1, required: true, value: value.minutes ?? 20 });
@@ -479,9 +534,10 @@ async function verifyLearningIdentity(force = false) {
   return identityRefresh;
 }
 for (const name of ['focus', 'pageshow']) window.addEventListener(name, () => { if (user && !document.hidden) void verifyLearningIdentity(true).catch(reason => message($('pageStatus'), errorText(reason), true)); });
-function refreshLearningSelections() {
+async function refreshLearningSelections() {
   if (!user || document.hidden) return;
-  if (activeView === 'practice' && user.role === 'student') void practiceExercises();
+  try { if (!await refreshPracticeDomains()) return; } catch (error) { message($('pageStatus'), errorText(error), true); return; }
+  if (activeView === 'practice' && canUsePersonalPractice(user)) void practiceExercises();
   if (activeView === 'editor' && canTeach()) homeworkRows().forEach(row => void row.refreshCatalog?.());
 }
 for (const name of ['focus', 'pageshow', 'analyst:catalog-changed']) window.addEventListener(name, refreshLearningSelections);
@@ -489,7 +545,7 @@ window.addEventListener('pagehide', () => { saveEditorDraft(); program.saveDraft
 window.addEventListener('beforeunload', event => { if (!editorDirty && !editorMedia?.isBusy() && !program.hasDraft()) return; saveEditorDraft(); program.saveDrafts(); event.preventDefault(); event.returnValue = ''; });
 window.addEventListener('hashchange', () => {
   if (!user) return;
-  if (location.hash.startsWith('#lesson-')) { activeLessonId = ''; courseFilter = ''; topicFilter = ''; renderLessonFilters(); renderLessons(); }
+  if (MENTOR_MODULE_ENABLED && location.hash.startsWith('#lesson-')) { activeLessonId = ''; courseFilter = ''; topicFilter = ''; renderLessonFilters(); renderLessons(); }
   showView(viewFromHash());
 });
 

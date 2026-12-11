@@ -8,7 +8,7 @@ if (window.parent === window) {
     const link = document.createElement('a'); link.href = window.AnalystNavigation.pageUrl('catalog').href; link.textContent = 'Все лаборатории'; link.dataset.allLabs = 'true'; nav.append(link);
   }
   if (nav && !nav.querySelector('[data-learning-link]')) {
-    const link = document.createElement('a'); link.href = window.AnalystNavigation.pageUrl('learning').href; link.textContent = 'Обучение'; link.dataset.learningLink = 'true'; nav.append(link);
+    const link = document.createElement('a'); link.href = window.AnalystNavigation.pageUrl('learning').href; link.textContent = 'Тренировки'; link.dataset.learningLink = 'true'; nav.append(link);
   }
   const actions = document.querySelector('[data-lab-actions]') || document.querySelector('.top-actions');
   if (actions && !actions.querySelector('[data-interview-builder]')) {

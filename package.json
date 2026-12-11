@@ -49,7 +49,20 @@
     "stage:restart": "python3 backend/tools/stage.py restart",
     "stage:logs": "python3 backend/tools/stage.py logs",
     "stage:accounts": "python3 backend/tools/stage.py accounts",
-    "stage:browser": "python3 backend/tools/stage.py browser"
+    "stage:browser": "python3 backend/tools/stage.py browser",
+    "pilot:prepare": "python3 backend/tools/pilot.py prepare",
+    "pilot:build": "python3 backend/tools/pilot.py build",
+    "pilot:start": "python3 backend/tools/pilot.py start",
+    "pilot:status": "python3 backend/tools/pilot.py status",
+    "pilot:stop": "python3 backend/tools/pilot.py stop",
+    "pilot:logs": "python3 backend/tools/pilot.py logs",
+    "pilot:admin": "python3 backend/tools/pilot.py admin",
+    "pilot:teacher": "python3 backend/tools/pilot.py teacher",
+    "pilot:student": "python3 backend/tools/pilot.py student",
+    "pilot:backup": "python3 backend/tools/pilot.py backup",
+    "pilot:interviewer": "python3 backend/tools/pilot.py interviewer",
+    "pilot:migrate": "python3 backend/tools/pilot.py migrate",
+    "pilot:verify-backup": "python3 backend/tools/pilot.py verify-backup"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.1",

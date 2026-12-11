@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "scope": "analyst-public-v1",
+  "gateId": "public-storage-exclusion",
+  "accepted": true,
+  "reviewedOn": "2026-12-10",
+  "decision": "This four-service profile excludes archived storage; full-profile storage-support remains open.",
+  "sourceSha256": {
+    "backend/app/core/config.py": "d089be840ff2e296deaf95fe86863a4c2e4307cc447b975d6b9b82c163185fb8",
+    "backend/app/core/deployment.py": "9e4361acdc7aa5465ac7cf0e4f2dc5a14f9b951b3b0b7c3915d364f59af124a7",
+    "configs/pilot/compose.yml": "1fb4543e4ef805d784a13535493d8470b6bdbd52dc85ac678822198aaaff4054"
+  },
+  "composition": [
+    "api",
+    "nginx",
+    "postgres",
+    "redis"
+  ],
+  "enforcedControls": [
+    "MEDIA_ENABLED=0",
+    "REGISTRATION_ENABLED=0",
+    "Customer disabled before model network",
+    "No MinIO/mc service or deployed storage image",
+    "No API/PostgreSQL/Redis host ports"
+  ],
+  "validation": {
+    "frontendTestsPassed": 656,
+    "backendAndOperatorTestsPassed": 1002,
+    "realMediaChecksExcluded": 11
+  },
+  "limitations": [
+    "No full-profile MinIO migration or maintained storage vendor is accepted here.",
+    "Off-host backup remains an operational follow-up."
+  ]
+}

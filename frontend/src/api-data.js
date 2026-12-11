@@ -1,5 +1,5 @@
 import { DOMAINS } from './domains.js';
-import { getExercises, buildExercise } from './assessment-catalog.js';
+import { getExercises, getExercise, buildExercise } from './assessment-catalog.js';
 
 /** Public exercise briefs. Starters intentionally contain no API operations. */
 export const API_STARTER = `openapi: 3.1.0
@@ -9,7 +9,7 @@ info:
 paths: {}
 `;
 
-export const API_EXERCISES = DOMAINS.map(domain => domain.apiExercise);
+export const API_EXERCISES = DOMAINS.map(domain => domain.apiExercise).filter(Boolean);
 
 // Kept for old links and ?exercise=profile; never displayed as a sixth domain.
 export const LEGACY_API_EXERCISES = [
@@ -31,6 +31,10 @@ export const LEGACY_API_EXERCISES = [
 
 export function getApiExercise(id, domainId) {
   if (id === 'profile' && (domainId === undefined || domainId === 'bookstore')) return { ...LEGACY_API_EXERCISES[0], level: 'middle' };
+  if (domainId !== undefined) {
+    const item = getExercise('api', domainId, id);
+    return item ? { ...item, starterYaml: item.starter || '' } : undefined;
+  }
   const domains = domainId === undefined ? DOMAINS : DOMAINS.filter(item => item.id === domainId);
   for (const domain of domains) {
     const item = getExercises('api', domain.id).find(item => item.id === id);

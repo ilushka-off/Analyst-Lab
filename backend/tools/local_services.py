@@ -16,7 +16,7 @@ from urllib.parse import quote
 ROOT=Path(__file__).resolve().parents[2]
 SERVICES_FILE=ROOT/".local/services.json"
 APP_TABLES=("account_users","account_sessions","account_access_tokens","account_rate_limits","learning_lessons","learning_homework","interview_sessions","interview_history","live_rooms","live_room_limits","media_assets","media_jobs","media_renditions",
-            "learning_courses","learning_topics","learning_groups","learning_group_members","learning_group_enrollments","learning_group_assignments","lab_exercise_visibility","learning_submissions","learning_workflows","learning_review_events")
+            "learning_courses","learning_topics","learning_groups","learning_group_members","learning_group_enrollments","learning_group_assignments","lab_exercise_visibility","learning_submissions","learning_workflows","learning_review_events","catalog_import_packages","catalog_import_domains","catalog_import_exercises")
 
 
 def private_text(path,value,*,replace=True):

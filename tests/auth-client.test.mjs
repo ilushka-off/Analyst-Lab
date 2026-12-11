@@ -153,3 +153,70 @@ test('explicit actor metadata still fences a write after the UI globally acknowl
  await assert.rejects(client.fetch('/api/learning',{method:'PUT',body:'kept A draft'},{expectedActorId:A.id}),error=>error.status===409);
  assert.equal(writes.length,0);
 });
+
+
+for (const role of ['student', 'teacher', 'interviewer', 'admin']) {
+ test(`supported ${role} account survives login, token refresh, page bootstrap and logout`, async () => {
+  const actor = {...A, role}; let clock=1000; const paths=[];
+  const fetcher=async(path,init)=>{
+   paths.push(path);
+   if(path==='/api/account/login'||path==='/api/account/refresh')return reply(dto(actor));
+   if(path==='/api/account/me'){
+    assert.equal(init.headers.get('Authorization'),'Bearer '+token(actor));
+    return reply({user:actor});
+   }
+   if(path==='/api/account/logout')return reply({user:null});
+   assert.fail('Unexpected protected request');
+  };
+  const client=createAuthTransport({now:()=>clock,fetcher});
+  assert.equal((await client.fetch('/api/account/login',{method:'POST',body:'{}'})).status,200);
+  assert.deepEqual((await client.account()).user,actor);
+  clock+=880000;
+  assert.deepEqual((await client.account()).user,actor);
+  assert.deepEqual(paths,['/api/account/login','/api/account/me','/api/account/refresh','/api/account/me']);
+  const reloaded=createAuthTransport({fetcher});
+  assert.deepEqual((await reloaded.account()).user,actor);
+  assert.deepEqual(paths.slice(-2),['/api/account/refresh','/api/account/me']);
+  assert.equal((await reloaded.fetch('/api/account/logout',{method:'POST',body:'{}'})).status,200);
+  assert.deepEqual(await reloaded.account(),{user:null});
+ });
+}
+
+test('login and refresh reject unknown roles and inherited property names without dispatching protected reads',async()=>{
+ for(const role of ['root','observer','candidate','__proto__','constructor','Interviewer','interviewer ',null,7,{},[]]){
+  for(const entry of ['login','refresh']){
+   const actor={...A,role};const paths=[];
+   const client=createAuthTransport({fetcher:async path=>{paths.push(path);return reply(dto(actor));}});
+   const attempt=entry==='login'?client.fetch('/api/account/login',{method:'POST',body:'{}'}):client.account();
+   await assert.rejects(attempt,error=>error.status===502&&error.body.code==='AUTH_INVALID_RESPONSE');
+   assert.deepEqual(paths,[entry==='login'?'/api/account/login':'/api/account/refresh']);
+  }
+ }
+});
+
+test('interviewer observer requests carry account identity and the separate room capability',async()=>{
+ const actor={...A,role:'interviewer'},cap='c'.repeat(43),calls=[];
+ const client=createAuthTransport({fetcher:async(path,init)=>{
+  if(path==='/api/account/refresh')return reply(dto(actor));
+  calls.push({path,init});return reply({});
+ }});
+ for(const path of ['/api/interviews/room','/api/live/rooms/room']){
+  await client.fetch(path,{headers:{Authorization:'Bearer '+cap}});
+  const {init}=calls.at(-1);
+  assert.equal(init.headers.get('Authorization'),'Bearer '+token(actor));
+  assert.equal(init.headers.get(path.startsWith('/api/live/')?'X-Live-Access':'X-Interview-Access'),cap);
+ }
+});
+
+test('a teacher becoming interviewer cannot send an old mentor draft after refresh without acknowledgement',async()=>{
+ let actor=A,clock=1000;const writes=[];
+ const client=createAuthTransport({now:()=>clock,fetcher:async(path,init)=>{
+  if(path==='/api/account/refresh')return reply(dto(actor));
+  if(path==='/api/account/me')return reply({user:actor});
+  writes.push(init);return reply({});
+ }});
+ await client.account();actor={...A,role:'interviewer'};clock+=880000;
+ await assert.rejects(client.fetch('/api/learning/lessons',{method:'PUT',body:'private teacher draft'}),error=>error.status===409&&error.body.code==='AUTH_ACTOR_CHANGED');
+ assert.equal(writes.length,0);
+ assert.equal((await client.account()).user.role,'interviewer');
+});

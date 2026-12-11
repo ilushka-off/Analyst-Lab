@@ -96,9 +96,6 @@ html.interview-embedded .er-body .editor-diagram{min-height:420px}
  .er-workspace-heading p{font-size:12px;line-height:1.5;margin-top:6px}
  .er-workspace-actions{gap:4px}
  .er-workspace-actions .button{padding:7px 9px;min-height:34px;font-size:12px}
- .er-help-label{display:none}
- .er-body #helpBtn{width:35px;padding:6px}
- .er-body #helpBtn .code-icon{display:inline}
  .er-body .session-bar{min-height:42px;gap:8px;align-items:flex-start;flex-wrap:wrap}
  .er-body .timer{font-size:22px}
  .er-body .timer-label{display:none}

@@ -223,8 +223,8 @@ def test_homework_snapshot_cas_existing_run_and_deletion_guard(env):
 def test_revocation_between_validation_and_lesson_write_cannot_commit(env, monkeypatch):
     import app.services.learning as module
     original = module.lesson_input
-    def revoke(value):
-        parsed = original(value)
+    def revoke(value, database=None):
+        parsed = original(value, database)
         with env.db.connect() as db:
             db.run("UPDATE account_users SET role='student',auth_version=auth_version+1 WHERE id=%s", (env.users["teacher"]["id"],))
         return parsed

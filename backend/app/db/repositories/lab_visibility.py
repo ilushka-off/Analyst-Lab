@@ -10,6 +10,9 @@ class LabVisibilityRepository(BaseRepository):
         statement = "SELECT pg_advisory_xact_lock_shared(hashtextextended(%s,0))" if shared else "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))"
         self.database.execute(statement, ("analyst:lab-visibility",))
 
+    def all_flags(self):
+        return self.database.all("SELECT lab,domain_id,exercise_id,hidden FROM lab_exercise_visibility")
+
     def for_lab(self, lab):
         return self.database.all("SELECT domain_id,exercise_id,hidden,version,updated_at FROM lab_exercise_visibility WHERE lab=%s", (lab,))
 

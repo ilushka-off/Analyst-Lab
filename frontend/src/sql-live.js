@@ -1,4 +1,5 @@
 export const SQL_LIVE_MAX_BYTES = 400000;
+export const SQL_INTERVIEW_MAX_BYTES = 250000;
 const MAX_RESULTS = 3, MAX_ROWS = 100, MAX_COLUMNS = 40, MAX_CELL = 2000, MAX_SQL = 20000;
 const encoder = new TextEncoder();
 const bytes = value => encoder.encode(JSON.stringify(value)).length;
@@ -22,6 +23,10 @@ function nonnegative(value, fallback = 0) {
 
 /** A bounded display snapshot, never a database replication or executable query queue. */
 export function normalizeSqlLiveExtra(extra) {
+  return boundedSqlLiveExtra(extra, SQL_LIVE_MAX_BYTES);
+}
+
+function boundedSqlLiveExtra(extra, maxBytes, displayTruncated = false) {
   const source = extra?.lastRun;
   if (!source || typeof source !== 'object' || !['running', 'success', 'error'].includes(source.status)) return {};
   const run = {
@@ -35,9 +40,19 @@ export function normalizeSqlLiveExtra(extra) {
   if (typeof source.error === 'string') run.error = limitedText(source.error, 4000);
   if (Number.isFinite(source.durationMs)) run.durationMs = nonnegative(source.durationMs);
   if (Number.isFinite(source.finishedAt)) run.finishedAt = Math.floor(nonnegative(source.finishedAt));
+  if (source.displayTruncated === true || displayTruncated) run.displayTruncated = true;
+  // The answer is stored separately. Under a small room budget, omit duplicate
+  // run text before sacrificing any of the candidate's SQL, notes or task.
+  if (bytes({ lastRun: run }) > maxBytes) {
+    run.displayTruncated = true;
+    delete run.error;
+    if (bytes({ lastRun: run }) > maxBytes) { run.sql = ''; run.sqlTruncated = true; }
+    if (bytes({ lastRun: run }) > maxBytes) { delete run.durationMs; delete run.finishedAt; }
+    if (bytes({ lastRun: run }) > maxBytes) return {};
+  }
 
   const resultSets = Array.isArray(source.results) ? source.results : [];
-  let remaining = SQL_LIVE_MAX_BYTES - bytes({ lastRun: run });
+  let remaining = maxBytes - bytes({ lastRun: run });
   for (const result of resultSets.slice(0, MAX_RESULTS)) {
     if (!result || !Array.isArray(result.columns) || !Array.isArray(result.values)) continue;
     const columns = result.columns.slice(0, MAX_COLUMNS).map(value => limitedText(value, 200));
@@ -80,4 +95,19 @@ export function normalizeSqlLiveExtra(extra) {
   // Changing false to true shortens JSON by one byte; all result metadata was
   // reserved before rows, so the incremental budget bounds the final UTF-8 body.
   return { lastRun: run };
+}
+
+/** Keep the complete answer within the interview room's artifact byte limit.
+ * Only display-only run data may be shortened; an oversized answer remains
+ * intact so the parent can report its existing explicit size error.
+ */
+export function buildSqlInterviewArtifact(snapshot, extra) {
+  const artifact = { snapshot, extra: normalizeSqlLiveExtra(extra) };
+  if (bytes(artifact) <= SQL_INTERVIEW_MAX_BYTES) return artifact;
+  const empty = { snapshot, extra: {} }, baseBytes = bytes(empty);
+  if (baseBytes >= SQL_INTERVIEW_MAX_BYTES) return empty;
+  // The empty object occupies two bytes in baseBytes. All other JSON framing
+  // and the unmodified snapshot are already reserved before budgeting results.
+  artifact.extra = boundedSqlLiveExtra(extra, SQL_INTERVIEW_MAX_BYTES - baseBytes + 2, true);
+  return artifact;
 }

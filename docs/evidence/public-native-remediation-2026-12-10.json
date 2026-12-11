@@ -1,0 +1,1215 @@
+{
+  "schemaVersion": 1,
+  "scope": "analyst-public-v1-native-implementation-remediation",
+  "acceptedBoundedReview": true,
+  "allOSFindingsClosed": false,
+  "riskWaiver": false,
+  "reviewedOn": "2026-12-10",
+  "ciRun": "https://github.com/ilushka-off/Analyst-Lab/actions/runs/48578719462",
+  "testedSourceRevision": "58f1c7408e35b167e8f82cbc543dbf43626200da",
+  "platforms": {
+    "linux/amd64": {
+      "ciProofSHA256": "92bb0cf02158cc439daf34c7d633fea7695229c39ade6efd218cd92932820418",
+      "sourceRevision": "58f1c7408e35b167e8f82cbc543dbf43626200da",
+      "hostTests": {
+        "passed": 452,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "privateXlsxPreserved": true
+      },
+      "frontendTestsPassed": 656,
+      "images": {
+        "api": {
+          "imageId": "sha256:b2fda9065cc1543e6e6e2490a2558dc6f80f5a48e76ac9917481594c50c286f2",
+          "architecture": "amd64",
+          "repoDigests": [],
+          "sourceRevision": "58f1c7408e35b167e8f82cbc543dbf43626200da",
+          "runtimeSHA256": "294ed10b2230ef79da1845d11aca66b551d882e07ee8f93495b3d4698f830643",
+          "sbomSHA256": "0fcf4b4bc9885f05b76e017f0ad71a228330ed79ea1fa9fe02fbf22103ed7e8a",
+          "packageInventorySha256": "713700b84b8353fb410091a6e330ee23f0381baf27f5839c40bc28747df0c7de"
+        },
+        "postgres": {
+          "imageId": "sha256:c95917924fab62905fa135f5fcd241bb37ef5a37d42879ff58ddf3073efdfe43",
+          "architecture": "amd64",
+          "repoDigests": [],
+          "sourceRevision": "58f1c7408e35b167e8f82cbc543dbf43626200da",
+          "runtimeSHA256": "53b6c3023e14545eba8b1002137a600b08b311b4fb63971d6a405b5d54700f77",
+          "sbomSHA256": "bf4bc3bc5b863f4ff5ac305dec74c10e32e63da4427ac9ff0a3d931de2d53f61",
+          "packageInventorySha256": "f2c523d093a5324c4a90a4798c7ec2eb5849d1538e7495074314d3e8784bd57b"
+        },
+        "nginx": {
+          "imageId": "sha256:a31146824ea06005e74316d5d66ce44c6d0c075afe30a228807354f9f7cf4c58",
+          "architecture": "amd64",
+          "repoDigests": [],
+          "sourceRevision": "58f1c7408e35b167e8f82cbc543dbf43626200da",
+          "runtimeSHA256": "4502b5a835bc0fcd6b48ce4f50205e195673cbfb2dbfed7c68dd949a598d85ba",
+          "sbomSHA256": "b2dc2f5bf2ff6df824be5fb42ff81a78165f4c8766d978e4805c2853cd066c89",
+          "packageInventorySha256": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe"
+        },
+        "redis": {
+          "imageId": "sha256:d58692085df2aa2578185151a82c0890cf7f5831d9c0e1f0b285959f792388ff",
+          "architecture": "amd64",
+          "repoDigests": [
+            "redis@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434"
+          ],
+          "sourceRevision": null,
+          "runtimeSHA256": "e33f37207d6ff811dd79c6cdbcd6e40e4e0a404165e86f99bdd2ae94c46bf210",
+          "sbomSHA256": "7bb846ab25872373dacdc35f8de1db6bda2b430bdbac2d5c6c6cb19afddfbe65",
+          "packageInventorySha256": "e62e6b7699ea22409ccf747ed6376e6f95f562836f03f653a1835635077edae8"
+        }
+      },
+      "native": {
+        "api": {
+          "artifactSHA256": "78424b48b153cd67906085d78b9030217aec5373147bc38e4e1b3b9cea31163b",
+          "elfFilesChecked": 741,
+          "cpp": {
+            "schemaVersion": 1,
+            "scope": "public-native-cpp-exclusion",
+            "accepted": true,
+            "elfFilesChecked": 741,
+            "elfInventorySha256": "943841c298ecc8f0d0eee470b3c956acf1fa6098492e55b4bb3e5387c32b1544",
+            "nativeCppFiles": [],
+            "libstdcppConsumers": [],
+            "cppSymbolFiles": [],
+            "libgccFiles": [
+              "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+            ],
+            "limits": "Merged runtime filesystem and ELF dependency/symbol inspection; not a claim that every GCC-source-group binary is vulnerable or that libgcc_s should be removed."
+          },
+          "supportedEntryPointReview": {
+            "entrypoints": [
+              "/app/backend/.venv/lib/python3.14/site-packages/charset_normalizer/cd.cpython-314-x86_64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/charset_normalizer/md.cpython-314-x86_64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/psutil/_psutil_linux.abi3.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcom_err-2abe824b.so.2.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcom_err-55c5739a.so.3.0",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcrypt-bc2db45e.so.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcrypto-3a0647ea.so.3",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libgssapi_krb5-923083ce.so.2.2",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libk5crypto-459efceb.so.3.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libkeyutils-dfe70bd6.so.1.5",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libkrb5-f18b4d11.so.3.3",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libkrb5support-93fbab13.so.0.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/liblber-7b3e3cc5.so.2.0.200",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libldap-fb847fea.so.2.0.200",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libpq-e9b5c9ac.so.5.18",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libsasl2-84219a89.so.3.0.0",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libssl-6a9b88ec.so.3",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary/_psycopg.cpython-314-x86_64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary/pq.cpython-314-x86_64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/pydantic_core/_pydantic_core.cpython-314-x86_64-linux-gnu.so",
+              "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+              "/usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4",
+              "/usr/lib/x86_64-linux-gnu/libc.so.6",
+              "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+              "/usr/lib/x86_64-linux-gnu/libdl.so.2",
+              "/usr/lib/x86_64-linux-gnu/libffi.so.8.1.4",
+              "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+              "/usr/lib/x86_64-linux-gnu/liblzma.so.5.8.1",
+              "/usr/lib/x86_64-linux-gnu/libm.so.6",
+              "/usr/lib/x86_64-linux-gnu/libpthread.so.0",
+              "/usr/lib/x86_64-linux-gnu/libresolv.so.2",
+              "/usr/lib/x86_64-linux-gnu/librt.so.1",
+              "/usr/lib/x86_64-linux-gnu/libssl.so.3",
+              "/usr/lib/x86_64-linux-gnu/libuuid.so.1.3.0",
+              "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1",
+              "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.7",
+              "/usr/local/bin/python3.14",
+              "/usr/local/lib/libpython3.14.so.1.0",
+              "/usr/local/lib/python3.14/lib-dynload/_asyncio.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_bisect.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_blake2.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_bz2.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_ctypes.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_decimal.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_hashlib.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_heapq.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_hmac.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_interpreters.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_json.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_lzma.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_pickle.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_posixsubprocess.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_queue.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_random.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_socket.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_ssl.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_struct.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_uuid.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_zoneinfo.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_zstd.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/array.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/binascii.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/fcntl.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/grp.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/math.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/resource.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/select.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/unicodedata.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/zlib.cpython-314-x86_64-linux-gnu.so"
+            ],
+            "dependencyClosure": [
+              "/app/backend/.venv/lib/python3.14/site-packages/charset_normalizer/cd.cpython-314-x86_64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/charset_normalizer/md.cpython-314-x86_64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/psutil/_psutil_linux.abi3.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcom_err-2abe824b.so.2.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcom_err-55c5739a.so.3.0",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcrypt-bc2db45e.so.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcrypto-3a0647ea.so.3",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libgssapi_krb5-923083ce.so.2.2",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libk5crypto-459efceb.so.3.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libkeyutils-dfe70bd6.so.1.5",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libkrb5-f18b4d11.so.3.3",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libkrb5support-93fbab13.so.0.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/liblber-7b3e3cc5.so.2.0.200",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libldap-fb847fea.so.2.0.200",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libpq-e9b5c9ac.so.5.18",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libsasl2-84219a89.so.3.0.0",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libssl-6a9b88ec.so.3",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary/_psycopg.cpython-314-x86_64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary/pq.cpython-314-x86_64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/pydantic_core/_pydantic_core.cpython-314-x86_64-linux-gnu.so",
+              "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+              "/usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4",
+              "/usr/lib/x86_64-linux-gnu/libc.so.6",
+              "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+              "/usr/lib/x86_64-linux-gnu/libdl.so.2",
+              "/usr/lib/x86_64-linux-gnu/libffi.so.8.1.4",
+              "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+              "/usr/lib/x86_64-linux-gnu/liblzma.so.5.8.1",
+              "/usr/lib/x86_64-linux-gnu/libm.so.6",
+              "/usr/lib/x86_64-linux-gnu/libpthread.so.0",
+              "/usr/lib/x86_64-linux-gnu/libresolv.so.2",
+              "/usr/lib/x86_64-linux-gnu/librt.so.1",
+              "/usr/lib/x86_64-linux-gnu/libssl.so.3",
+              "/usr/lib/x86_64-linux-gnu/libuuid.so.1.3.0",
+              "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1",
+              "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.7",
+              "/usr/local/bin/python3.14",
+              "/usr/local/lib/libpython3.14.so.1.0",
+              "/usr/local/lib/python3.14/lib-dynload/_asyncio.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_bisect.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_blake2.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_bz2.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_ctypes.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_decimal.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_hashlib.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_heapq.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_hmac.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_interpreters.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_json.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_lzma.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_pickle.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_posixsubprocess.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_queue.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_random.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_socket.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_ssl.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_struct.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_uuid.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_zoneinfo.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_zstd.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/array.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/binascii.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/fcntl.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/grp.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/math.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/resource.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/select.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/unicodedata.cpython-314-x86_64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/zlib.cpython-314-x86_64-linux-gnu.so"
+            ],
+            "glibcTreeApiConsumers": []
+          },
+          "operatorUtilityTreeConsumers": [
+            {
+              "path": "/usr/bin/hardlink",
+              "symbols": [
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/bin/iconv",
+              "symbols": [
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/bin/locale",
+              "symbols": [
+                "tfind",
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/bin/localedef",
+              "symbols": [
+                "tfind",
+                "tsearch"
+              ]
+            },
+            {
+              "path": "/usr/bin/lslocks",
+              "symbols": [
+                "tdestroy",
+                "tfind",
+                "tsearch"
+              ]
+            },
+            {
+              "path": "/usr/bin/lslogins",
+              "symbols": [
+                "tdestroy",
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/lib/x86_64-linux-gnu/libncursesw.so.6.5",
+              "symbols": [
+                "tdelete",
+                "tfind",
+                "tsearch"
+              ]
+            },
+            {
+              "path": "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.5",
+              "symbols": [
+                "tdelete",
+                "tfind",
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/sbin/iconvconfig",
+              "symbols": [
+                "tfind",
+                "tsearch",
+                "twalk"
+              ]
+            }
+          ]
+        },
+        "postgres": {
+          "artifactSHA256": "67ab771876875afbc8750a938f9c48589add1d91347499d75031c019344cb68c",
+          "elfFilesChecked": 752,
+          "cpp": {
+            "schemaVersion": 1,
+            "scope": "public-native-cpp-exclusion",
+            "accepted": true,
+            "elfFilesChecked": 752,
+            "elfInventorySha256": "ac6ad96e72e7aee93c99e5fbdf54cd56940e7c2d8db25b94f5225b6ddc46d03c",
+            "nativeCppFiles": [],
+            "libstdcppConsumers": [],
+            "cppSymbolFiles": [],
+            "libgccFiles": [
+              "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+            ],
+            "limits": "Merged runtime filesystem and ELF dependency/symbol inspection; not a claim that every GCC-source-group binary is vulnerable or that libgcc_s should be removed."
+          },
+          "supportedEntryPointReview": {
+            "entrypoints": [
+              "/usr/lib/postgresql/18/bin/initdb",
+              "/usr/lib/postgresql/18/bin/pg_dump",
+              "/usr/lib/postgresql/18/bin/pg_restore",
+              "/usr/lib/postgresql/18/bin/postgres",
+              "/usr/lib/postgresql/18/bin/psql",
+              "/usr/lib/postgresql/18/lib/plpgsql.so"
+            ],
+            "dependencyClosure": [
+              "/usr/lib/postgresql/18/bin/initdb",
+              "/usr/lib/postgresql/18/bin/pg_dump",
+              "/usr/lib/postgresql/18/bin/pg_restore",
+              "/usr/lib/postgresql/18/bin/postgres",
+              "/usr/lib/postgresql/18/bin/psql",
+              "/usr/lib/postgresql/18/lib/libpq.so.5.18",
+              "/usr/lib/postgresql/18/lib/plpgsql.so",
+              "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+              "/usr/lib/x86_64-linux-gnu/libc.so.6",
+              "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+              "/usr/lib/x86_64-linux-gnu/liblz4.so.1.9.4",
+              "/usr/lib/x86_64-linux-gnu/libm.so.6",
+              "/usr/lib/x86_64-linux-gnu/libssl.so.3",
+              "/usr/lib/x86_64-linux-gnu/libz.so.1.2.13",
+              "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.4"
+            ],
+            "glibcTreeApiConsumers": []
+          },
+          "operatorUtilityTreeConsumers": [
+            {
+              "path": "/usr/bin/hardlink",
+              "symbols": [
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/bin/iconv",
+              "symbols": [
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/bin/locale",
+              "symbols": [
+                "tfind",
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/bin/localedef",
+              "symbols": [
+                "tfind",
+                "tsearch"
+              ]
+            },
+            {
+              "path": "/usr/bin/lslogins",
+              "symbols": [
+                "tdestroy",
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.4",
+              "symbols": [
+                "tdelete",
+                "tfind",
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/sbin/iconvconfig",
+              "symbols": [
+                "tfind",
+                "tsearch",
+                "twalk"
+              ]
+            }
+          ]
+        }
+      },
+      "databaseCompatibility": {
+        "previousPGDataReused": true,
+        "databaseLocale": {
+          "provider": "c",
+          "encoding": "UTF8",
+          "collate": "en_US.utf8",
+          "ctype": "en_US.utf8",
+          "collationVersion": "2.36"
+        },
+        "catalogAndControlPreserved": true,
+        "rolesAndCredentialsPreserved": true,
+        "applicationSnapshotPreserved": true,
+        "privateRollback": true,
+        "privateXmlPreserved": true,
+        "publicSql": {
+          "version": "18.7",
+          "ordinarySql": true,
+          "builtInUnicode": true,
+          "xmlSQLState": "0A000"
+        },
+        "oldArchiveRestore": {
+          "gzip": {
+            "restored": true,
+            "exactSnapshot": true,
+            "localePreserved": true,
+            "qaDatabaseRemoved": true,
+            "archiveSHA256": "96b608cc954283570f5e8859fe8eefda478f2265207020a7e4a6eb0b3700a7dd",
+            "bytes": 81816
+          },
+          "lz4": {
+            "restored": true,
+            "exactSnapshot": true,
+            "localePreserved": true,
+            "qaDatabaseRemoved": true,
+            "archiveSHA256": "6838827e00265a43527910c0d9dc3a1e94a4a8e684157f15d2960cce8cead081",
+            "bytes": 84018
+          },
+          "zstd": {
+            "restored": true,
+            "exactSnapshot": true,
+            "localePreserved": true,
+            "qaDatabaseRemoved": true,
+            "archiveSHA256": "82af792a074a4b033279ffa9aa7b34131375e35b5e98b7447e473b7c0042c23a",
+            "bytes": 82077
+          }
+        },
+        "compiledPostgresELFInventorySha256": "d7d1036248822179bbef9e68721d786b0842924b20ec64de544dce585ea4973d",
+        "newArchiveRestoresUnderPrivate": {
+          "restored": true,
+          "exactSnapshot": true,
+          "localePreserved": true,
+          "qaDatabaseRemoved": true,
+          "archiveSHA256": "709e7226dcdb7d2e994f9cce79a4fec002c9c29411ab2f997f5b59176d810b9d",
+          "bytes": 81766
+        },
+        "provenanceSHA256": "68364b01804d8d590195cff07c58b627e2e2e983fe142937a35dc8e65131053b"
+      },
+      "candidateAdmission": {
+        "accepted": false,
+        "exercised": false,
+        "reason": "Actual public-native-runtime gate remains open; candidate checks do not fabricate release acceptance."
+      },
+      "apiNonrootOrdinarySmoke": {
+        "schemaVersion": 1,
+        "scope": "public-api-ordinary-smoke",
+        "accepted": true,
+        "effectiveUid": 10001,
+        "cppFilesystemAuditPerformed": false,
+        "ordinarySmoke": {
+          "protobufImplementation": "python",
+          "protobufRoundtripBytes": 11,
+          "otlpRoundtripBytes": 71,
+          "pydanticValidation": true,
+          "psycopgImport": true,
+          "applicationImport": true,
+          "publicHttpBoundaries": true,
+          "inProcessDatabaseDependencyStub": true,
+          "databaseLifespanStarted": false,
+          "nativeCppMapped": false,
+          "libgccRetained": true,
+          "externalRequestsPerformed": false
+        }
+      },
+      "offlineArtifactReviewSHA256": "9ea14ffee3d41128f1365a11b2ea98675d2bbd8915c3f37e6903d2c51d4c9d4e",
+      "gosu": {
+        "binarySHA256": "b1892636c281590f34bc63c1118f058cd9de66c4ea463772e3909672d8b302ac",
+        "licenseSHA256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "elfMachine": 62,
+        "targetExecuted": false
+      },
+      "gosuAnalysis": {
+        "reportSHA256": "ccb79f3665f3f7cb1548763c2b0333e065c11d5d4d5960e2fa46a2348b56f4d0",
+        "toolSHA256": "90801452089d3b2032fa3b30856e7244007f21c4c00cb0958df3093812191205",
+        "databaseIndexSHA256": "26dd44e546f36414bd936d06b2afebdbcaee7b3abfc98fba7b167064394e2c12",
+        "configuration": {
+          "protocol_version": "v1.0.0",
+          "scanner_name": "govulncheck",
+          "scanner_version": "v1.10.0",
+          "db": "file:///private/tmp/analyst-public-govulndb-offline-2026-12-10",
+          "db_last_modified": "2026-12-04T21:12:45Z",
+          "scan_level": "symbol",
+          "scan_mode": "binary"
+        },
+        "targetExecuted": false,
+        "symbolFindings": [],
+        "moduleOrPackageFindingCount": 67
+      },
+      "postgresSourceProvenanceSHA256": "68364b01804d8d590195cff07c58b627e2e2e983fe142937a35dc8e65131053b",
+      "postgresSource": {
+        "url": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2",
+        "sha256": "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd",
+        "bytes": 23155657,
+        "checksumURL": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2.sha256"
+      },
+      "compiledPostgresELFInventorySha256": "d7d1036248822179bbef9e68721d786b0842924b20ec64de544dce585ea4973d"
+    },
+    "linux/arm64": {
+      "ciProofSHA256": "cc052c56b0a52d204e2e89eb72627d1b9a715cb8132d64ee75a5cc810989f8ed",
+      "sourceRevision": "58f1c7408e35b167e8f82cbc543dbf43626200da",
+      "hostTests": {
+        "passed": 452,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "privateXlsxPreserved": true
+      },
+      "frontendTestsPassed": 656,
+      "images": {
+        "api": {
+          "imageId": "sha256:44227e31a337185d20fc79668542e498b5da9d9f2d46137d61eaaf15ce08eb56",
+          "architecture": "arm64",
+          "repoDigests": [],
+          "sourceRevision": "58f1c7408e35b167e8f82cbc543dbf43626200da",
+          "runtimeSHA256": "1240381cb56cc6f0652f56aa7d436f3b5cc712ff80cdf2daca8740b609fef25c",
+          "sbomSHA256": "c635a2e5ecb2b9b45f187a67b02cfc187aa1dfbf5cebe5ed181726ad3cec3cfe",
+          "packageInventorySha256": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e"
+        },
+        "postgres": {
+          "imageId": "sha256:8d71abb1b8defe2f3326d6c5d524f18c84c8c163267400ae0acef553e117fdc2",
+          "architecture": "arm64",
+          "repoDigests": [],
+          "sourceRevision": "58f1c7408e35b167e8f82cbc543dbf43626200da",
+          "runtimeSHA256": "d20d426b74acbb6ca7c8009b91fa03d060212883f5d6c02c3af992895e6f7c5a",
+          "sbomSHA256": "139fd37f7676635186e47868f65033f2c85ed1913de544b2423c75913d9b5da3",
+          "packageInventorySha256": "3a2fc0f59a37b5a6b9cfb684b538b342424504534a9f7c01911bd6d1107905df"
+        },
+        "nginx": {
+          "imageId": "sha256:cdf66199563cfac93913cc257ba99d2d63c6e60a3933f1235b37b30cf39e0288",
+          "architecture": "arm64",
+          "repoDigests": [],
+          "sourceRevision": "58f1c7408e35b167e8f82cbc543dbf43626200da",
+          "runtimeSHA256": "4502b5a835bc0fcd6b48ce4f50205e195673cbfb2dbfed7c68dd949a598d85ba",
+          "sbomSHA256": "417f308afea9a479f75f561202ae97549def02c73d921076ac71d244c86acb69",
+          "packageInventorySha256": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe"
+        },
+        "redis": {
+          "imageId": "sha256:1ec95c66cf7e4fcd04020e7e27a85cba983c9bce09310319978327a957ece827",
+          "architecture": "arm64",
+          "repoDigests": [
+            "redis@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434"
+          ],
+          "sourceRevision": null,
+          "runtimeSHA256": "c2b0b9a73b4321ed3305ccac8b984d4c30e43cb9273f6275e10731dd0253378f",
+          "sbomSHA256": "ce0761cf066a8b09e29fbd5b21987ab90fd7eaf573d29229bc10515be4c8e9bf",
+          "packageInventorySha256": "da7f2df8faa6a1a578c577f5c65fac220ac99de18db71c926330b17f55cd4bd4"
+        }
+      },
+      "native": {
+        "api": {
+          "artifactSHA256": "b79e131ff21c313cbb53dcd79bf145d263f3bfbaf51c3fa7c38956d4e2b977a6",
+          "elfFilesChecked": 740,
+          "cpp": {
+            "schemaVersion": 1,
+            "scope": "public-native-cpp-exclusion",
+            "accepted": true,
+            "elfFilesChecked": 740,
+            "elfInventorySha256": "d7690b2a94fb5dfd76c8745af593222d02f915a397867bb56919650ffe4eee3f",
+            "nativeCppFiles": [],
+            "libstdcppConsumers": [],
+            "cppSymbolFiles": [],
+            "libgccFiles": [
+              "/usr/lib/aarch64-linux-gnu/libgcc_s.so.1"
+            ],
+            "limits": "Merged runtime filesystem and ELF dependency/symbol inspection; not a claim that every GCC-source-group binary is vulnerable or that libgcc_s should be removed."
+          },
+          "supportedEntryPointReview": {
+            "entrypoints": [
+              "/app/backend/.venv/lib/python3.14/site-packages/charset_normalizer/cd.cpython-314-aarch64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/charset_normalizer/md.cpython-314-aarch64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/psutil/_psutil_linux.abi3.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcom_err-6d8d18aa.so.2.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcom_err-ade663e2.so.3.0",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcrypt-258f54d5.so.1.1.0",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcrypto-5e36fb0e.so.3",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libgssapi_krb5-2d78fad2.so.2.2",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libk5crypto-08068307.so.3.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libkeyutils-fe6e95a9.so.1.6",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libkrb5-138a6e7a.so.3.3",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libkrb5support-bba7dd31.so.0.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/liblber-39a5c986.so.2.0.200",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libldap-ed13728f.so.2.0.200",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libpq-53e4e5f8.so.5.18",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libsasl2-076b3c1f.so.3.0.0",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libssl-8f8630a8.so.3",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary/_psycopg.cpython-314-aarch64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary/pq.cpython-314-aarch64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/pydantic_core/_pydantic_core.cpython-314-aarch64-linux-gnu.so",
+              "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+              "/usr/lib/aarch64-linux-gnu/libbz2.so.1.0.4",
+              "/usr/lib/aarch64-linux-gnu/libc.so.6",
+              "/usr/lib/aarch64-linux-gnu/libcrypto.so.3",
+              "/usr/lib/aarch64-linux-gnu/libdl.so.2",
+              "/usr/lib/aarch64-linux-gnu/libffi.so.8.1.4",
+              "/usr/lib/aarch64-linux-gnu/libgcc_s.so.1",
+              "/usr/lib/aarch64-linux-gnu/liblzma.so.5.8.1",
+              "/usr/lib/aarch64-linux-gnu/libm.so.6",
+              "/usr/lib/aarch64-linux-gnu/libpthread.so.0",
+              "/usr/lib/aarch64-linux-gnu/libresolv.so.2",
+              "/usr/lib/aarch64-linux-gnu/libssl.so.3",
+              "/usr/lib/aarch64-linux-gnu/libuuid.so.1.3.0",
+              "/usr/lib/aarch64-linux-gnu/libz.so.1.3.1",
+              "/usr/lib/aarch64-linux-gnu/libzstd.so.1.5.7",
+              "/usr/local/bin/python3.14",
+              "/usr/local/lib/libpython3.14.so.1.0",
+              "/usr/local/lib/python3.14/lib-dynload/_asyncio.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_bisect.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_blake2.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_bz2.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_ctypes.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_decimal.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_hashlib.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_heapq.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_hmac.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_interpreters.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_json.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_lzma.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_pickle.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_posixsubprocess.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_queue.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_random.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_socket.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_ssl.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_struct.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_uuid.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_zoneinfo.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_zstd.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/array.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/binascii.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/fcntl.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/grp.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/math.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/resource.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/select.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/unicodedata.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/zlib.cpython-314-aarch64-linux-gnu.so"
+            ],
+            "dependencyClosure": [
+              "/app/backend/.venv/lib/python3.14/site-packages/charset_normalizer/cd.cpython-314-aarch64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/charset_normalizer/md.cpython-314-aarch64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/psutil/_psutil_linux.abi3.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcom_err-6d8d18aa.so.2.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcom_err-ade663e2.so.3.0",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcrypt-258f54d5.so.1.1.0",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libcrypto-5e36fb0e.so.3",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libgssapi_krb5-2d78fad2.so.2.2",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libk5crypto-08068307.so.3.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libkeyutils-fe6e95a9.so.1.6",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libkrb5-138a6e7a.so.3.3",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libkrb5support-bba7dd31.so.0.1",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/liblber-39a5c986.so.2.0.200",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libldap-ed13728f.so.2.0.200",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libpq-53e4e5f8.so.5.18",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libsasl2-076b3c1f.so.3.0.0",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary.libs/libssl-8f8630a8.so.3",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary/_psycopg.cpython-314-aarch64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/psycopg_binary/pq.cpython-314-aarch64-linux-gnu.so",
+              "/app/backend/.venv/lib/python3.14/site-packages/pydantic_core/_pydantic_core.cpython-314-aarch64-linux-gnu.so",
+              "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+              "/usr/lib/aarch64-linux-gnu/libbz2.so.1.0.4",
+              "/usr/lib/aarch64-linux-gnu/libc.so.6",
+              "/usr/lib/aarch64-linux-gnu/libcrypto.so.3",
+              "/usr/lib/aarch64-linux-gnu/libdl.so.2",
+              "/usr/lib/aarch64-linux-gnu/libffi.so.8.1.4",
+              "/usr/lib/aarch64-linux-gnu/libgcc_s.so.1",
+              "/usr/lib/aarch64-linux-gnu/liblzma.so.5.8.1",
+              "/usr/lib/aarch64-linux-gnu/libm.so.6",
+              "/usr/lib/aarch64-linux-gnu/libpthread.so.0",
+              "/usr/lib/aarch64-linux-gnu/libresolv.so.2",
+              "/usr/lib/aarch64-linux-gnu/libssl.so.3",
+              "/usr/lib/aarch64-linux-gnu/libuuid.so.1.3.0",
+              "/usr/lib/aarch64-linux-gnu/libz.so.1.3.1",
+              "/usr/lib/aarch64-linux-gnu/libzstd.so.1.5.7",
+              "/usr/local/bin/python3.14",
+              "/usr/local/lib/libpython3.14.so.1.0",
+              "/usr/local/lib/python3.14/lib-dynload/_asyncio.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_bisect.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_blake2.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_bz2.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_ctypes.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_decimal.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_hashlib.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_heapq.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_hmac.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_interpreters.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_json.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_lzma.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_pickle.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_posixsubprocess.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_queue.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_random.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_socket.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_ssl.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_struct.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_uuid.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_zoneinfo.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/_zstd.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/array.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/binascii.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/fcntl.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/grp.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/math.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/resource.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/select.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/unicodedata.cpython-314-aarch64-linux-gnu.so",
+              "/usr/local/lib/python3.14/lib-dynload/zlib.cpython-314-aarch64-linux-gnu.so"
+            ],
+            "glibcTreeApiConsumers": []
+          },
+          "operatorUtilityTreeConsumers": [
+            {
+              "path": "/usr/bin/hardlink",
+              "symbols": [
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/bin/iconv",
+              "symbols": [
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/bin/locale",
+              "symbols": [
+                "tfind",
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/bin/localedef",
+              "symbols": [
+                "tfind",
+                "tsearch"
+              ]
+            },
+            {
+              "path": "/usr/bin/lslocks",
+              "symbols": [
+                "tdestroy",
+                "tfind",
+                "tsearch"
+              ]
+            },
+            {
+              "path": "/usr/bin/lslogins",
+              "symbols": [
+                "tdestroy",
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/lib/aarch64-linux-gnu/libncursesw.so.6.5",
+              "symbols": [
+                "tdelete",
+                "tfind",
+                "tsearch"
+              ]
+            },
+            {
+              "path": "/usr/lib/aarch64-linux-gnu/libtinfo.so.6.5",
+              "symbols": [
+                "tdelete",
+                "tfind",
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/sbin/iconvconfig",
+              "symbols": [
+                "tfind",
+                "tsearch",
+                "twalk"
+              ]
+            }
+          ]
+        },
+        "postgres": {
+          "artifactSHA256": "58eee1160959e1dbfb952707b75aa43821ab3c99c2cd951c3e702f9de350e056",
+          "elfFilesChecked": 751,
+          "cpp": {
+            "schemaVersion": 1,
+            "scope": "public-native-cpp-exclusion",
+            "accepted": true,
+            "elfFilesChecked": 751,
+            "elfInventorySha256": "b257ea75a6946bff459cb395f905023e1e9d1e07245bf811232d0bba0cfb8fce",
+            "nativeCppFiles": [],
+            "libstdcppConsumers": [],
+            "cppSymbolFiles": [],
+            "libgccFiles": [
+              "/usr/lib/aarch64-linux-gnu/libgcc_s.so.1"
+            ],
+            "limits": "Merged runtime filesystem and ELF dependency/symbol inspection; not a claim that every GCC-source-group binary is vulnerable or that libgcc_s should be removed."
+          },
+          "supportedEntryPointReview": {
+            "entrypoints": [
+              "/usr/lib/postgresql/18/bin/initdb",
+              "/usr/lib/postgresql/18/bin/pg_dump",
+              "/usr/lib/postgresql/18/bin/pg_restore",
+              "/usr/lib/postgresql/18/bin/postgres",
+              "/usr/lib/postgresql/18/bin/psql",
+              "/usr/lib/postgresql/18/lib/plpgsql.so"
+            ],
+            "dependencyClosure": [
+              "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+              "/usr/lib/aarch64-linux-gnu/libc.so.6",
+              "/usr/lib/aarch64-linux-gnu/libcrypto.so.3",
+              "/usr/lib/aarch64-linux-gnu/liblz4.so.1.9.4",
+              "/usr/lib/aarch64-linux-gnu/libm.so.6",
+              "/usr/lib/aarch64-linux-gnu/libssl.so.3",
+              "/usr/lib/aarch64-linux-gnu/libz.so.1.2.13",
+              "/usr/lib/aarch64-linux-gnu/libzstd.so.1.5.4",
+              "/usr/lib/postgresql/18/bin/initdb",
+              "/usr/lib/postgresql/18/bin/pg_dump",
+              "/usr/lib/postgresql/18/bin/pg_restore",
+              "/usr/lib/postgresql/18/bin/postgres",
+              "/usr/lib/postgresql/18/bin/psql",
+              "/usr/lib/postgresql/18/lib/libpq.so.5.18",
+              "/usr/lib/postgresql/18/lib/plpgsql.so"
+            ],
+            "glibcTreeApiConsumers": []
+          },
+          "operatorUtilityTreeConsumers": [
+            {
+              "path": "/usr/bin/hardlink",
+              "symbols": [
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/bin/iconv",
+              "symbols": [
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/bin/locale",
+              "symbols": [
+                "tfind",
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/bin/localedef",
+              "symbols": [
+                "tfind",
+                "tsearch"
+              ]
+            },
+            {
+              "path": "/usr/bin/lslogins",
+              "symbols": [
+                "tdestroy",
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/lib/aarch64-linux-gnu/libtinfo.so.6.4",
+              "symbols": [
+                "tdelete",
+                "tfind",
+                "tsearch",
+                "twalk"
+              ]
+            },
+            {
+              "path": "/usr/sbin/iconvconfig",
+              "symbols": [
+                "tfind",
+                "tsearch",
+                "twalk"
+              ]
+            }
+          ]
+        }
+      },
+      "databaseCompatibility": {
+        "previousPGDataReused": true,
+        "databaseLocale": {
+          "provider": "c",
+          "encoding": "UTF8",
+          "collate": "en_US.utf8",
+          "ctype": "en_US.utf8",
+          "collationVersion": "2.36"
+        },
+        "catalogAndControlPreserved": true,
+        "rolesAndCredentialsPreserved": true,
+        "applicationSnapshotPreserved": true,
+        "privateRollback": true,
+        "privateXmlPreserved": true,
+        "publicSql": {
+          "version": "18.7",
+          "ordinarySql": true,
+          "builtInUnicode": true,
+          "xmlSQLState": "0A000"
+        },
+        "oldArchiveRestore": {
+          "gzip": {
+            "restored": true,
+            "exactSnapshot": true,
+            "localePreserved": true,
+            "qaDatabaseRemoved": true,
+            "archiveSHA256": "7653567f7eb008d39a8ed92f8b45b110a5734b8b045ea381dcb2034b38e12ef1",
+            "bytes": 81816
+          },
+          "lz4": {
+            "restored": true,
+            "exactSnapshot": true,
+            "localePreserved": true,
+            "qaDatabaseRemoved": true,
+            "archiveSHA256": "734750590e09341f3b82b609ee5ad9ca4ba4c2a372271ae743e7cc450f6689e9",
+            "bytes": 84009
+          },
+          "zstd": {
+            "restored": true,
+            "exactSnapshot": true,
+            "localePreserved": true,
+            "qaDatabaseRemoved": true,
+            "archiveSHA256": "375b09345da9ca363cc65a84f3c737f7bd6159bf4027e17c9c9cb5e3b036cbfb",
+            "bytes": 82076
+          }
+        },
+        "compiledPostgresELFInventorySha256": "49d20fc5c0dcda84bb0107274eeef75fecc108e941cda1ef918464b2b9435c2d",
+        "newArchiveRestoresUnderPrivate": {
+          "restored": true,
+          "exactSnapshot": true,
+          "localePreserved": true,
+          "qaDatabaseRemoved": true,
+          "archiveSHA256": "0ec47f7f6a9d6884312a9a99efe5a9a6f3a6a0cccda696dcf5da410d7ec78bcd",
+          "bytes": 81766
+        },
+        "provenanceSHA256": "50f85c3254dc33c91890874c5d0705b6f6bdaabecabd1521d685cc8802d8eb4a"
+      },
+      "candidateAdmission": {
+        "accepted": false,
+        "exercised": false,
+        "reason": "Actual public-native-runtime gate remains open; candidate checks do not fabricate release acceptance."
+      },
+      "apiNonrootOrdinarySmoke": {
+        "schemaVersion": 1,
+        "scope": "public-api-ordinary-smoke",
+        "accepted": true,
+        "effectiveUid": 10001,
+        "cppFilesystemAuditPerformed": false,
+        "ordinarySmoke": {
+          "protobufImplementation": "python",
+          "protobufRoundtripBytes": 11,
+          "otlpRoundtripBytes": 71,
+          "pydanticValidation": true,
+          "psycopgImport": true,
+          "applicationImport": true,
+          "publicHttpBoundaries": true,
+          "inProcessDatabaseDependencyStub": true,
+          "databaseLifespanStarted": false,
+          "nativeCppMapped": false,
+          "libgccRetained": true,
+          "externalRequestsPerformed": false
+        }
+      },
+      "offlineArtifactReviewSHA256": "6853ff2d263721ccc31c08fc2808a89fd4e716c71be25d2de747bd3dca7f18f0",
+      "gosu": {
+        "binarySHA256": "c216cb762520edb5ab0acb21cb9bc4bcc5f1544d365e8952a21514f04ea233ee",
+        "licenseSHA256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "elfMachine": 183,
+        "targetExecuted": false
+      },
+      "gosuAnalysis": {
+        "reportSHA256": "ccb79f3665f3f7cb1548763c2b0333e065c11d5d4d5960e2fa46a2348b56f4d0",
+        "toolSHA256": "90801452089d3b2032fa3b30856e7244007f21c4c00cb0958df3093812191205",
+        "databaseIndexSHA256": "26dd44e546f36414bd936d06b2afebdbcaee7b3abfc98fba7b167064394e2c12",
+        "configuration": {
+          "protocol_version": "v1.0.0",
+          "scanner_name": "govulncheck",
+          "scanner_version": "v1.10.0",
+          "db": "file:///private/tmp/analyst-public-govulndb-offline-2026-12-10",
+          "db_last_modified": "2026-12-04T21:12:45Z",
+          "scan_level": "symbol",
+          "scan_mode": "binary"
+        },
+        "targetExecuted": false,
+        "symbolFindings": [],
+        "moduleOrPackageFindingCount": 67
+      },
+      "postgresSourceProvenanceSHA256": "50f85c3254dc33c91890874c5d0705b6f6bdaabecabd1521d685cc8802d8eb4a",
+      "postgresSource": {
+        "url": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2",
+        "sha256": "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd",
+        "bytes": 23155657,
+        "checksumURL": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2.sha256"
+      },
+      "compiledPostgresELFInventorySha256": "49d20fc5c0dcda84bb0107274eeef75fecc108e941cda1ef918464b2b9435c2d"
+    }
+  },
+  "dispositions": [
+    {
+      "id": "CVE-2026-102010",
+      "role": "api",
+      "acceptedBoundedDisposition": true,
+      "disposition": "vulnerable-code-not-present-in-merged-runtime",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": false,
+      "riskWaiver": false,
+      "basis": "Both native architectures have zero C++ runtime bytes, DT_NEEDED consumers or recognizable standard/template implementation symbols. The compiled protobuf backend and native APT consumers are excluded; PostgreSQL and its supported native dependency closure are built from C with ICU/LLVM excluded. Source-group libgcc metadata does not contain these libstdc++ defects."
+    },
+    {
+      "id": "CVE-2026-114690",
+      "role": "api",
+      "acceptedBoundedDisposition": true,
+      "disposition": "vulnerable-code-not-present-in-merged-runtime",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": false,
+      "riskWaiver": false,
+      "basis": "Both native architectures have zero C++ runtime bytes, DT_NEEDED consumers or recognizable standard/template implementation symbols. The compiled protobuf backend and native APT consumers are excluded; PostgreSQL and its supported native dependency closure are built from C with ICU/LLVM excluded. Source-group libgcc metadata does not contain these libstdc++ defects."
+    },
+    {
+      "id": "CVE-2026-114691",
+      "role": "api",
+      "acceptedBoundedDisposition": true,
+      "disposition": "vulnerable-code-not-present-in-merged-runtime",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": false,
+      "riskWaiver": false,
+      "basis": "Both native architectures have zero C++ runtime bytes, DT_NEEDED consumers or recognizable standard/template implementation symbols. The compiled protobuf backend and native APT consumers are excluded; PostgreSQL and its supported native dependency closure are built from C with ICU/LLVM excluded. Source-group libgcc metadata does not contain these libstdc++ defects."
+    },
+    {
+      "id": "CVE-2026-115455",
+      "role": "api",
+      "acceptedBoundedDisposition": true,
+      "disposition": "vulnerable-code-not-present-in-merged-runtime",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": false,
+      "riskWaiver": false,
+      "basis": "Both native architectures have zero C++ runtime bytes, DT_NEEDED consumers or recognizable standard/template implementation symbols. The compiled protobuf backend and native APT consumers are excluded; PostgreSQL and its supported native dependency closure are built from C with ICU/LLVM excluded. Source-group libgcc metadata does not contain these libstdc++ defects."
+    },
+    {
+      "id": "CVE-2026-115456",
+      "role": "api",
+      "acceptedBoundedDisposition": true,
+      "disposition": "vulnerable-code-not-present-in-merged-runtime",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": false,
+      "riskWaiver": false,
+      "basis": "Both native architectures have zero C++ runtime bytes, DT_NEEDED consumers or recognizable standard/template implementation symbols. The compiled protobuf backend and native APT consumers are excluded; PostgreSQL and its supported native dependency closure are built from C with ICU/LLVM excluded. Source-group libgcc metadata does not contain these libstdc++ defects."
+    },
+    {
+      "id": "CVE-2026-125709",
+      "role": "api",
+      "acceptedBoundedDisposition": true,
+      "disposition": "vulnerable-code-not-present-in-merged-runtime",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": false,
+      "riskWaiver": false,
+      "basis": "Both native architectures have zero C++ runtime bytes, DT_NEEDED consumers or recognizable standard/template implementation symbols. The compiled protobuf backend and native APT consumers are excluded; PostgreSQL and its supported native dependency closure are built from C with ICU/LLVM excluded. Source-group libgcc metadata does not contain these libstdc++ defects."
+    },
+    {
+      "id": "CVE-2026-95619",
+      "role": "api",
+      "acceptedBoundedDisposition": true,
+      "disposition": "vulnerable-code-not-present-in-merged-runtime",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": false,
+      "riskWaiver": false,
+      "basis": "Both native architectures have zero C++ runtime bytes, DT_NEEDED consumers or recognizable standard/template implementation symbols. The compiled protobuf backend and native APT consumers are excluded; PostgreSQL and its supported native dependency closure are built from C with ICU/LLVM excluded. Source-group libgcc metadata does not contain these libstdc++ defects."
+    },
+    {
+      "id": "CVE-2026-102010",
+      "role": "postgres",
+      "acceptedBoundedDisposition": true,
+      "disposition": "vulnerable-code-not-present-in-merged-runtime",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": false,
+      "riskWaiver": false,
+      "basis": "Both native architectures have zero C++ runtime bytes, DT_NEEDED consumers or recognizable standard/template implementation symbols. The compiled protobuf backend and native APT consumers are excluded; PostgreSQL and its supported native dependency closure are built from C with ICU/LLVM excluded. Source-group libgcc metadata does not contain these libstdc++ defects."
+    },
+    {
+      "id": "CVE-2026-114690",
+      "role": "postgres",
+      "acceptedBoundedDisposition": true,
+      "disposition": "vulnerable-code-not-present-in-merged-runtime",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": false,
+      "riskWaiver": false,
+      "basis": "Both native architectures have zero C++ runtime bytes, DT_NEEDED consumers or recognizable standard/template implementation symbols. The compiled protobuf backend and native APT consumers are excluded; PostgreSQL and its supported native dependency closure are built from C with ICU/LLVM excluded. Source-group libgcc metadata does not contain these libstdc++ defects."
+    },
+    {
+      "id": "CVE-2026-114691",
+      "role": "postgres",
+      "acceptedBoundedDisposition": true,
+      "disposition": "vulnerable-code-not-present-in-merged-runtime",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": false,
+      "riskWaiver": false,
+      "basis": "Both native architectures have zero C++ runtime bytes, DT_NEEDED consumers or recognizable standard/template implementation symbols. The compiled protobuf backend and native APT consumers are excluded; PostgreSQL and its supported native dependency closure are built from C with ICU/LLVM excluded. Source-group libgcc metadata does not contain these libstdc++ defects."
+    },
+    {
+      "id": "CVE-2026-115456",
+      "role": "postgres",
+      "acceptedBoundedDisposition": true,
+      "disposition": "vulnerable-code-not-present-in-merged-runtime",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": false,
+      "riskWaiver": false,
+      "basis": "Both native architectures have zero C++ runtime bytes, DT_NEEDED consumers or recognizable standard/template implementation symbols. The compiled protobuf backend and native APT consumers are excluded; PostgreSQL and its supported native dependency closure are built from C with ICU/LLVM excluded. Source-group libgcc metadata does not contain these libstdc++ defects."
+    },
+    {
+      "id": "CVE-2026-125709",
+      "role": "postgres",
+      "acceptedBoundedDisposition": true,
+      "disposition": "vulnerable-code-not-present-in-merged-runtime",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": false,
+      "riskWaiver": false,
+      "basis": "Both native architectures have zero C++ runtime bytes, DT_NEEDED consumers or recognizable standard/template implementation symbols. The compiled protobuf backend and native APT consumers are excluded; PostgreSQL and its supported native dependency closure are built from C with ICU/LLVM excluded. Source-group libgcc metadata does not contain these libstdc++ defects."
+    },
+    {
+      "id": "CVE-2026-95619",
+      "role": "postgres",
+      "acceptedBoundedDisposition": true,
+      "disposition": "vulnerable-code-not-present-in-merged-runtime",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": false,
+      "riskWaiver": false,
+      "basis": "Both native architectures have zero C++ runtime bytes, DT_NEEDED consumers or recognizable standard/template implementation symbols. The compiled protobuf backend and native APT consumers are excluded; PostgreSQL and its supported native dependency closure are built from C with ICU/LLVM excluded. Source-group libgcc metadata does not contain these libstdc++ defects."
+    },
+    {
+      "id": "CVE-2026-19542",
+      "role": "postgres",
+      "acceptedBoundedDisposition": true,
+      "disposition": "not-exposed-through-supported-public-interfaces",
+      "vendorLibraryPatched": false,
+      "componentMayRemainVulnerable": true,
+      "riskWaiver": false,
+      "basis": "Both exact native PG entrypoint closures have no imported tree APIs. glibc still defines the API and internal libc calls are not disproved by that fact alone; primary ncurses/glibc codec/locale-source review additionally binds fixed UTF8/trusted locale/module names, no terminal-format inputs, no raw public DB wire or server execution of student SQL, and source-bound fixed metadata handlers. User content cannot select those keys. Operator utilities remain separate and honestly inventoried."
+    }
+  ],
+  "limitations": [
+    "Only the supported four-service public HTTP profile; full/private production gates remain independent.",
+    "Native C++ code exclusion does not mean every GCC-source-group binary was vulnerable or that Debian fixed every advisory.",
+    "glibc still contains tdelete; supported-entrypoint and bound UTF8/locale/metadata-only interface exclusions are not a library patch.",
+    "Package versions alone do not accept future native binaries; source/revision, per-platform packages, actual compiled PostgreSQL ELF hashes and offline exclusion probes are all required.",
+    "Certificate deployment, VPS rollout, external backups and every OS advisory are separate operational scopes."
+  ],
+  "acceptedPackageInventories": {
+    "linux/amd64": {
+      "api": "713700b84b8353fb410091a6e330ee23f0381baf27f5839c40bc28747df0c7de",
+      "postgres": "f2c523d093a5324c4a90a4798c7ec2eb5849d1538e7495074314d3e8784bd57b",
+      "nginx": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+      "redis": "e62e6b7699ea22409ccf747ed6376e6f95f562836f03f653a1835635077edae8"
+    },
+    "linux/arm64": {
+      "api": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e",
+      "postgres": "3a2fc0f59a37b5a6b9cfb684b538b342424504534a9f7c01911bd6d1107905df",
+      "nginx": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+      "redis": "da7f2df8faa6a1a578c577f5c65fac220ac99de18db71c926330b17f55cd4bd4"
+    }
+  },
+  "acceptedPostgresELFInventories": {
+    "linux/amd64": "d7d1036248822179bbef9e68721d786b0842924b20ec64de544dce585ea4973d",
+    "linux/arm64": "49d20fc5c0dcda84bb0107274eeef75fecc108e941cda1ef918464b2b9435c2d"
+  },
+  "references": [
+    {
+      "path": "docs/evidence/public-api-cpp-exclusion-2026-12-10.json",
+      "sha256": "b92a176d43d6f83601d19d3113b9d5e40ca6cd805465d9f77b2b9c8f434a9c2d"
+    },
+    {
+      "path": "docs/evidence/public-postgres-native-exclusion-2026-12-10.json",
+      "sha256": "a3668f8a9e8b1fc1e1859d7e1a258b73abbf5889d995d8300dbe3d87ced65ab4"
+    },
+    {
+      "path": "docs/evidence/public-component-triage-arm64-2026-12-10.json",
+      "sha256": "a0002fb697e9642eb8bcf41598232ef0c91cc28392bb3fe74e15910c8e79a1d1"
+    },
+    {
+      "path": "docs/evidence/public-image-inventory-arm64-2026-12-10.json",
+      "sha256": "e82b2a879a79fedc701b3da2df411ffff611a42dd9f9021ef64f04e48827d751"
+    },
+    {
+      "path": "docs/evidence/public-vendor-feed-review-2026-12-10.json",
+      "sha256": "1e0b31e8330ff6cf85a433819d924f5faa1e448921eb719f646b4add2d5f2237"
+    },
+    {
+      "path": "docs/evidence/public-compiler-component-review-2026-12-10.json",
+      "sha256": "9bc2da2d5ce09d206d4077a233dc2d83b42bda4ec003fbf3ce86633b83cf441a"
+    }
+  ]
+}

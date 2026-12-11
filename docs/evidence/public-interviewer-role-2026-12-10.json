@@ -1,0 +1,428 @@
+{
+  "schemaVersion": 1,
+  "scope": "analyst-public-v1",
+  "gateId": "public-native-runtime",
+  "accepted": true,
+  "reviewedOn": "2026-12-10",
+  "status": "accepted-interviewer-application-and-existing-database-upgrade",
+  "sourceSha256": {
+    "backend/app/db/repositories/guest_shell.py": "283923be4cc15260bc8f2cd98e70cdeabf4a6e6620ac97085486e764f02e8ffe",
+    "backend/app/db/repositories/interviews.py": "6625fd84b60d845763a3324a79bedf60af5b4c2cba0ae4ff71b86b7c6381e73b",
+    "backend/app/db/repositories/live.py": "33395c56e85410efa823e3871d99d4c9a7895a4a0bab8d66b94aaa3f9a62975f",
+    "backend/app/schemas/accounts.py": "31a3378805c4c7d09969ed4a869a641df5c6ec4fadd7ff783cc957eb666a3a0f",
+    "backend/app/services/accounts.py": "f16a28bd12ff8d701e2c587ad5d91843bbd8df34a290ea933f326a541278bf58",
+    "backend/app/services/guest_shell.py": "cef9d6063a8901668a7073ea89b6f3b3dde9bd2971b279a25557eaaf7b07d82f",
+    "backend/app/services/identity.py": "315595da6a3adf211b3dff6864d670fd6a698509cb5219a628e4cb314928bdc9",
+    "backend/app/services/interviews.py": "597a0295e2d66da17ea7aa35c870d0b6afd42765771916b5ffc4babe11712f3a",
+    "backend/app/services/learning.py": "2c55db0c80af2b87ddd77a5c07a25b1876dad647b6757971716dcb66d884ffbc",
+    "backend/app/services/live.py": "28a0d94e49a0e35491a0dec8e2abb3cd24856d9e6760cb73688ff81129002f09",
+    "backend/migrations/010_interviewer_role.sql": "98181b9b82ae5aeb0f433080b88d739c80a66f3246d9175706bf527805970702",
+    "backend/tests/test_interviewer_role.py": "e2dea55fad9aa2b1a185abf92a26f9a07f24ffb22a756b7001d08c0d7b7d3911",
+    "backend/tools/pilot.py": "9c56904d0d7533dcd71be131a35a53f47875034685d8f65b23e216eea2f2fd72",
+    "backend/tools/tests/test_pilot_migrations.py": "db7dcde29fd3174afcd24c00646b7e90c3de13c33fc9973957757c2588b06aae",
+    "configs/postgres/01-init.sh": "f91f67ddfba9baec02a59a85b28afc630b063313e01a0dbc5e19ab8a1a9e2b76",
+    "frontend/src/account-permissions.js": "0601feca9e7200d7cf8650035c698f9448daacae0fac7580804f047087f2d546",
+    "frontend/src/auth-client.js": "b00861cd31ab07925d9b12a908a08174f3daa1175cef8848ab1071fdf6feec5c",
+    "frontend/src/interview-app.js": "66365685b65fea7be7876301816c829dfe784528bc668b76b73cece483a35945",
+    "frontend/src/interview.html": "517319e2b8c0dff10246e98e4aff7669d912de7ed53b6f076ac64a9bb666f96d",
+    "frontend/src/learning-app.js": "c8a80b7e15c143c61f16eb83d33d00605ad28f2aa2a0ad10d4af976c48842b6d",
+    "frontend/src/learning-sections.js": "9f5dd2af1d8a7108334f658fe3b73c4264974627d2b3453ff0b557a97b6704ea",
+    "frontend/src/learning.html": "db3596b87570511627cd468b03df216d1c5d407701b3e853cc10d9d5ae4cad92",
+    "frontend/src/role-permissions.js": "00e83191f4c091ee38a88a64d95ea9ea852ada0126b8e0d6e8f4e8c2dab2e16b",
+    "scripts/qa/public-auth-transport.mjs": "8bb683823ad38a8a871ffb04be04e5c7aba660c3d04197774d41149bf71fa0f7",
+    "scripts/qa/public-ci.py": "685c97a18523628968553c207d1c212eddc984f4c10d9b0846d9afce196105d3",
+    "tests/auth-client.test.mjs": "86e272813611bc066327e5ecfdb7e7ced43fe530f12a13a1d1a6e399f034e9fd",
+    "tests/interview-builder-identity.test.mjs": "c442d1688cee2f8c4ed2a72a893874c94e6e0ff78dced5937e1dd4da23e4c73f",
+    "tests/learning-sections.test.mjs": "f277ce0253f18cfcf425832bacb4f0aadd3c1a9aa6fad84f1d6dba860d3a03d0",
+    "tests/sharing-permissions.test.mjs": "af86cea8df5da6ae4f1741e3fa263956d0a82be7e86ee5efc34ab7c3ea749936",
+    "tests/training-preview.test.mjs": "6f96bdf1ac656f81da5ffcb18eb57a08c8a9bc5b2961da780f3bf32538de92f7"
+  },
+  "permissions": {
+    "role": "interviewer",
+    "allowed": [
+      "create and conduct own interviews/live sessions",
+      "own private assessment and timing controls",
+      "own personal practice"
+    ],
+    "denied": [
+      "other staff interviews including legacy NULL ownership",
+      "account administration and role changes",
+      "catalog import/archive or hidden exercises",
+      "mentoring/homework/media administration",
+      "global student statistics or private attempts"
+    ],
+    "authorization": "Fresh account role and creator binding are checked inside write transactions and guest HTML gates; observer capability alone does not grant interviewer access."
+  },
+  "interfaceReview": [
+    "New account role and nullable creator references; no dependency or native build recipe changes.",
+    "HTTP storage uses the existing fixed parameterized SQL with UTF8, disabled GSS and no arbitrary server SQL.",
+    "The operator-only migration streams reviewed checkout SQL under an advisory lock, verifies the ledger and a restored matching backup, and leaves writers stopped. No HTTP SQL execution interface is introduced.",
+    "Public registration, Customer, media, PlantUML rendering and XLSX remain disabled.",
+    "Existing guest-to-account claim received its missing hash_token import; feedback stays private."
+  ],
+  "nativeCandidateAcceptance": {
+    "amd64": {
+      "url": "https://github.com/ilushka-off/Analyst-Lab/actions/runs/48588742081",
+      "sourceRevision": "2d68bb3d4841623b2a819cdabc2f2d88f45c4b2c",
+      "manifestSha256": "e3abd5e69e169011f257e0ccd499445b4310c0858239fe46abb32aa9b965be57",
+      "passed": true,
+      "frontendTests": 659,
+      "backendOperatorTests": {
+        "passed": 506,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "privateXlsxPreserved": true
+      },
+      "migration": {
+        "baselineMigrationCount": 9,
+        "applied": [
+          "010_interviewer_role"
+        ],
+        "existingAccountsAndPasswordHashesPreserved": true,
+        "idempotent": true,
+        "interviewerConstraintAccepted": true
+      },
+      "beforeTransitionApplication": {
+        "loginSecureCookies": true,
+        "jsonCsvPublish": true,
+        "studentImportDenied": true,
+        "interviewerOwnFeedbackAndRestart": true,
+        "interviewerForeignAndAdminDenied": true,
+        "xlsxGuardBeforeParser": true,
+        "customerAndRegistrationDisabled": true,
+        "accountAndPracticeAfterRestart": true
+      },
+      "application": {
+        "loginSecureCookies": true,
+        "jsonCsvPublish": true,
+        "studentImportDenied": true,
+        "interviewerOwnFeedbackAndRestart": true,
+        "interviewerForeignAndAdminDenied": true,
+        "xlsxGuardBeforeParser": true,
+        "customerAndRegistrationDisabled": true,
+        "accountAndPracticeAfterRestart": true
+      },
+      "nativeImplementation": {
+        "api": {
+          "artifact": "api-elf.json",
+          "sha256": "7784df4dbe344749da445e118dd07c4df1b2cf097b4e965aa53e91ff5fb4a87d",
+          "elfFiles": 741,
+          "cppAbsent": true,
+          "supportedTreeImportsAbsent": true,
+          "ordinarySmokeSHA256": "39e90cb0d1ec514d0e31f763a640202f4510d4f91232b0f9e6f2c28758428681"
+        },
+        "postgres": {
+          "artifact": "postgres-elf.json",
+          "sha256": "7b1cbe6e78a89a0d0dd1d23f2301d3c274e4a7116dde0ed77fc8258d158e7735",
+          "elfFiles": 752,
+          "cppAbsent": true,
+          "supportedTreeImportsAbsent": true
+        }
+      },
+      "packageInventories": {
+        "linux/amd64": {
+          "api": "713700b84b8353fb410091a6e330ee23f0381baf27f5839c40bc28747df0c7de",
+          "postgres": "f2c523d093a5324c4a90a4798c7ec2eb5849d1538e7495074314d3e8784bd57b",
+          "nginx": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+          "redis": "e62e6b7699ea22409ccf747ed6376e6f95f562836f03f653a1835635077edae8"
+        }
+      },
+      "compiledPostgresELFInventorySha256": "d7d1036248822179bbef9e68721d786b0842924b20ec64de544dce585ea4973d",
+      "cleaned": true,
+      "candidateAdmission": {
+        "accepted": false,
+        "exercised": false,
+        "reason": "Actual public-native-runtime gate remains open; candidate checks do not fabricate release acceptance."
+      },
+      "images": {
+        "api": {
+          "imageId": "sha256:aa1950e7c3199636e3ddf485649eaf837a56e43dbf7c30098015e9663bf0dc55",
+          "architecture": "amd64",
+          "sourceRevision": "2d68bb3d4841623b2a819cdabc2f2d88f45c4b2c"
+        },
+        "postgres": {
+          "imageId": "sha256:6e36b0deee01f3bc3d53c3c565cdaa86f23e0597efd2e158d3908e657b4a60ec",
+          "architecture": "amd64",
+          "sourceRevision": "2d68bb3d4841623b2a819cdabc2f2d88f45c4b2c"
+        },
+        "nginx": {
+          "imageId": "sha256:93e0da7441fd3f2e53b9af5447983356ac3e33b6d70b0d49f8cc4d91e2f755ce",
+          "architecture": "amd64",
+          "sourceRevision": "2d68bb3d4841623b2a819cdabc2f2d88f45c4b2c"
+        },
+        "redis": {
+          "imageId": "sha256:d58692085df2aa2578185151a82c0890cf7f5831d9c0e1f0b285959f792388ff",
+          "architecture": "amd64",
+          "sourceRevision": null
+        }
+      }
+    },
+    "arm64": {
+      "url": "https://github.com/ilushka-off/Analyst-Lab/actions/runs/48588742081",
+      "sourceRevision": "2d68bb3d4841623b2a819cdabc2f2d88f45c4b2c",
+      "manifestSha256": "ffb35e29d2e017d695be6b93acb14c6ef80411d3a7a66722c146f5bcc3ff22f9",
+      "passed": true,
+      "frontendTests": 659,
+      "backendOperatorTests": {
+        "passed": 506,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "privateXlsxPreserved": true
+      },
+      "migration": {
+        "baselineMigrationCount": 9,
+        "applied": [
+          "010_interviewer_role"
+        ],
+        "existingAccountsAndPasswordHashesPreserved": true,
+        "idempotent": true,
+        "interviewerConstraintAccepted": true
+      },
+      "beforeTransitionApplication": {
+        "loginSecureCookies": true,
+        "jsonCsvPublish": true,
+        "studentImportDenied": true,
+        "interviewerOwnFeedbackAndRestart": true,
+        "interviewerForeignAndAdminDenied": true,
+        "xlsxGuardBeforeParser": true,
+        "customerAndRegistrationDisabled": true,
+        "accountAndPracticeAfterRestart": true
+      },
+      "application": {
+        "loginSecureCookies": true,
+        "jsonCsvPublish": true,
+        "studentImportDenied": true,
+        "interviewerOwnFeedbackAndRestart": true,
+        "interviewerForeignAndAdminDenied": true,
+        "xlsxGuardBeforeParser": true,
+        "customerAndRegistrationDisabled": true,
+        "accountAndPracticeAfterRestart": true
+      },
+      "nativeImplementation": {
+        "api": {
+          "artifact": "api-elf.json",
+          "sha256": "d9b03d16e742e357b617110ea663e7d606e215cdfc026f3dbe2b43bdad2359d7",
+          "elfFiles": 740,
+          "cppAbsent": true,
+          "supportedTreeImportsAbsent": true,
+          "ordinarySmokeSHA256": "71b2ceab19e1fcf0a837be743610657f7955b9dfeea6811d659c865cc1d08633"
+        },
+        "postgres": {
+          "artifact": "postgres-elf.json",
+          "sha256": "882710a694ef95995951ab1ad8caaa7362009f8eaf4391685c927f84a6070387",
+          "elfFiles": 751,
+          "cppAbsent": true,
+          "supportedTreeImportsAbsent": true
+        }
+      },
+      "packageInventories": {
+        "linux/arm64": {
+          "api": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e",
+          "postgres": "3a2fc0f59a37b5a6b9cfb684b538b342424504534a9f7c01911bd6d1107905df",
+          "nginx": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+          "redis": "da7f2df8faa6a1a578c577f5c65fac220ac99de18db71c926330b17f55cd4bd4"
+        }
+      },
+      "compiledPostgresELFInventorySha256": "49d20fc5c0dcda84bb0107274eeef75fecc108e941cda1ef918464b2b9435c2d",
+      "cleaned": true,
+      "candidateAdmission": {
+        "accepted": false,
+        "exercised": false,
+        "reason": "Actual public-native-runtime gate remains open; candidate checks do not fabricate release acceptance."
+      },
+      "images": {
+        "api": {
+          "imageId": "sha256:89912f500a303f97d1e5cf7c1f9ed943f223ff10cd98804d0c5b5e2fc5d19e30",
+          "architecture": "arm64",
+          "sourceRevision": "2d68bb3d4841623b2a819cdabc2f2d88f45c4b2c"
+        },
+        "postgres": {
+          "imageId": "sha256:2d70f0ca28c44c2309cb2a78b486e3ffd48195d5d6b10cf8271f9ba9540b10b2",
+          "architecture": "arm64",
+          "sourceRevision": "2d68bb3d4841623b2a819cdabc2f2d88f45c4b2c"
+        },
+        "nginx": {
+          "imageId": "sha256:6ea5f7ef44076de5bcda8587a034cb17049564d5b47d748ceb33d23b5e0741dc",
+          "architecture": "arm64",
+          "sourceRevision": "2d68bb3d4841623b2a819cdabc2f2d88f45c4b2c"
+        },
+        "redis": {
+          "imageId": "sha256:1ec95c66cf7e4fcd04020e7e27a85cba983c9bce09310319978327a957ece827",
+          "architecture": "arm64",
+          "sourceRevision": null
+        }
+      }
+    }
+  },
+  "unchangedNativeBaseline": {
+    "url": "https://github.com/ilushka-off/Analyst-Lab/actions/runs/48582455413",
+    "allEightPackageFingerprintsMatched": true,
+    "allSeventyPostgresELFBytesPerPlatformMatched": true,
+    "fullPrivateGatesClosed": false,
+    "allOSFindingsClosed": false
+  },
+  "localOperatorIntegration": {
+    "reportSha256": "4b8b586d6693e5744b54476792d3b54275c2264efaa0eed3d06338763675e796",
+    "passed": true,
+    "exercisedSteps": {
+      "realPilotBackupAndPgDumpCustom": true,
+      "realPilotVerifyBackupAndPgRestoreIntoSeparateQaDatabase": true,
+      "restoredDataSequencesStructureAndAclSnapshotMatched": true,
+      "realPilotMigrateNineToTen": true,
+      "oldAccountAndPasswordHashPreserved": true,
+      "repeatedMigrateWasReadOnlyNoOp": true,
+      "interviewerRoleInsertAccepted": true,
+      "backupAndProofFilesPrivatePermissions": true
+    },
+    "adaptations": {
+      "composeExecTransport": "mapped to docker exec on the authorized disposable QA PostgreSQL container",
+      "resourceInventory": "limited to the authorized QA PostgreSQL container; no application writers existed in this fixture",
+      "sqlDumpRestoreSnapshotPrivateProofAndMigrationLogic": "actual implementation; not stubbed"
+    },
+    "limitations": {
+      "writerFencing": "unit tests only; this live fixture had no API or nginx containers",
+      "productionDeployment": "not exercised; no VPS or existing application databases were modified"
+    },
+    "createdQaDatabasesAndRolesRemoved": true,
+    "ownedTemporaryPostgresContainerRemovedAfterTests": true
+  },
+  "limitations": [
+    "Candidate CI intentionally kept the native release gate open. Closure CI must exercise actual check_release; pilot start always repeats exact-source and exact-image admission.",
+    "Acceptance concerns the four-service public profile; full/private dependency gates remain independent.",
+    "No VPS, production backup, domain proxy or external backup storage was changed by these tests."
+  ],
+  "browserTransportCorrection": {
+    "reviewedOn": "2026-12-10",
+    "accepted": true,
+    "rootCause": "The browser validator omitted interviewer although the API accepted it; login and cookie bootstrap rejected a valid server DTO.",
+    "change": "Use the shared exact account-role registry for login and refresh; all four supported roles are accepted, unknown and inherited property names remain refused.",
+    "localRegression": {
+      "frontendTests": 666,
+      "failures": 0,
+      "skipped": 0,
+      "covered": [
+        "login, refresh, reload bootstrap and logout for all four account roles",
+        "unknown/guest/prototype role rejection",
+        "interviewer account Bearer and separate room capability",
+        "old teacher draft fenced after same-ID change to interviewer"
+      ]
+    },
+    "nativeCandidateAcceptance": {
+      "amd64": {
+        "url": "https://github.com/ilushka-off/Analyst-Lab/actions/runs/48608491271",
+        "sourceRevision": "21f57fab93ac41bb269a17822740219523876995",
+        "manifestSha256": "a5f771db76bcac06038bc6469bcaca6dc9613798cdcd8bd873c8aad7346a97d0",
+        "passed": true,
+        "cleaned": true,
+        "frontendTests": 666,
+        "hostTests": {
+          "passed": 506,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "privateXlsxPreserved": true
+        },
+        "actualFrontendAuthTransportBeforeTransition": true,
+        "actualFrontendAuthTransportAfterTransition": true,
+        "application": {
+          "loginSecureCookies": true,
+          "jsonCsvPublish": true,
+          "studentImportDenied": true,
+          "interviewerOwnFeedbackAndRestart": true,
+          "interviewerForeignAndAdminDenied": true,
+          "actualFrontendAuthTransportContract": true,
+          "xlsxGuardBeforeParser": true,
+          "customerAndRegistrationDisabled": true,
+          "accountAndPracticeAfterRestart": true
+        },
+        "beforeTransitionApplication": {
+          "loginSecureCookies": true,
+          "jsonCsvPublish": true,
+          "studentImportDenied": true,
+          "interviewerOwnFeedbackAndRestart": true,
+          "interviewerForeignAndAdminDenied": true,
+          "actualFrontendAuthTransportContract": true,
+          "xlsxGuardBeforeParser": true,
+          "customerAndRegistrationDisabled": true,
+          "accountAndPracticeAfterRestart": true
+        },
+        "packageInventories": {
+          "linux/amd64": {
+            "api": "713700b84b8353fb410091a6e330ee23f0381baf27f5839c40bc28747df0c7de",
+            "postgres": "f2c523d093a5324c4a90a4798c7ec2eb5849d1538e7495074314d3e8784bd57b",
+            "nginx": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+            "redis": "e62e6b7699ea22409ccf747ed6376e6f95f562836f03f653a1835635077edae8"
+          }
+        },
+        "compiledPostgresELFInventorySha256": "d7d1036248822179bbef9e68721d786b0842924b20ec64de544dce585ea4973d",
+        "candidateAdmission": {
+          "accepted": false,
+          "exercised": false,
+          "reason": "Actual public-native-runtime gate remains open; candidate checks do not fabricate release acceptance."
+        }
+      },
+      "arm64": {
+        "url": "https://github.com/ilushka-off/Analyst-Lab/actions/runs/48608491271",
+        "sourceRevision": "21f57fab93ac41bb269a17822740219523876995",
+        "manifestSha256": "869bcaf2d37f19f4c589cafd93395f598ff09659282e5cf7b8cff107cd06834d",
+        "passed": true,
+        "cleaned": true,
+        "frontendTests": 666,
+        "hostTests": {
+          "passed": 506,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "privateXlsxPreserved": true
+        },
+        "actualFrontendAuthTransportBeforeTransition": true,
+        "actualFrontendAuthTransportAfterTransition": true,
+        "application": {
+          "loginSecureCookies": true,
+          "jsonCsvPublish": true,
+          "studentImportDenied": true,
+          "interviewerOwnFeedbackAndRestart": true,
+          "interviewerForeignAndAdminDenied": true,
+          "actualFrontendAuthTransportContract": true,
+          "xlsxGuardBeforeParser": true,
+          "customerAndRegistrationDisabled": true,
+          "accountAndPracticeAfterRestart": true
+        },
+        "beforeTransitionApplication": {
+          "loginSecureCookies": true,
+          "jsonCsvPublish": true,
+          "studentImportDenied": true,
+          "interviewerOwnFeedbackAndRestart": true,
+          "interviewerForeignAndAdminDenied": true,
+          "actualFrontendAuthTransportContract": true,
+          "xlsxGuardBeforeParser": true,
+          "customerAndRegistrationDisabled": true,
+          "accountAndPracticeAfterRestart": true
+        },
+        "packageInventories": {
+          "linux/arm64": {
+            "api": "acf6689966e1bdac2845b077391e06643b5ab6724ae336bf49f3db263c79f53e",
+            "postgres": "3a2fc0f59a37b5a6b9cfb684b538b342424504534a9f7c01911bd6d1107905df",
+            "nginx": "2759ab70f5436ff6499acf07e040db55beef6545e26e571f2c5bdc88f339ccbe",
+            "redis": "da7f2df8faa6a1a578c577f5c65fac220ac99de18db71c926330b17f55cd4bd4"
+          }
+        },
+        "compiledPostgresELFInventorySha256": "49d20fc5c0dcda84bb0107274eeef75fecc108e941cda1ef918464b2b9435c2d",
+        "candidateAdmission": {
+          "accepted": false,
+          "exercised": false,
+          "reason": "Actual public-native-runtime gate remains open; candidate checks do not fabricate release acceptance."
+        }
+      }
+    },
+    "nativeDependencyAndServerAuthorizationChanges": false,
+    "publicAndPrivatePermissionBoundariesUnchanged": true,
+    "limitations": [
+      "These successful candidate runs kept the native gate open; release admission is not fabricated. A subsequent closed-gate CI must exercise actual check_release.",
+      "The auth contract uses the actual browser module against a disposable loopback HTTP API with a manual Secure/HttpOnly cookie jar; it is not a visual browser/TLS proxy test.",
+      "No real VPS account, password or user session was used or changed."
+    ]
+  }
+}

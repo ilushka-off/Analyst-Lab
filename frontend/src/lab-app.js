@@ -8,7 +8,7 @@ import { GRADES, isGrade, gradeTitle } from './grades.js';
 import { EMPTY_BPMN_CANVAS, isUntouchedLabStarter } from './lab-defaults.js';
 import { MAX_LAB_SOURCE, plain, parseData, formatData, formatMarkdown, inspectIntegration, validateMessage, inspectState, transitionState, statePlantUml, inspectMarkdown } from './lab-engines.js';
 import { resolveDiagramFormat, formatPlantUml, inspectPlantUmlEnvelope } from './diagram-formats.js';
-import { renderPlantUml } from './plantuml-renderer.js';
+import { renderPlantUml, plantUmlAvailable, PLANTUML_UNAVAILABLE_MESSAGE } from './plantuml-renderer.js';
 import { renderLegacyDiagram, formatLegacyDiagram, legacyDiagramHelp } from './legacy-mermaid.js';
 import { SEQUENCE_HELP } from './sequence-lab.js';
 import { ARCHITECTURE_HELP } from './architecture-syntax.js';
@@ -19,21 +19,28 @@ import { normalizeCustomerData, inspectP2Document, inspectDataFlow } from './p2-
 import { appendNeuralTurn, customerModelHistory, isNeuralTranscript } from './customer-transcript.js';
 import { requestCustomerReply } from './customer-chat.js';
 import { fetchLabExercises } from './lab-catalog-client.js';
+import { resolveStageExercise } from './stage-exercise.js';
+import { mountBrokerSimulator } from './broker-ui.js';
+import { brokerHelp } from './broker-help.js';
+
+import { bootstrapRuntimeCatalog } from './runtime-catalog.js';
+await bootstrapRuntimeCatalog();
+import { labAvailable } from './deployment-policy.js';
 
 const $ = id => document.getElementById(id);
-const supported = ['sequence', 'requirements', 'review', 'integration', 'state', 'bpmn', 'architecture', ...REASONING_LABS, ...P2_LABS];
+const supported = ['sequence', 'requirements', 'review', 'integration', 'state', 'bpmn', 'architecture', 'broker', ...REASONING_LABS, ...P2_LABS];
 const isReasoning = () => REASONING_LABS.includes(lab);
 const params = new URLSearchParams(location.search), embedded = params.get('embed') === '1';
 document.body.classList.toggle('is-embedded', embedded);
 let lab = supported.includes(params.get('lab')) ? params.get('lab') : 'sequence';
-let domainId = getDomain(params.get('domain')) ? params.get('domain') : 'bookstore';
+let domainId = params.get('domain') ?? 'bookstore';
 let level = isGrade(params.get('level')) ? params.get('level') : 'middle';
 let catalogRequest = 0, remoteExercises = null, catalogReady = embedded;
-let exercise, state = { source: '', notes: '', startedAt: null, finishedAt: null, data: {} };
+let exercise, frozenDomain = null, state = { source: '', notes: '', startedAt: null, finishedAt: null, data: {} };
 let externalReadOnly = embedded, configured = false, applying = false, serverClockOffset = 0;
 let bridgeDeadline = null, deadlineLocked = false, deadlineTimer;
 let bridgeStage = '', bridgeAttempt = 0, saveTimer, renderTimer, toastTimer, renderVersion = 0;
-let customerRequest = null;
+let customerRequest = null, brokerController = null;
 let integrationResult, stateResult, modeler, modelerLoading, modelerApplying = false, lastBpmnSource = null, bpmnDirty = false, changeSerial = 0;
 let bpmnImportChain = Promise.resolve();
 let diagramController = null, renderedDiagramVersion = 0;
@@ -87,7 +94,7 @@ function scheduleRender(delay = 450) {
   $('labExportSvg').disabled = true;
   renderTimer = setTimeout(() => renderPreview(), delay);
 }
-function setSource(value, { notify = false } = {}) { state.source = String(value ?? '').slice(0, MAX_LAB_SOURCE); $('labSource').value = state.source; updateCodeInfo(); if (notify) changed(); else scheduleRender(0); }
+function setSource(value, { notify = false } = {}) { state.source = String(value ?? '').slice(0, MAX_LAB_SOURCE); $('labSource').value = state.source; updateCodeInfo(); if (notify) changed(); else scheduleRender(0); brokerController?.render(); }
 function updateCodeInfo() { const count = state.source.split('\n').length; $('labCodeInfo').textContent = `${count} строк · ${state.source.length} символов`; $('labLineNumbers').textContent = Array.from({ length: Math.min(count, 5000) }, (_, i) => i + 1).join('\n'); $('labLineNumbers').style.transform = `translateY(-${$('labSource').scrollTop}px)`; updateDiagramFormat(); }
 function applyArtifact(artifact, { quiet = true } = {}) {
   const a = plain(artifact) ? artifact : {};
@@ -104,18 +111,21 @@ function applyArtifact(artifact, { quiet = true } = {}) {
   if (!quiet) changed();
 }
 
-function fillExercises(requestedId) {
-  const requested = !embedded && remoteExercises ? remoteExercises.find(item => item.id === requestedId) : getExercise(lab, domainId, requestedId);
+function fillExercises(requestedId, snapshot) {
+  const requested = snapshot || ((!embedded && remoteExercises) ? remoteExercises.find(item => item.id === requestedId) : getExercise(lab, domainId, requestedId));
   if (isGrade(requested?.level)) level = requested.level;
   const all = (!embedded && remoteExercises ? remoteExercises : getExercises(lab, domainId)).filter(item => item.level === level);
-  const items = all.length ? all : embedded ? [buildExercise(lab, domainId, level)] : [];
+  const items = requested && !all.some(item => item.id === requested.id) ? [requested, ...all] : all;
   $('labExercise').replaceChildren(...items.map(item => option(item.id, item.title)));
   exercise = requested || items[0];
+  if (!exercise) throw new Error('Нет доступного задания для выбранной области и грейда.');
   $('labExercise').value = exercise.id;
   if (isGrade(exercise.level)) { level = exercise.level; $('labLevel').value = level; }
 }
 function updateTask() {
-  const meta = moduleMeta(lab), domain = getDomain(domainId);
+  const meta = moduleMeta(lab), domain = frozenDomain || getDomain(domainId);
+  if (!domain || !exercise) throw new Error('Предметная область или задание недоступны.');
+  if (lab !== 'broker' && brokerController) { brokerController.dispose(); brokerController = null; }
   $('labModule').value = lab; $('labDomain').value = domainId; $('labLevel').value = level;
   $('labNavCurrent').textContent = meta.title;
   $('labKind').textContent = meta.title + ' · ' + gradeTitle(level); $('labTitle').textContent = exercise.title;
@@ -144,6 +154,7 @@ function updateTask() {
     requirements: ['requirements.md', 'Требования и сценарии', 'Документ'],
     review: ['review.md', 'Проблемы, последствия, исправления', 'Материалы для ревью'],
     integration: ['asyncapi.yaml', 'Контракт AsyncAPI 3', 'Каналы и сообщения'],
+    broker: ['broker.json', 'Состояние симуляции · JSON', 'Kafka и RabbitMQ · учебный симулятор'],
     state: ['states.json', 'Состояния и переходы · JSON', 'Жизненный цикл · PlantUML'],
     bpmn: ['process.bpmn', 'BPMN XML', 'Процесс · визуальный редактор'],
     architecture: ['architecture.puml', 'Код PlantUML', 'Архитектурная схема · PlantUML'],
@@ -196,7 +207,7 @@ async function openExercise(requestedId, { restore = true } = {}) {
     } catch { /* Corrupt drafts do not prevent opening a new exercise. */ }
   }
   if (isUntouchedLabStarter(artifact, getLegacyStarter(lab, domainId, exercise.id), editorVersion)) artifact = null;
-  applyArtifact(artifact);
+  applyArtifact(artifact ?? ((lab === 'broker' || exercise.id.startsWith('custom-')) ? { source: exercise.starter } : null));
   if (!embedded) $('labSaveState').textContent = draftStorageUnavailable ? 'Задание загружено; сохранение на устройстве недоступно' : plain(artifact) ? 'Черновик восстановлен' : 'Задание загружено';
   if (!embedded) { const url = new URL(location.href); url.searchParams.set('lab', lab); url.searchParams.set('domain', domainId); url.searchParams.set('level', level); url.searchParams.set('exercise', exercise.id); history.replaceState(null, '', url); }
 }
@@ -213,13 +224,14 @@ function tick() {
 }
 function updateLocks() {
   const canEdit = editable();
+  brokerController?.render();
   if (!canEdit && customerRequest) customerRequest.controller.abort();
   for (const id of ['labSource', 'labNotes', ...Object.keys(dataFields)]) $(id).readOnly = !canEdit;
   for (const id of ['labFormat', 'labImport', 'labSection', 'labValidateMessage']) $(id).disabled = !canEdit;
-  $('labCustomerAsk').disabled = !canEdit || !!customerRequest || (state.data.customer?.turns?.length || 0) >= 40;
+  $('labCustomerAsk').disabled = !labAvailable('customer') || !canEdit || !!customerRequest || (state.data.customer?.turns?.length || 0) >= 40;
   $('labCustomerAsk').textContent = customerRequest ? 'Заказчик отвечает…' : 'Отправить';
   $('labCustomerTranscript').setAttribute('aria-busy', String(!!customerRequest));
-  for (const button of $('labCustomerTopics').querySelectorAll('button')) button.disabled = !canEdit || !!customerRequest || (state.data.customer?.turns?.length || 0) >= 40;
+  for (const button of $('labCustomerTopics').querySelectorAll('button')) button.disabled = !labAvailable('customer') || !canEdit || !!customerRequest || (state.data.customer?.turns?.length || 0) >= 40;
   $('labFlowValidate').disabled = !canEdit; $('labFlowFormat').disabled = !canEdit;
   $('labMessageSchema').disabled = !canEdit; $('labAutoformat').disabled = !canEdit;
   for (const id of ['labModule', 'labDomain', 'labLevel', 'labExercise']) $(id).disabled = embedded || !!state.startedAt;
@@ -250,7 +262,7 @@ function renderCustomer() {
     const asked = data.turns.some(turn => turn.topicId === topic.id);
     const button = node('button', 'button outline', `${asked ? '✓ ' : ''}${topic.title}`);
     button.type = 'button'; button.dataset.topic = topic.id;
-    button.disabled = !editable() || !!customerRequest || data.turns.length >= 40;
+    button.disabled = !labAvailable('customer') || !editable() || !!customerRequest || data.turns.length >= 40;
     button.addEventListener('click', () => submitCustomer(topic.id)); return button;
   }));
   $('labCustomerTranscript').replaceChildren(...(data.turns.length ? data.turns.map(turn => {
@@ -261,9 +273,10 @@ function renderCustomer() {
   const revealed = scenario.topics.filter(topic => data.turns.some(turn => turn.topicId === topic.id));
   $('labCustomerFactsCount').textContent = isNeuralTranscript(data) ? `Ссылки на ответы: ${data.turns.length}` : `Факты прежнего сценария: ${data.confirmedFactIds.length}`;
   $('labCustomerFacts').replaceChildren(...(isNeuralTranscript(data) ? data.turns.map(turn => node('li', '', `Q${turn.id}: ${turn.question}`)) : revealed.map(topic => { const turn = data.turns.find(turn => turn.topicId === topic.id); return node('li', '', `Q${turn.id} · ${topic.title}: ${topic.answer}`); })));
-  $('labCustomerModel').textContent = data.model ? 'Локальная нейросеть · ' + data.model : 'Локальная нейросеть · диалог сохраняется вместе с решением';
+  $('labCustomerModel').textContent = !labAvailable('customer') ? 'Нейросеть отключена в этом пилоте · сохранённый диалог доступен для просмотра' : data.model ? 'Локальная нейросеть · ' + data.model : 'Локальная нейросеть · диалог сохраняется вместе с решением';
 }
 async function submitCustomer(topicId) {
+  if (!labAvailable('customer')) { $('labCustomerStatus').textContent = 'Нейросеть отключена в этом пилоте. Сохранённое решение доступно для просмотра.'; return; }
   if (!editable() || lab !== 'customer' || customerRequest) return;
   const scenario = getCustomerScenario(domainId, level);
   const question = topicId ? scenario.topics.find(topic => topic.id === topicId)?.question : $('labCustomerQuestion').value.trim();
@@ -335,6 +348,14 @@ function cleanSvg(svgText) {
   }
   for (const style of doc.querySelectorAll('style')) if (/@import|url\(\s*["']?(?!#)/i.test(style.textContent)) style.remove();
   return document.importNode(doc.documentElement, true);
+}
+function unavailableDiagramPreview({ errors = [], warnings = [] } = {}) {
+  const message = PLANTUML_UNAVAILABLE_MESSAGE + (['sequence', 'architecture'].includes(lab) ? ' Для предпросмотра можно использовать Mermaid.' : '');
+  $('labPreview').replaceChildren(node('p', 'sa-secondary', message));
+  $('labPreview').classList.remove('has-diagram');
+  $('labExportSvg').disabled = true;
+  renderedDiagramVersion = 0;
+  diagnostics(errors, [...warnings, message], 'Исходный код и комментарии доступны для работы.');
 }
 async function diagram(source, version, format = diagramFormat()) {
   if (!source.trim()) { $('labPreview').replaceChildren(node('div', 'sa-empty', 'Опишите участников и связи. Диаграмма появится рядом с кодом.')); return; }
@@ -424,12 +445,23 @@ async function renderPreview() {
   clearTimeout(renderTimer); diagramController?.abort(); diagramController = new AbortController(); const version = ++renderVersion;
   $('labExportSvg').disabled = true;
   try {
+    if (lab === 'broker') {
+      if (!brokerController) brokerController = mountBrokerSimulator($('labPreview'), { getSource: () => state.source, setSource: next => setSource(next, { notify: true }), isLocked: () => !editable(), getContextKey: () => JSON.stringify([domainId, exercise?.id, bridgeStage, bridgeAttempt]) });
+      brokerController.render(); diagnostics([], [], 'Учебная симуляция доставки сообщений. Изменения и журнал сохраняются вместе с решением.'); return;
+    }
     if (lab === 'bpmn') { await renderBpmn(version); if (version === renderVersion) $('labExportSvg').disabled = !modeler; return; }
     $('labPreview').classList.remove('has-diagram');
+    const previewUnavailable = !plantUmlAvailable() && (lab === 'state' || ['sequence', 'architecture', 'data-flow'].includes(lab) && diagramFormat() === 'plantuml');
+    if (previewUnavailable && lab !== 'state') {
+      const result = lab === 'data-flow' && state.source.trim() ? validateFlow() : {};
+      unavailableDiagramPreview(result);
+      return;
+    }
     if (!state.source.trim() && lab !== 'review') {
       $('labPreview').replaceChildren(node('p', 'sa-secondary', 'Здесь появится ваше решение. Начните задание и введите код или текст; примеры доступны в справке.'));
       if (lab === 'state') { stateResult = null; renderStateTools({ model: { initial: '', states: [], transitions: [] }, errors: [] }); }
       if (lab === 'integration') { integrationResult = null; $('labMessageSchema').replaceChildren(option('', 'Сначала опишите сообщение с payload')); $('labMessageResult').replaceChildren(); }
+      if (previewUnavailable) { unavailableDiagramPreview(); return; }
       diagnostics([], [], 'Редактор пуст. Решение ещё не введено.'); return;
     }
     if (['sequence', 'architecture', 'data-flow'].includes(lab)) {
@@ -453,6 +485,7 @@ async function renderPreview() {
     } else if (lab === 'integration') { integrationResult = inspectIntegration(state.source); renderIntegration(integrationResult); diagnostics(integrationResult.errors, integrationResult.warnings, 'Структурная проверка AsyncAPI 3 пройдена. Полная проверка спецификации и бизнес-логики не выполняется.'); }
     else if (lab === 'state') {
       stateResult = inspectState(state.source); renderStateTools(stateResult);
+      if (previewUnavailable) { unavailableDiagramPreview(stateResult); return; }
       $('labPreview').replaceChildren(node('p', 'sa-secondary', stateResult.errors.length ? 'Исправьте модель, чтобы построить диаграмму состояний.' : 'Строим диаграмму состояний…'));
       if (!stateResult.errors.length) { $('labPreview').setAttribute('aria-busy', 'true'); await diagram(statePlantUml(stateResult.model, currentSimulation.current), version, 'plantuml'); }
       if (version === renderVersion) diagnostics(stateResult.errors, stateResult.warnings, `PlantUML · ${stateResult.model.states.length} состояний · ${stateResult.model.transitions.length} переходов. Условия симулятора отмечаются вручную.`);
@@ -472,19 +505,21 @@ async function formatSource({ silent = false } = {}) {
   try {
     let formatted;
     if (lab === 'integration') formatted = formatData(state.source, 'yaml');
-    else if (lab === 'state') formatted = formatData(state.source, 'json');
+    else if (['state', 'broker'].includes(lab)) formatted = formatData(state.source, 'json');
     else if (['requirements', 'review', 'customer', 'observability', ...REASONING_LABS].includes(lab)) formatted = formatMarkdown(state.source);
     else if (lab === 'bpmn') { await renderPreview(); if (lastBpmnSource !== state.source) throw new Error('Сначала исправьте XML.'); formatted = (await modeler.saveXML({ format: true })).xml; }
     else if (diagramFormat() === 'plantuml') {
       formatted = formatPlantUml(sourceAtStart);
       // Check the actual engine before applying whitespace changes. Invalid or
       // incomplete drafts remain exactly as typed and continue to be saved.
-      await renderPlantUml(sourceAtStart);
-      if (formatted !== sourceAtStart) await renderPlantUml(formatted);
+      if (plantUmlAvailable()) {
+        await renderPlantUml(sourceAtStart);
+        if (formatted !== sourceAtStart) await renderPlantUml(formatted);
+      }
     } else formatted = await formatLegacyDiagram(lab, sourceAtStart);
     if (!editable() || serialAtStart !== changeSerial || sourceAtStart !== state.source || stageAtStart !== bridgeStage || attemptAtStart !== bridgeAttempt) return;
     if (formatted !== state.source) { const start = $('labSource').selectionStart; setSource(formatted, { notify: true }); $('labSource').setSelectionRange(Math.min(start, formatted.length), Math.min(start, formatted.length)); }
-    if (!silent) toast('Форматирование применено.');
+    if (!silent) toast(['sequence', 'architecture', 'data-flow'].includes(lab) && diagramFormat() === 'plantuml' && !plantUmlAvailable() ? 'Отступы отформатированы. Проверка построением временно недоступна.' : 'Форматирование применено.');
   } catch (error) { if (!silent) toast(`Форматирование: ${String(error.message).slice(0, 250)}`); }
 }
 function download(content, name, type = 'text/plain;charset=utf-8') { const blob = new Blob([content], { type }), url = URL.createObjectURL(blob), a = node('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
@@ -523,6 +558,7 @@ async function snapshotCommand(command) {
 }
 
 const HELP = {
+  broker: brokerHelp(''),
   ...P2_HELP,
   ...REASONING_HELP,
   sequence: SEQUENCE_HELP,
@@ -531,7 +567,7 @@ const HELP = {
   review: ['Исходные материалы специально содержат проблемы. Выделите существенные риски, объясните последствия и предложите исправления. Исправленный код можно записать ниже редактора.', '# Ревью\n\n## Проблема\nВ требовании разрешён список тегов, но контракт принимает единственное значение.\n\n## Последствия\nКлиент не может передать несколько тегов без потери данных.\n\n## Приоритет\nВысокий: основной сценарий не реализуется.\n\n## Исправление\nСогласовать массив tags и ограничения уникальности и длины.'],
   integration: ['AsyncAPI 3: канал в channels, направление send/receive в operations, схема сообщения в payload. Проверка примера поддерживает основные ограничения JSON Schema. Внешние ссылки не загружаются.', 'asyncapi: 3.0.0\ninfo:\n  title: События заметок\n  version: 1.0.0\nchannels:\n  notes:\n    address: notes.created\n    messages:\n      created:\n        payload:\n          type: object\n          required: [eventId, noteId]\n          properties:\n            eventId:\n              type: string\n            noteId:\n              type: string\noperations:\n  receiveNote:\n    action: receive\n    channel:\n      $ref: "#/channels/notes"'],
   state: ['Модель вводится в JSON, диаграмма состояний строится в PlantUML. states — состояния с уникальными id; final: true отмечает конечное состояние. transitions — from, to, event и текстовые guard/action. В симуляторе отметьте выполненные условия; JavaScript не исполняется.', '{\n  "initial": "draft",\n  "states": [\n    { "id": "draft", "label": "Черновик" },\n    { "id": "published", "label": "Опубликовано", "final": true }\n  ],\n  "transitions": [\n    { "from": "draft", "to": "published", "event": "Опубликовать", "guard": "Название заполнено", "action": "Записать время публикации" }\n  ]\n}'],
-  bpmn: ['После старта используйте палитру слева на поле: события, задачи, шлюзы и участники. Контекстное меню выбранного элемента добавляет продолжение. XML отражает модель и расположение. Ctrl/⌘ + Z отменяет действие в поддерживаемом редактором контексте. Кнопка «Вписать» показывает весь процесс.', 'Процесс: начальное событие → задача → шлюз → альтернативные ветви → конечное событие.\n\nПул — участник взаимодействия.\nДорожка — ответственность внутри участника.\nПоток управления связывает действия внутри процесса.\nПоток сообщений показывает обмен между участниками.\n\nДобавьте ожидание и обработку исключения согласно условию.'],
+  bpmn: ['После старта используйте палитру слева на поле: события, задачи, шлюзы и участники. Контекстное меню выбранного элемента добавляет продолжение. Можно работать на визуальном поле или править BPMN 2.0 XML в редакторе исходника. XML отражает модель и расположение; после корректного изменения исходника обновляется поле. Ctrl/⌘ + Z отменяет действие в поддерживаемом редактором контексте. Кнопка «Вписать» показывает весь процесс.', 'Процесс: начальное событие → задача → шлюз → альтернативные ветви → конечное событие.\n\nПул — участник взаимодействия.\nДорожка — ответственность внутри участника.\nПоток управления связывает действия внутри процесса.\nПоток сообщений показывает обмен между участниками.\n\nДобавьте ожидание и обработку исключения согласно условию.'],
 };
 
 
@@ -553,18 +589,15 @@ function configure(payload = {}) {
   catalogRequest++;
   clearTimeout(saveTimer); clearTimeout(renderTimer); diagramController?.abort(); renderVersion++; changeSerial++;
   applying = true; externalReadOnly = true; configured = false;
-  if (supported.includes(payload.lab)) lab = payload.lab;
-  if (getDomain(payload.domainId)) domainId = payload.domainId;
-  const selected = getExercise(lab, domainId, payload.exerciseId);
-  if (selected?.level) level = selected.level;
-  fillExercises(payload.exerciseId);
-  exercise = { ...exercise, ...(typeof payload.title === 'string' ? { title: payload.title } : {}), ...(typeof payload.description === 'string' ? { description: payload.description } : {}), ...(typeof payload.starter === 'string' ? { starter: payload.starter } : {}), ...(Number.isFinite(payload.minutes) ? { minutes: payload.minutes } : {}) };
-  exercise.untimed = payload.untimed === true;
+  if (!supported.includes(payload.lab)) throw new Error('Лаборатория этапа не поддерживается.');
+  const selected = resolveStageExercise(payload);
+  lab = payload.lab; domainId = payload.domainId; level = selected.level; frozenDomain = payload.domainSnapshot || null;
+  fillExercises(payload.exerciseId, selected);
   bridgeDeadline = Number.isFinite(payload.deadlineAt) ? payload.deadlineAt : null;
   bridgeStage = String(payload.stageId || payload.taskId || ''); bridgeAttempt = payload.attempt ?? 0;
   if (Number.isFinite(payload.serverNow)) serverClockOffset = payload.serverNow - Date.now();
   updateTask();
-  const artifact = plain(payload.artifact) ? { ...payload.artifact } : {};
+  const artifact = plain(payload.artifact) ? { ...payload.artifact } : (lab === 'broker' || exercise.id.startsWith('custom-')) ? { source: exercise.starter } : {};
   if (payload.startedAt !== undefined) artifact.startedAt = payload.startedAt;
   if (payload.finishedAt !== undefined) artifact.finishedAt = payload.finishedAt;
   applyArtifact(artifact);
@@ -572,7 +605,8 @@ function configure(payload = {}) {
   post('lab:configured', { artifact: getArtifact() });
 }
 
-$('labModule').append(...supported.map(id => option(id, moduleMeta(id).title)));
+$('labModule').append(...supported.filter(labAvailable).map(id => option(id, moduleMeta(id).title)));
+if (!labAvailable(lab)) { const unavailable = option(lab, moduleMeta(lab).title + ' · недоступен в пилоте'); unavailable.disabled = true; $('labModule').append(unavailable); }
 $('labDomain').append(...DOMAINS.map(domain => option(domain.id, domain.title)));
 $('labLevel').replaceChildren(...GRADES.map(grade => option(grade.id, grade.title))); $('labLevel').value = level;
 for (const [id, assign] of [['labModule', value => { lab = value; }], ['labDomain', value => { domainId = value; }], ['labLevel', value => { level = value; }]]) $(id).addEventListener('change', event => { if (state.startedAt || embedded) return; saveDraft(); assign(event.target.value); openExercise(); });
@@ -636,7 +670,7 @@ $('labValidateMessage').addEventListener('click', () => {
   catch (error) { $('labMessageResult').replaceChildren(node('p', 'sa-error', error.message)); }
 });
 $('labSimulationReset').addEventListener('click', () => { if (!editable() || !stateResult) return; state.data.simulation = { current: stateResult.model.initial, log: [] }; $('labStateResult').textContent = 'Симуляция сброшена. Модель сохранена.'; renderStateTools(stateResult); changed(); });
-$('labHelp').addEventListener('click', () => { const help = ['sequence', 'architecture'].includes(lab) && diagramFormat() === 'mermaid' ? legacyDiagramHelp(lab) : HELP[lab]; $('labHelpTitle').textContent = `${moduleMeta(lab).title}: памятка`; $('labHelpText').textContent = help[0]; $('labHelpCode').textContent = help[1]; $('labHelpDialog').showModal(); });
+$('labHelp').addEventListener('click', () => { const help = lab === 'broker' ? brokerHelp(state.source) : ['sequence', 'architecture'].includes(lab) && diagramFormat() === 'mermaid' ? legacyDiagramHelp(lab) : HELP[lab]; $('labHelpTitle').textContent = `${moduleMeta(lab).title}: синтаксис`; $('labHelpText').textContent = help[0]; $('labHelpCode').textContent = help[1]; $('labHelpDialog').showModal(); });
 document.querySelectorAll('[data-lab-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
 $('labShare').addEventListener('click', async () => { try { await requireSharingPermission(); const url = new URL('./lab.html', location.href); url.search = new URLSearchParams({ lab, domain: domainId, level, exercise: exercise.id }); $('labShareUrl').value = url.href; $('labCopyStatus').textContent = ''; $('labShareDialog').showModal(); } catch(error) { toast(error.message); } });
 $('labCopyLink').addEventListener('click', async () => { try { await requireSharingPermission(); } catch(error) { toast(error.message); return; } try { await navigator.clipboard.writeText($('labShareUrl').value); $('labCopyStatus').textContent = 'Ссылка скопирована.'; } catch { $('labShareUrl').focus(); $('labShareUrl').select(); $('labCopyStatus').textContent = 'Выделена ссылка. Скопируйте её вручную.'; } });
@@ -664,13 +698,14 @@ $('labPrint').addEventListener('click', async () => {
 window.addEventListener('pagehide', saveDraft);
 window.addEventListener('message', event => {
   if (!embedded || event.origin !== location.origin || event.source !== parent || !plain(event.data)) return;
-  if (event.data.type === 'interview:configure') configure(event.data.payload);
+  if (event.data.type === 'interview:configure') { try { configure(event.data.payload); } catch (error) { externalReadOnly = true; configured = false; updateLocks(); post('lab:error', { message: error.message }); } }
   else if (event.data.type === 'interview:mode') updateBridgeMode(event.data.payload);
   else if (event.data.type === 'interview:artifact') { if (event.data.stageId && event.data.stageId !== bridgeStage) return; applyArtifact(event.data.artifact); }
   else if (event.data.type === 'interview:command' && event.data.command === 'snapshot') void snapshotCommand(event.data);
 });
 window.InterviewLabAdapter = { configure, getArtifact, applyArtifact, setReadOnly, start, finish, reset };
-openExercise(params.get('exercise'), { restore: !embedded });
+if (!embedded) openExercise(params.get('exercise'), { restore: true });
+else updateLocks();
 setInterval(tick, 1000);
 // Rebuild the preview palette without changing the source, draft, clocks or
 // simulation state. BPMN responds through canvas-scoped CSS only.

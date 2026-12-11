@@ -101,3 +101,53 @@ ceiling adds a bound; these controls do not establish non-applicability.
 Independent rebuild byte equivalence has not yet been measured. The production
 security gate requires a separate residual-risk decision or a verified future
 upstream fix; this dependency update does not close it automatically.
+
+## Public-profile review — 2026-12-10
+
+The primary upstream issues were checked again while preparing the public VPS
+profile. [#1076](https://github.com/libexpat/libexpat/issues/1076) remains open
+with an unfixed, non-public denial-of-service issue.
+[#1160](https://github.com/libexpat/libexpat/issues/1160) still includes that
+validated case and additional non-public/TBA cases. Published fixes in that list
+do not establish that all remaining issues are resolved. No risk acceptance is
+inferred from a request to remediate dependencies.
+
+A fresh ordinary compiled-version and Unicode HTML-table render check passed
+against the unchanged vendored asset. This confirms Graphviz 16.1.0 / Expat
+2.11.0 and the asset hash, not absence of the remaining upstream issues. The
+[dated machine-readable review](evidence/xml-wasm-public-review-2026-12-10.json)
+records `accepted: false` for `embedded-layout`; the normal-smoke result is
+separately scoped. No exploit or crash payload was created or run.
+
+A public release preserving the current renderer remains blocked until there is
+a verified applicable fix or an explicit reviewed decision on the residual
+risk. A separate public build can instead omit the renderer after a product
+decision: that boundary must remove `plantuml-worker.js` and the complete
+`vendor/plantuml/` tree from both root output and every retained immutable asset
+graph. Hiding a button or removing only the newest copy is insufficient. Editing,
+saving and source export can remain available. Such exclusion narrows only the
+public build; it does not remediate or close the full-profile layout gate.
+
+## Agreed public-only renderer exclusion — 2026-12-10
+
+The operator chose to temporarily exclude the PlantUML renderer from the public
+profile while preserving source editing, saving and source/answer export.
+`frontend/build.mjs --profile public` removes `plantuml-worker.js` and the entire
+`vendor/plantuml/` tree from root and immutable-versioned output. Prior full
+asset graphs are discarded during the transition; previously public graphs
+remain byte-identical. The public build writes a hard-disabled build capability,
+and the renderer also checks the runtime account capability before creating a
+worker. A runtime policy reset to `full` cannot override the public build.
+
+Affected previews show an explicit availability notice. Existing Mermaid
+diagrams still render. State-model validation/simulation remains available, and
+PlantUML formatting can adjust indentation without claiming render validation.
+The full and private pilot builds keep their original renderer.
+
+The [public exclusion proof](evidence/public-layout-exclusion-2026-12-10.json)
+records an actual public artifact, fail-before-worker smoke and 17 passing
+targeted tests, including native-nginx 404 checks for root, current and former
+full asset URLs and a guest asset alias. It accepts only the narrowed public
+profile boundary. The original `embedded-layout` gate remains open for profiles
+that still ship the engine. Upstream issue details remain non-public; no
+non-applicability claim or exploit reproduction is made.

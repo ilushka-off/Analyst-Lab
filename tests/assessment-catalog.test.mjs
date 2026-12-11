@@ -9,21 +9,23 @@ import { GRADE_IDS } from '../frontend/src/grades.js';
 
 const newLabs = ['sequence', 'requirements', 'review', 'integration', 'state', 'bpmn', 'architecture', 'debug', 'test-design', 'change-impact', 'customer', 'observability', 'data-flow'];
 
-test('all sixteen labs offer each of four grades in every domain with distinct bounded briefs', () => {
-  assert.equal(MODULES.length, 16);
+test('all seventeen labs offer each of four grades in every domain with distinct bounded briefs', () => {
+  assert.equal(MODULES.length, 17);
   assert.equal(DOMAINS.length, 5);
   assert.deepEqual(LEVELS.map(item => item.title), ['Junior', 'Middle', 'Middle+', 'Senior']);
   const ids = new Set(), descriptions = new Set();
   for (const { id: lab } of MODULES) for (const domain of DOMAINS) {
     const exercises = getExercises(lab, domain.id);
     assert.deepEqual(GRADE_IDS.filter(grade => exercises.some(item => item.level === grade)), GRADE_IDS);
-    if (lab !== 'sql') assert.equal(exercises.length, 4);
+    if (lab === 'broker') assert.equal(exercises.length, 12);
+    else if (lab !== 'sql') assert.equal(exercises.length, 4);
     for (const item of exercises) {
       if (newLabs.includes(lab)) assert.equal(item.id, `${lab}-${domain.id}-${item.level}`);
       assert.ok(item.title.length >= 10 && item.title.length <= 120);
       assert.ok(item.description.length > 100 && item.description.length < 6000, item.id);
       assert.ok(item.minutes >= 5 && item.minutes <= 20, item.id);
-      assert.equal(item.starter, '', item.id);
+      if (lab === 'broker') { assert.deepEqual(JSON.parse(item.starter).actions, []); assert.equal(item.format, 'json'); }
+      else assert.equal(item.starter, '', item.id);
       assert.ok(item.checklist.length >= 4);
       assert.ok(item.changeRequest.length > 50);
       const key = lab + ':' + domain.id + ':' + item.id;
@@ -31,7 +33,17 @@ test('all sixteen labs offer each of four grades in every domain with distinct b
       assert.ok(!descriptions.has(item.description)); descriptions.add(item.description);
     }
   }
-  assert.equal(ids.size, 328);
+  assert.equal(ids.size, 388);
+});
+
+test('broker grade filters expose three exact selectable profiles while defaults and old links stay stable', () => {
+  for (const domain of DOMAINS) for (const grade of GRADE_IDS) {
+    const pair = getExercises('broker', domain.id, grade);
+    assert.equal(pair.length, 3);
+    assert.deepEqual(new Set(pair.map(item => { const doc = JSON.parse(item.starter); return doc.broker + ':' + doc.version; })), new Set(['kafka:1', 'rabbitmq:1', 'kafka:2']));
+    assert.equal(buildExercise('broker', domain.id, grade).id, `broker-${domain.id}-${grade}`);
+    for (const item of pair) assert.deepEqual(getExercise('broker', domain.id, item.id), item);
+  }
 });
 
 test('legacy catalog keeps original SQL and API exercise identifiers and briefs', () => {
@@ -96,7 +108,7 @@ test('lookup rejects unknown ids, modules and domains instead of silently changi
 });
 
 test('editors start empty while old neutral starters can be recognized without changing old ids', () => {
-  for (const lab of MODULES) for (const domain of DOMAINS) for (const exercise of getExercises(lab.id, domain.id)) assert.equal(exercise.starter, '');
+  for (const lab of MODULES) for (const domain of DOMAINS) for (const exercise of getExercises(lab.id, domain.id)) if (lab.id !== 'broker') assert.equal(exercise.starter, '');
   for (const domain of DOMAINS) for (const level of ['junior', 'middle', 'senior']) {
     const integration = parse(getLegacyStarter('integration', domain.id, 'integration-' + domain.id + '-' + level));
     assert.equal(integration.asyncapi, '3.0.0');

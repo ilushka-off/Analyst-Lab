@@ -80,7 +80,11 @@ class StatisticsService:
             params['studentId']=user['id']
         for key,collection in [('lab','modules'),('grade','grades'),('domainId','domains')]:
             if key in raw:
-                if raw[key] not in {x['id'] for x in catalog[collection]}:raise APIError(400,'Неизвестная лаборатория, грейд или область.')
+                if key=='domainId':
+                    from app.storages.catalog import domain_known
+                    valid=domain_known(raw[key],self.repository,include_archived=True)
+                else:valid=raw[key] in {x['id'] for x in catalog[collection]}
+                if not valid:raise APIError(400,'Неизвестная лаборатория, грейд или область.')
                 params[key]=raw[key]
         if 'status' in raw:
             if raw['status'] not in STATUSES:raise APIError(400,'Неизвестный статус работы.')

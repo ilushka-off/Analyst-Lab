@@ -149,6 +149,8 @@ class CustomerConversationService:
         return exercise
 
     async def handle(self, request):
+        from app.core.deployment import ensure_lab_enabled
+        ensure_lab_enabled(request, "customer")
         same_origin(request)
         value = conversation_input(request)
         exercise = await run_in_threadpool(self._authorize, request, value, take_quota=True)

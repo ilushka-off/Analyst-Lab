@@ -25,6 +25,15 @@ test('all five SQL domains cover all four grades with empty fresh editors and un
   assert.ok(EXERCISES.every(item => item.starterSql === '' && GRADE_IDS.includes(item.grade)));
 });
 
+test('every SQL exercise names the same result columns in its brief and grading contract', () => {
+  for (const data of SQL_DATASETS) for (const item of data.exercises) {
+    const listed = /Колонки(?: результата)?:\s*([^.]*)\./.exec(item.description);
+    assert.ok(listed, `${data.domainId}/${item.id}: the brief must name result columns`);
+    assert.deepEqual(listed[1].split(',').map(name => name.trim()), item.expectedColumns,
+      `${data.domainId}/${item.id}: result names and order must match the checker`);
+  }
+});
+
 // Expected business results are fixed independently of the SQL implementation.
 const expected = {
   'sales-stock-audit': { columns: [0, 2, 3, 4, 5], values: [
@@ -147,6 +156,64 @@ for (const dialect of ['sqlite', 'postgres']) {
         } finally { db?.close(); }
       }
     } finally { await pg?.close(); }
+  });
+}
+
+for (const dialect of ['sqlite', 'postgres']) {
+  test(`${dialect}: progress retains active and completed enrollments on courses without lessons`, async () => {
+    const data = getSqlDataset('learning');
+    const item = data.exercises.find(exercise => exercise.id === 'enrollment-progress');
+    const pg = dialect === 'postgres' ? new PostgresRuntime() : null;
+    let db;
+    try {
+      if (pg) await pg.init(data.seedPostgresSql);
+      else { db = new SQL.Database(); db.run(data.seedSql); }
+      const run = async sql => pg ? (await pg.run(sql)).results[0] : db.exec(sql)[0];
+      const baseline = [[101, 3, 3], [102, 3, 1], [103, 3, 0], [104, 3, 2], [106, 3, 0], [107, 2, 2]];
+      const original = await run(item.solutionSql);
+      assert.deepEqual(original.columns, item.expectedColumns);
+      assert.deepEqual(project(original, [0, 3, 4]), baseline, 'the ordinary fixture keeps its independent expected answer');
+      await run(`INSERT INTO course VALUES (5,'Курс без уроков',0,'draft');
+        INSERT INTO enrollment VALUES
+          (201,1,5,'2026-03-16 10:00:00','active'),
+          (202,2,5,'2026-03-16 10:00:00','completed'),
+          (203,3,5,'2026-03-16 10:00:00','cancelled');`);
+      const result = await run(item.solutionSql);
+      assert.deepEqual(result.columns, item.expectedColumns);
+      assert.deepEqual(project(result, [0, 3, 4]), [...baseline, [201, 0, 0], [202, 0, 0]],
+        'both non-cancelled enrollments survive with zero counts; cancelled is excluded');
+      assert.deepEqual(result.values.filter(row => row[0] >= 201), [
+        [201, 'Анна Громова', 'Курс без уроков', 0, 0],
+        [202, 'Илья Морозов', 'Курс без уроков', 0, 0],
+      ]);
+    } finally { db?.close(); await pg?.close(); }
+  });
+}
+
+for (const dialect of ['sqlite', 'postgres']) {
+  test(`${dialect}: receipt totals retain empty posted documents and exclude empty drafts and cancellations`, async () => {
+    const data = getSqlDataset('warehouse');
+    const item = data.exercises.find(exercise => exercise.id === 'posted-receipt-totals');
+    const pg = dialect === 'postgres' ? new PostgresRuntime() : null;
+    let db;
+    try {
+      if (pg) await pg.init(data.seedPostgresSql);
+      else { db = new SQL.Database(); db.run(data.seedSql); }
+      const run = async sql => pg ? (await pg.run(sql)).results[0] : db.exec(sql)[0];
+      const baseline = [[101, 30, 74000], [102, 15, 82000], [104, 300, 17500], [106, 5, 43700], [108, 35, 30250]];
+      const original = await run(item.solutionSql);
+      assert.deepEqual(original.columns, item.expectedColumns);
+      assert.deepEqual(project(original, [0, 3, 4]), baseline, 'existing nonempty document totals stay unchanged');
+      await run(`INSERT INTO receipt VALUES
+        (201,1,1,'2026-03-16 10:00:00','posted'),
+        (202,1,1,'2026-03-16 10:00:00','draft'),
+        (203,1,1,'2026-03-16 10:00:00','cancelled');`);
+      const result = await run(item.solutionSql);
+      assert.deepEqual(result.columns, item.expectedColumns);
+      assert.deepEqual(project(result, [0, 3, 4]), [...baseline, [201, 0, 0]],
+        'the empty posted document has zero totals; draft and cancelled are excluded');
+      assert.deepEqual(result.values.filter(row => row[0] >= 201), [[201, 'СеверТрейд', 'Основной', 0, 0]]);
+    } finally { db?.close(); await pg?.close(); }
   });
 }
 

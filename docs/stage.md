@@ -150,7 +150,7 @@ backend/
   app/storages/                   # S3 и Redis
   app/workers/                    # AV/HLS и heartbeat
   app/core/                       # настройки, HTTP-граница, telemetry
-  migrations/                     # PostgreSQL 001–008
+  migrations/                     # PostgreSQL 001–009
   tools/stage.py                  # изолированный stage lifecycle
   tools/stage_backup_qa.py        # coordinated backup + isolated bounded QA restore
 configs/

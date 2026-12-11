@@ -23,7 +23,7 @@ ACCOUNT_SESSION_TTL = 7 * 86400000
 ACCOUNT_ACCESS_TTL = 15 * 60000
 ACCOUNT_ACCESS_PREFIX = "al_access_"
 ACCOUNT_ACCESS_LIMIT = 32
-ACCOUNT_ROLES = {"student", "teacher", "admin"}
+ACCOUNT_ROLES = {"student", "teacher", "interviewer", "admin"}
 PASSWORD_PREFIX = "scrypt$16384$8$5$"
 DUMMY_PASSWORD_HASH = PASSWORD_PREFIX + "00" * 16 + "$" + "00" * 32
 _HASH_RE = re.compile(r"scrypt\$16384\$8\$5\$[a-f0-9]{32}\$[a-f0-9]{64}\Z")
@@ -206,6 +206,23 @@ def require_staff(request, db, now=None, lock=False):
     user = require_user(request, db, now=now, lock=lock)
     if user["role"] not in {"teacher", "admin"}:
         raise APIError(403, "Это действие доступно преподавателю или администратору.")
+    return user
+
+
+def can_observe_invitation(user, room):
+    """The new role sees only rooms it created; legacy staff keeps its policy."""
+    return bool(user and (user["role"] in {"teacher", "admin"} or (
+        user["role"] == "interviewer" and room.get("created_by_user_id") == user["id"])))
+
+
+def require_interview_staff(request, db, now=None, lock=False, room=None):
+    """Interview capability does not grant mentor or administrator permissions."""
+    same_origin(request)
+    user = require_user(request, db, now=now, lock=lock)
+    if user["role"] not in {"teacher", "interviewer", "admin"}:
+        raise APIError(403, "Проводить собеседования может собеседующий, преподаватель или администратор.")
+    if room is not None and not can_observe_invitation(user, room):
+        raise APIError(403, "Собеседующему доступны только созданные им сессии.")
     return user
 
 

@@ -4,7 +4,7 @@ import json,os,re,secrets
 from urllib.parse import urlsplit,parse_qs
 from starlette.responses import Response
 from app.core.http import APIError,reply,read_json,same_origin,now_ms,client_ip
-from app.services.identity import hash_token,room_capability,require_staff,get_navigation_account
+from app.services.identity import hash_token,room_capability,require_interview_staff,can_observe_invitation,get_navigation_account
 from app.db.repositories.accounts import AccountsRepository
 from app.db.repositories.guest_shell import GuestShellRepository
 
@@ -64,7 +64,7 @@ def handle_shell_access(request,db,kind,room_id):
         if request.method=='POST':
             capability=room_capability(request,'x-interview-access' if kind=='interview' else 'x-live-access',db,now=now,lock=True)
             role=_role(capability,row)
-            if role=='observer':require_staff(request,db,now=now,lock=True)
+            if role=='observer':require_interview_staff(request,db,now=now,lock=True,room=row)
             if not AccountsRepository(db).take_rate_slot('guest-shell:'+hash_token(room_id+':'+client_ip(request)),120,60000,now):raise APIError(429,'Слишком много открытий лаборатории. Повторите позже.')
         else:
             capability=_cookie(request)
@@ -72,8 +72,8 @@ def handle_shell_access(request,db,kind,room_id):
             role=_role(capability,row)
             if role=='observer':
                 user=get_navigation_account(request,db,now=now,lock=True)
-                if not user:raise APIError(401,'Войдите как преподаватель для просмотра.')
-                if user['role'] not in {'teacher','admin'}:raise APIError(403,'Просмотр доступен преподавателю.')
+                if not user:raise APIError(401,'Войдите в учётную запись для просмотра.')
+                if not can_observe_invitation(user,row):raise APIError(403,'Сессия недоступна вашей учётной записи.')
         deadline=row['report_expires_at'] if kind=='interview' and role=='observer' else row['expires_at']
         if deadline<=now:raise APIError(410,'Срок ссылки истёк.')
         if request.method!='POST':return Response(status_code=204,headers=HEADERS)

@@ -1,0 +1,2426 @@
+{
+  "valid": [
+    {
+      "name": "default",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "numeric-version",
+      "document": {
+        "version": 2.0,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "minISR-above-RF",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 4,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "acks0",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": 0,
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "acks1",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": 1,
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "unknown-action-ref-is-semantic",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "broker-down",
+            "broker": "unknown"
+          },
+          {
+            "type": "poll",
+            "consumer": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "all-action-kinds",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "publish",
+            "eventId": "one",
+            "key": "key",
+            "payload": {
+              "id": 1
+            },
+            "partition": 0
+          },
+          {
+            "type": "replicate",
+            "broker": "broker-2",
+            "partition": 0
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1",
+            "partition": 0
+          },
+          {
+            "type": "process",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "commit",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "crash",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "join",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "broker-down",
+            "broker": "broker-1"
+          },
+          {
+            "type": "broker-up",
+            "broker": "broker-1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "payload-max",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "publish",
+            "payload": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unicode-payload",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "publish",
+            "payload": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "bool-version",
+      "document": {
+        "version": true,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "unknown-version",
+      "document": {
+        "version": 3,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "v2-rabbit",
+      "document": {
+        "version": 2,
+        "broker": "rabbitmq",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "root-extra",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": [],
+        "extra": true
+      }
+    },
+    {
+      "name": "config-extra",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ],
+          "retention": 100
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "bool-partitions",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": true,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "too-many-partitions",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 9,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "empty-brokers",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "duplicate-brokers",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "same",
+            "same",
+            "third"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "replicas-above-brokers",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 4,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "minISR-zero",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 0,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "acks-bool",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": false,
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "acks-string-number",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "1",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "empty-consumers",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": []
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "duplicate-consumers",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "same",
+              "group": "g"
+            },
+            {
+              "id": "same",
+              "group": "g"
+            }
+          ]
+        },
+        "actions": []
+      }
+    },
+    {
+      "name": "action-foreign-field",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "broker-down",
+            "broker": "broker-1",
+            "consumer": "consumer-1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "partition-out-of-range",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "replicate",
+            "broker": "broker-2",
+            "partition": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown-action",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "delete-topic"
+          }
+        ]
+      }
+    },
+    {
+      "name": "payload-too-long",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "publish",
+            "payload": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        ]
+      }
+    },
+    {
+      "name": "too-many-actions",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          },
+          {
+            "type": "poll",
+            "consumer": "consumer-1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "too-many-publications",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "broker-1",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          },
+          {
+            "type": "publish"
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-broker-id",
+      "document": {
+        "version": 2,
+        "broker": "kafka",
+        "config": {
+          "topic": "orders",
+          "partitions": 3,
+          "brokers": [
+            "bad id",
+            "broker-2",
+            "broker-3"
+          ],
+          "replicationFactor": 3,
+          "minInSyncReplicas": 2,
+          "acks": "all",
+          "consumers": [
+            {
+              "id": "consumer-1",
+              "group": "orders-app"
+            },
+            {
+              "id": "consumer-2",
+              "group": "orders-app"
+            }
+          ]
+        },
+        "actions": []
+      }
+    }
+  ]
+}

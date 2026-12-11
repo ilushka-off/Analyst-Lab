@@ -12,6 +12,9 @@ class InterviewRepository(BaseRepository):
     def lock_active_student(self, token_hash, now, user_id):
         return self.database.first("SELECT u.id FROM account_sessions s JOIN account_users u ON u.id=s.user_id AND u.auth_version=s.user_version WHERE s.token_hash=%s AND s.expires_at>%s AND u.id=%s AND u.role='student' FOR SHARE OF s,u", (token_hash, now, user_id))
 
+    def lock_active_practice_owner(self, token_hash, now, user_id):
+        return self.database.first("SELECT u.id FROM account_sessions s JOIN account_users u ON u.id=s.user_id AND u.auth_version=s.user_version WHERE s.token_hash=%s AND s.expires_at>%s AND u.id=%s AND u.role IN ('student','interviewer') FOR SHARE OF s,u", (token_hash, now, user_id))
+
     def find_owned_work(self, owner_id, homework_id, practice_key):
         return self.database.first('SELECT id FROM interview_sessions WHERE owner_user_id=%s AND (homework_id=%s OR practice_key=%s)', (owner_id, homework_id, practice_key))
 
@@ -39,8 +42,8 @@ class InterviewRepository(BaseRepository):
     def count_active_invitations(self, now):
         return self.database.first('SELECT COUNT(*) AS count FROM interview_sessions WHERE report_expires_at>%s', (now,))
 
-    def insert_invitation(self, interview_id, config_json, state_json, candidate_hash, observer_hash, created_at, expires_at, report_expires_at, updated_at):
-        return self.database.run("INSERT INTO interview_sessions(id,config_json,state_json,assessment_json,mutation_log_json,candidate_hash,observer_hash,created_at,expires_at,report_expires_at,updated_at) VALUES(%s,%s,%s,'{}','[]',%s,%s,%s,%s,%s,%s)", (interview_id, config_json, state_json, candidate_hash, observer_hash, created_at, expires_at, report_expires_at, updated_at))
+    def insert_invitation(self, interview_id, config_json, state_json, candidate_hash, observer_hash, created_at, expires_at, report_expires_at, updated_at, created_by_user_id):
+        return self.database.run("INSERT INTO interview_sessions(id,config_json,state_json,assessment_json,mutation_log_json,candidate_hash,observer_hash,created_at,expires_at,report_expires_at,updated_at,created_by_user_id) VALUES(%s,%s,%s,'{}','[]',%s,%s,%s,%s,%s,%s,%s)", (interview_id, config_json, state_json, candidate_hash, observer_hash, created_at, expires_at, report_expires_at, updated_at, created_by_user_id))
 
     def find_session(self, interview_id):
         return self.database.first('SELECT * FROM interview_sessions WHERE id=%s', (interview_id,))

@@ -127,7 +127,7 @@ P2_ARTIFACTS = {
 
 def test_p2_catalogue_preserves_every_domain_grade_and_private_assessment():
     data = json.loads((Path(__file__).resolve().parents[1] / "data/catalog.json").read_text())
-    assert data["counts"] == {"modules": 16, "domains": 5, "grades": 4, "exercises": 328, "assessments": 1312}
+    assert data["counts"] == {"modules": 17, "domains": 5, "grades": 4, "exercises": 388, "assessments": 1552}
     for lab in P2_ARTIFACTS:
         for domain in data["domains"]:
             exercises = data["exercisesByLabDomain"][lab + ":" + domain["id"]]

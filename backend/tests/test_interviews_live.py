@@ -56,7 +56,7 @@ def test_normalized_catalog_covers_every_lab_domain_grade(rooms):
             normalized = normalize_interview_config({"domainId": domain, "stages": [{**exercise, "id": "one", "lab": lab, "exerciseId": exercise["id"], "level": "junior"}]})
             assert normalized["stages"][0]["level"] == exercise["level"]
             seen += 1
-    assert seen == data["counts"]["exercises"] == 328
+    assert seen == data["counts"]["exercises"] == 388
 
 
 def test_canonical_json_keeps_legacy_number_thresholds_and_index_order():
